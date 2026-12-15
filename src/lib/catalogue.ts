@@ -84,12 +84,12 @@ export function resetCatalogue(): void {
  * next init re-seeds from the network. Keys must match catalogue.worker.ts.
  */
 export async function clearCatalogueCache(): Promise<void> {
-  for (const key of ['perfumes.db.v2', 'perfumes.db']) {
-    try {
-      await idb.binaryCache.delete(key);
-    } catch {
-      /* best effort */
-    }
+  try {
+    const rows = await idb.binaryCache.toArray();
+    const keys = rows.map((r) => r.key).filter((k) => k.startsWith('perfumes.db'));
+    if (keys.length > 0) await idb.binaryCache.bulkDelete(keys);
+  } catch {
+    /* best effort */
   }
 }
 

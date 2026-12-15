@@ -62,7 +62,7 @@ async function loadDbBytes(force = false): Promise<{ bytes: Uint8Array; fromCach
     }
   }
   let bytes: Uint8Array | undefined;
-  const gz = await fetch('/data/perfumes.db.gz');
+  const gz = await fetch(`/data/perfumes.db.gz?t=${Date.now()}`, { cache: 'no-store' });
   if (gz.ok) {
     const buf = new Uint8Array(await gz.arrayBuffer());
     if (buf[0] === 0x1f && buf[1] === 0x8b) {
@@ -77,7 +77,7 @@ async function loadDbBytes(force = false): Promise<{ bytes: Uint8Array; fromCach
     }
   }
   if (!bytes) {
-    const raw = await fetch('/data/perfumes.db');
+    const raw = await fetch(`/data/perfumes.db?t=${Date.now()}`, { cache: 'no-store' });
     if (!raw.ok) throw new Error(`catalogue fetch failed: ${raw.status}`);
     bytes = new Uint8Array(await raw.arrayBuffer());
   }
@@ -151,6 +151,7 @@ async function handleInit(): Promise<InitPayload> {
     sqlDb = new SQL.Database(opened.bytes);
   }
   const { fromCache } = opened;
+  detectDayNightColumns(sqlDb);
   terms = loadDict(sqlDb, 'terms');
   brands = loadDict(sqlDb, 'brands');
   ftsReady = buildFts(sqlDb, terms, brands);
@@ -191,9 +192,35 @@ function toHit(row: Record<string, unknown>, termsMap: Map<number, string>): Sea
   };
 }
 
-const HIT_COLS =
-  'p.id, p.name, b.name AS brand, p.year, p.rating_x100, p.vote_count, p.accords, p.winter, p.spring, p.summer, p.autumn, p.people, p.longevity_x10, p.sillage_x10, p.day, p.night';
-const HIT_SQL = `SELECT ${HIT_COLS} FROM perfumes p JOIN brands b ON b.id = p.brand_id`;
+/**
+ * Schema resilience: older cached/deployed DB blobs may lack the day/night
+ * columns (added for occasion fit). Detect once at open via PRAGMA and
+ * fall back to neutral 0.5 shares so `no such column: p.day` can never
+ * crash Catalogue queries again.
+ */
+let daySelect = '0.5 AS day';
+let nightSelect = '0.5 AS night';
+
+function detectDayNightColumns(sql: SqlValue): void {
+  try {
+    const cols = (sql.exec('PRAGMA table_info(perfumes)')[0]?.values ?? []).map((r) => String(r[1]));
+    if (cols.includes('day')) daySelect = 'p.day AS day';
+    if (cols.includes('night')) nightSelect = 'p.night AS night';
+  } catch {
+    /* keep neutral defaults */
+  }
+}
+
+function hitCols(): string {
+  return (
+    'p.id, p.name, b.name AS brand, p.year, p.rating_x100, p.vote_count, p.accords, p.winter, p.spring, p.summer, p.autumn, p.people, p.longevity_x10, p.sillage_x10, ' +
+    `${daySelect}, ${nightSelect}`
+  );
+}
+
+function hitSql(): string {
+  return `SELECT ${hitCols()} FROM perfumes p JOIN brands b ON b.id = p.brand_id`;
+}
 
 function handleSearch(query: string, limit = 50): SearchHit[] {
   if (!sqlDb || !terms) throw new Error('catalogue not initialized');
@@ -201,7 +228,7 @@ function handleSearch(query: string, limit = 50): SearchHit[] {
   const tokens = sanitizeQuery(query ?? '');
 
   const popular = (): SearchHit[] => {
-    const stmt = sqlDb!.prepare(`${HIT_SQL} ORDER BY p.vote_count DESC LIMIT ?`);
+    const stmt = sqlDb!.prepare(`${hitSql()} ORDER BY p.vote_count DESC LIMIT ?`);
     stmt.bind([lim]);
     const out: SearchHit[] = [];
     while (stmt.step()) out.push(toHit(stmt.getAsObject(), terms!));
@@ -216,7 +243,7 @@ function handleSearch(query: string, limit = 50): SearchHit[] {
       // Tokens are validated [a-z0-9]+ above, so interpolation is safe.
       const match = tokens.map((t) => `${t}*`).join(' AND ');
       const stmt = sqlDb.prepare(
-        `SELECT ${HIT_COLS}
+        `SELECT ${hitCols()}
          FROM perfumes_fts f JOIN perfumes p ON p.id = f.rowid
          JOIN brands b ON b.id = p.brand_id
          WHERE f.perfumes_fts MATCH '${match}'
@@ -237,7 +264,7 @@ function handleSearch(query: string, limit = 50): SearchHit[] {
   // (accords are term ids here, so name/brand only — good enough fallback).
   const like = tokens.map(() => `(lower(p.name) LIKE ? OR lower(b.name) LIKE ?)`);
   const stmt = sqlDb.prepare(
-    `${HIT_SQL} WHERE ${like.join(' AND ')} ORDER BY p.vote_count DESC LIMIT ?`,
+    `${hitSql()} WHERE ${like.join(' AND ')} ORDER BY p.vote_count DESC LIMIT ?`,
   );
   const params: unknown[] = [];
   for (const t of tokens) params.push(`%${t}%`, `%${t}%`);
@@ -253,7 +280,7 @@ function handlePage(offset: number, limit = 50): SearchHit[] {
   if (!sqlDb || !terms) throw new Error('catalogue not initialized');
   const lim = Math.max(1, Math.min(500, Math.floor(limit) || 50));
   const off = Math.max(0, Math.floor(offset) || 0);
-  const stmt = sqlDb.prepare(`${HIT_SQL} ORDER BY p.vote_count DESC LIMIT ? OFFSET ?`);
+  const stmt = sqlDb.prepare(`${hitSql()} ORDER BY p.vote_count DESC LIMIT ? OFFSET ?`);
   stmt.bind([lim, off]);
   const out: SearchHit[] = [];
   while (stmt.step()) out.push(toHit(stmt.getAsObject(), terms));
@@ -261,18 +288,20 @@ function handlePage(offset: number, limit = 50): SearchHit[] {
   return out;
 }
 
-const DETAIL_SQL = `
+function detailSql(): string {
+  return `
   SELECT p.id, p.name, b.name AS brand, g.name AS gender, p.year,
          p.rating_x100, p.vote_count, p.longevity_x10, p.sillage_x10,
-         p.price_value_x10, p.winter, p.spring, p.summer, p.autumn, p.day, p.night,
+         p.price_value_x10, p.winter, p.spring, p.summer, p.autumn, ${daySelect}, ${nightSelect},
          p.people, p.accords, p.notes_top, p.notes_middle, p.notes_base, p.perfumers
   FROM perfumes p
   JOIN brands b ON b.id = p.brand_id
   JOIN genders g ON g.id = p.gender_id`;
+}
 
 function handleGetById(perfumeId: number): WebPerfume | null {
   if (!sqlDb || !terms) throw new Error('catalogue not initialized');
-  const stmt = sqlDb.prepare(`${DETAIL_SQL} WHERE p.id = ?`);
+  const stmt = sqlDb.prepare(`${detailSql()} WHERE p.id = ?`);
   stmt.bind([perfumeId]);
   const has = stmt.step();
   const row = has ? stmt.getAsObject() : null;

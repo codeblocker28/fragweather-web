@@ -47,7 +47,7 @@ export default defineConfig({
             urlPattern: /\/(data|wasm)\//,
             handler: 'CacheFirst',
             options: {
-              cacheName: 'fragweather-data-v1',
+              cacheName: 'fragweather-data-v2',
               expiration: { maxEntries: 8, maxAgeSeconds: 60 * 60 * 24 * 365 },
               cacheableResponse: { statuses: [0, 200] },
             },
