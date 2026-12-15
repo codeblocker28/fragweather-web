@@ -6,4 +6,10 @@ dev-dist/
 # fresh clone include the catalogue with zero extra steps.
 public/data/perfumes.db
 *.local
+.env
+.env.*
+*.pem
 .DS_Store
+# Local audit artifacts (never commit)
+WEB_SECURITY_AUDIT_REPORT.md
+*.audit.json

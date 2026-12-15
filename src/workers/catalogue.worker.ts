@@ -19,11 +19,22 @@
 import initSqlJs, { type SqlValue } from 'sql.js';
 import { db as idb } from '../lib/dexieDb';
 import {
+  MAX_DB_BYTES,
+  MAX_GZ_BYTES,
+  buildFtsMatch,
   decodeAccords,
+  decompressGzipCapped,
+  escapeLikePattern,
+  hasGzipMagic,
+  hasSqliteHeader,
+  readResponseCapped,
+  sanitizeQuery,
   rowToPerfume,
   type SearchHit,
   type WebPerfume,
 } from '../lib/catalogueDecode';
+
+export { sanitizeQuery } from '../lib/catalogueDecode';
 
 const WEB_DB_SCHEMA_VERSION = 3; // v3: collection column + raw REAL longevity/sillage averages
 const CACHE_KEY = 'perfumes.db.v3';
@@ -55,7 +66,13 @@ async function loadDbBytes(force = false): Promise<{ bytes: Uint8Array; fromCach
   if (!force) {
     try {
       const cached = await idb.binaryCache.get(CACHE_KEY);
-      if (cached && cached.schemaVersion === WEB_DB_SCHEMA_VERSION && cached.bytes?.length) {
+      if (
+        cached &&
+        cached.schemaVersion === WEB_DB_SCHEMA_VERSION &&
+        cached.bytes?.length &&
+        cached.bytes.length <= MAX_DB_BYTES &&
+        hasSqliteHeader(cached.bytes)
+      ) {
         return { bytes: cached.bytes, fromCache: true };
       }
     } catch {
@@ -63,28 +80,35 @@ async function loadDbBytes(force = false): Promise<{ bytes: Uint8Array; fromCach
     }
   }
   let bytes: Uint8Array | undefined;
-  const gz = await fetch(`/data/perfumes.db.gz?t=${Date.now()}`, { cache: 'no-store' });
-  if (gz.ok) {
-    const buf = new Uint8Array(await gz.arrayBuffer());
-    if (buf[0] === 0x1f && buf[1] === 0x8b) {
-      // Real gzip payload: decompress in-browser.
-      if ('DecompressionStream' in self) {
-        const stream = new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'));
-        bytes = new Uint8Array(await new Response(stream).arrayBuffer());
+  try {
+    const gz = await fetch(`/data/perfumes.db.gz?t=${Date.now()}`, { cache: 'no-store' });
+    const gzType = gz.headers.get('content-type') ?? '';
+    // Refuse captive-portal / HTML replies; bound compressed and inflated bytes.
+    if (gz.ok && !/text\/html/i.test(gzType)) {
+      const buf = await readResponseCapped(gz, MAX_GZ_BYTES);
+      if (hasGzipMagic(buf)) {
+        // Real gzip payload: decompress in-browser with a hard output cap.
+        try {
+          bytes = await decompressGzipCapped(buf, MAX_DB_BYTES);
+        } catch {
+          bytes = undefined; // truncated/corrupt/oversized gzip -> try raw fallback
+        }
+      } else {
+        // Server/browser already decompressed the stream: buf is raw SQLite.
+        bytes = buf;
       }
-    } else {
-      // Server/browser already decompressed the stream: buf is raw SQLite.
-      bytes = buf;
     }
+  } catch {
+    bytes = undefined; // oversized / HTML / network gz failure -> try raw fallback
   }
   if (!bytes) {
     const raw = await fetch(`/data/perfumes.db?t=${Date.now()}`, { cache: 'no-store' });
-    if (!raw.ok) throw new Error(`catalogue fetch failed: ${raw.status}`);
-    bytes = new Uint8Array(await raw.arrayBuffer());
+    const rawType = raw.headers.get('content-type') ?? '';
+    if (!raw.ok || /text\/html/i.test(rawType)) throw new Error(`catalogue fetch failed: ${raw.status}`);
+    bytes = await readResponseCapped(raw, MAX_DB_BYTES);
   }
   // Never cache or open anything that is not actually a SQLite database.
-  const header = String.fromCharCode(...bytes.slice(0, 15));
-  if (header !== 'SQLite format 3') {
+  if (!hasSqliteHeader(bytes)) {
     throw new Error('catalogue bytes are not a SQLite database');
   }
   try {
@@ -136,9 +160,14 @@ function buildFts(sql: SqlValue, termsMap: Map<number, string>, brandMap: Map<nu
 async function handleInit(): Promise<InitPayload> {
   const started = Date.now();
   let opened = await loadDbBytes(false);
-  const SQL = await initSqlJs({
-    locateFile: () => new URL('/wasm/sql-wasm.wasm', self.location.origin).href,
-  });
+  let SQL: Awaited<ReturnType<typeof initSqlJs>>;
+  try {
+    SQL = await initSqlJs({
+      locateFile: () => new URL('/wasm/sql-wasm.wasm', self.location.origin).href,
+    });
+  } catch {
+    throw new Error('catalogue WASM engine failed to initialize');
+  }
   try {
     sqlDb = new SQL.Database(opened.bytes);
   } catch {
@@ -161,16 +190,6 @@ async function handleInit(): Promise<InitPayload> {
   return { rowCount, fromCache, ftsReady, initMs: Date.now() - started };
 }
 
-/** Strip FTS operators/quotes; keep only safe [a-z0-9] tokens. */
-export function sanitizeQuery(query: string): string[] {
-  const stop = new Set(['or', 'and', 'not', 'near']);
-  return query
-    .toLowerCase()
-    .replace(/[^a-z0-9\s]/g, ' ')
-    .split(/\s+/)
-    .filter((t) => t.length > 0 && !stop.has(t))
-    .slice(0, 8);
-}
 
 function toHit(row: Record<string, unknown>, termsMap: Map<number, string>): SearchHit {
   return {
@@ -249,16 +268,15 @@ function handleSearch(query: string, limit = 50): SearchHit[] {
 
   if (ftsReady) {
     try {
-      // Tokens are validated [a-z0-9]+ above, so interpolation is safe.
-      const match = tokens.map((t) => `${t}*`).join(' AND ');
+      // Tokens are validated [a-z0-9]+ above AND bound as a parameter.
       const stmt = sqlDb.prepare(
         `SELECT ${hitCols()}
          FROM perfumes_fts f JOIN perfumes p ON p.id = f.rowid
          JOIN brands b ON b.id = p.brand_id
-         WHERE f.perfumes_fts MATCH '${match}'
+         WHERE f.perfumes_fts MATCH ?
          ORDER BY p.vote_count DESC LIMIT ?`,
       );
-      stmt.bind([lim]);
+      stmt.bind([buildFtsMatch(tokens), lim]);
       const out: SearchHit[] = [];
       while (stmt.step()) out.push(toHit(stmt.getAsObject(), terms));
       stmt.free();
@@ -271,12 +289,17 @@ function handleSearch(query: string, limit = 50): SearchHit[] {
 
   // LIKE fallback: every token must appear in name or brand
   // (accords are term ids here, so name/brand only — good enough fallback).
-  const like = tokens.map(() => `(lower(p.name) LIKE ? OR lower(b.name) LIKE ?)`);
+  const like = tokens.map(
+    () => `(lower(p.name) LIKE ? ESCAPE '\\' OR lower(b.name) LIKE ? ESCAPE '\\')`,
+  );
   const stmt = sqlDb.prepare(
     `${hitSql()} WHERE ${like.join(' AND ')} ORDER BY p.vote_count DESC LIMIT ?`,
   );
   const params: unknown[] = [];
-  for (const t of tokens) params.push(`%${t}%`, `%${t}%`);
+  for (const t of tokens) {
+    const pattern = `%${escapeLikePattern(t)}%`;
+    params.push(pattern, pattern);
+  }
   params.push(lim);
   stmt.bind(params);
   const out: SearchHit[] = [];

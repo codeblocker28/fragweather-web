@@ -9,6 +9,15 @@ export type WardrobeInput = Omit<WardrobeRecord, 'id'>;
 
 const VALID_FORMATS = new Set(['SPRAY', 'ATTAR']);
 const VALID_SEASONS = new Set(['ALL_SEASON', 'WINTER', 'SPRING', 'SUMMER', 'FALL', 'AUTUMN']);
+const MAX_IMPORT_BYTES = 2 * 1024 * 1024;
+const MAX_IMPORT_ITEMS = 5000;
+const MAX_NAME_LEN = 120;
+const MAX_BRAND_LEN = 80;
+const MAX_CONCENTRATION_LEN = 32;
+const MAX_ACCORDS_LEN = 512;
+
+const cleanText = (s: string, max: number): string =>
+  s.replace(/[\u0000-\u001f\u007f]/g, '').trim().slice(0, max);
 
 export async function addToWardrobe(input: WardrobeInput): Promise<number> {
   const record: WardrobeRecord = {
@@ -81,7 +90,7 @@ function validateItem(raw: unknown, index: number, errors: string[]): WardrobeRe
   };
   if (typeof raw !== 'object' || raw === null) return fail('not an object');
   const o = raw as Record<string, unknown>;
-  if (typeof o.name !== 'string' || o.name.trim() === '') return fail('missing/empty name');
+  if (typeof o.name !== 'string' || cleanText(o.name, MAX_NAME_LEN) === '') return fail('missing/empty name');
   if (typeof o.perfumeId !== 'number' || !Number.isInteger(o.perfumeId) || o.perfumeId < 0) {
     return fail('perfumeId must be a non-negative integer');
   }
@@ -96,14 +105,22 @@ function validateItem(raw: unknown, index: number, errors: string[]): WardrobeRe
       : typeof o.sizeMl === 'number' && Number.isFinite(o.sizeMl)
         ? o.sizeMl
         : null;
+  // Explicit field picks + length bounds: never copy unknown keys, so
+  // __proto__ / constructor / extra payload fields cannot reach IndexedDB.
   return {
     perfumeId: o.perfumeId,
-    name: o.name.trim(),
-    brand: typeof o.brand === 'string' ? o.brand : '',
+    name: cleanText(o.name, MAX_NAME_LEN),
+    brand: typeof o.brand === 'string' ? cleanText(o.brand, MAX_BRAND_LEN) : '',
     format,
-    concentration: typeof o.concentration === 'string' && o.concentration ? o.concentration : 'EDP',
+    concentration:
+      typeof o.concentration === 'string' && cleanText(o.concentration, MAX_CONCENTRATION_LEN)
+        ? cleanText(o.concentration, MAX_CONCENTRATION_LEN)
+        : 'EDP',
     sizeMl,
-    customAccords: typeof o.customAccords === 'string' ? o.customAccords : '',
+    customAccords:
+      typeof o.customAccords === 'string'
+        ? o.customAccords.replace(/[\u0000-\u001f\u007f]/g, '').slice(0, MAX_ACCORDS_LEN)
+        : '',
     primarySeason,
     addedAt: typeof o.addedAt === 'number' && Number.isFinite(o.addedAt) ? o.addedAt : Date.now(),
   };
@@ -116,6 +133,9 @@ function validateItem(raw: unknown, index: number, errors: string[]): WardrobeRe
  * on per-item problems; throws only on unparseable/non-object input.
  */
 export async function importWardrobeJSON(json: string): Promise<ImportResult> {
+  if (typeof json !== 'string' || json.length > MAX_IMPORT_BYTES) {
+    throw new Error('import failed: file too large');
+  }
   let parsed: unknown;
   try {
     parsed = JSON.parse(json);
@@ -127,6 +147,9 @@ export async function importWardrobeJSON(json: string): Promise<ImportResult> {
     : typeof parsed === 'object' && parsed !== null && Array.isArray((parsed as { items?: unknown }).items)
       ? ((parsed as { items: unknown[] }).items)
       : [];
+  if (itemsRaw.length > MAX_IMPORT_ITEMS) {
+    throw new Error('import failed: too many items');
+  }
 
   const errors: string[] = [];
   const valid: WardrobeRecord[] = [];

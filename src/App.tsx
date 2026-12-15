@@ -31,6 +31,7 @@ import type { WardrobeRecord } from './lib/dexieDb';
 import {
   fetchWeatherForCoords,
   getCurrentWeather,
+  parseSavedPlace,
   reverseGeocodeCity,
   searchCities,
   weatherCodeLabel,
@@ -584,17 +585,16 @@ export default function App() {
       .then((c) => setCalibration(c))
       .catch(() => setCalibration(null));
 
-    let saved: { label: string; lat: number; lon: number; gps?: boolean; source?: string } | null = null;
+    let rawSaved: string | null = null;
     try {
-      const raw = localStorage.getItem('fw.place.v1');
-      if (raw) saved = JSON.parse(raw);
+      rawSaved = localStorage.getItem('fw.place.v1');
     } catch {
       /* ignore */
     }
+    const saved = parseSavedPlace(rawSaved);
     if (saved) {
-      const source = saved.source === 'gps' || saved.source === 'manual' ? saved.source : saved.gps ? 'gps' : 'manual';
-      savePlace(saved.label, saved.lat, saved.lon, source);
-      void fetchWeatherForCoords(saved.lat, saved.lon)
+      savePlace(saved.label, saved.latitude, saved.longitude, saved.source);
+      void fetchWeatherForCoords(saved.latitude, saved.longitude)
         .then(setWeather)
         .catch(() => undefined);
     } else {

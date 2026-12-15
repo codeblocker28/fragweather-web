@@ -9,6 +9,18 @@ import { VitePWA } from 'vite-plugin-pwa';
 export default defineConfig({
   // Cloudflare Pages serves from the domain root; asset URLs must be absolute.
   base: '/',
+  // Never ship source maps to production (no sourceMappingURL leaks).
+  build: { sourcemap: false },
+  // Dev/preview servers bind loopback only and never serve secrets or
+  // local audit artifacts (dev-only Vite advisories stay off the network).
+  server: {
+    host: '127.0.0.1',
+    fs: {
+      strict: true,
+      deny: ['.env', '.env.*', '*.pem', '*.audit.json', 'WEB_SECURITY_AUDIT_REPORT.md'],
+    },
+  },
+  preview: { host: '127.0.0.1' },
   plugins: [
     react(),
     VitePWA({
@@ -49,7 +61,9 @@ export default defineConfig({
             options: {
               cacheName: 'fragweather-data-v2',
               expiration: { maxEntries: 8, maxAgeSeconds: 60 * 60 * 24 * 365 },
-              cacheableResponse: { statuses: [0, 200] },
+              // Only real HTTP 200 same-network responses are cached; never opaque
+              // (status 0) or captive-portal/error responses.
+              cacheableResponse: { statuses: [200] },
             },
           },
         ],

@@ -49,6 +49,13 @@ const GEOCODE_TIMEOUT_MS = 10_000;
 const clampNum = (v: number, lo: number, hi: number, fallback: number): number =>
   Number.isFinite(v) ? Math.max(lo, Math.min(hi, v)) : fallback;
 
+/** Refuse to send weather/geocoding requests over anything but HTTPS. */
+export function assertHttpsUrl(url: string): URL {
+  const parsed = new URL(url);
+  if (parsed.protocol !== 'https:') throw new Error('refusing non-HTTPS request');
+  return parsed;
+}
+
 /** Bounds-checks raw Open-Meteo `current` numbers before they reach scoring/cache. */
 export function sanitizeCurrent(raw: {
   temperature_2m?: unknown;
@@ -79,11 +86,17 @@ export function sanitizeCurrent(raw: {
 
 /** fetch + JSON parse with a total time deadline and a hard body-size cap. */
 async function fetchBoundedJSON<T>(url: string, maxBytes: number, timeoutMs: number): Promise<T> {
+  assertHttpsUrl(url);
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
     const res = await fetch(url, { signal: controller.signal });
     if (!res.ok) throw new Error(`fetch failed: ${res.status} (${url.split('?')[0]})`);
+    // Reject captive-portal HTML / non-JSON bodies before reading them.
+    const mime = (res.headers.get('content-type') ?? '').split(';')[0].trim().toLowerCase();
+    if (mime !== 'application/json' && !mime.endsWith('+json')) {
+      throw new Error('weather response is not JSON');
+    }
     if (!res.body) throw new Error('empty response body');
     const reader = res.body.getReader();
     const chunks: Uint8Array[] = [];
@@ -155,7 +168,7 @@ export function getBrowserPosition(): Promise<{ latitude: number; longitude: num
           longitude: round2(pos.coords.longitude),
         }),
       (err) => reject(new Error(`geolocation-${err.code}`)),
-      { timeout: GEO_TIMEOUT_MS, maximumAge: 60_000 },
+      { enableHighAccuracy: false, timeout: GEO_TIMEOUT_MS, maximumAge: 60_000 },
     );
   });
 }
@@ -212,6 +225,9 @@ export async function fetchWeatherForCoords(
   longitudeRaw: number,
   opts: { forceRefresh?: boolean } = {},
 ): Promise<Weather> {
+  if (!Number.isFinite(latitudeRaw) || !Number.isFinite(longitudeRaw)) {
+    throw new Error('invalid coordinates');
+  }
   const latitude = round2(latitudeRaw);
   const longitude = round2(longitudeRaw);
   const cached = await readCache();
@@ -283,7 +299,7 @@ export async function searchCities(query: string): Promise<CityResult[]> {
   const q = query.trim();
   if (q.length < 2) return [];
   const url =
-    `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}` +
+    `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q.slice(0, 100))}` +
     `&count=6&language=en&format=json`;
   const data = await fetchBoundedJSON<{
     results?: Array<{
@@ -294,15 +310,62 @@ export async function searchCities(query: string): Promise<CityResult[]> {
       longitude: number;
     }>;
   }>(url, GEOCODE_MAX_BYTES, GEOCODE_TIMEOUT_MS);
-  return (data.results ?? []).map((r) => {
-    const parts = [r.name, r.admin1, r.country].filter(Boolean);
-    return {
-      name: r.name,
+  if (!Array.isArray(data.results)) return [];
+  const out: CityResult[] = [];
+  for (const r of data.results) {
+    if (!r || typeof r !== 'object') continue;
+    if (typeof r.name !== 'string' || !Number.isFinite(r.latitude) || !Number.isFinite(r.longitude)) continue;
+    const clean = (v: unknown, max: number): string =>
+      typeof v === 'string' ? v.replace(/[\u0000-\u001f\u007f]/g, '').trim().slice(0, max) : '';
+    const name = clean(r.name, 80);
+    if (!name) continue;
+    const country = clean(r.country, 80);
+    const admin1 = clean(r.admin1, 80) || null;
+    const parts = [name, admin1, country].filter(Boolean);
+    out.push({
+      name,
       label: parts.join(', '),
-      country: r.country ?? '',
-      admin1: r.admin1 ?? null,
+      country,
+      admin1,
       latitude: round2(r.latitude),
       longitude: round2(r.longitude),
-    };
-  });
+    });
+    if (out.length >= 6) break;
+  }
+  return out;
+}
+
+/** Saved place from localStorage (untrusted JSON): validate, clean, round. */
+export interface SavedPlace {
+  label: string;
+  latitude: number;
+  longitude: number;
+  source: 'gps' | 'manual';
+}
+
+export function parseSavedPlace(raw: string | null): SavedPlace | null {
+  if (!raw) return null;
+  let data: unknown;
+  try {
+    data = JSON.parse(raw);
+  } catch {
+    return null;
+  }
+  if (typeof data !== 'object' || data === null || Array.isArray(data)) return null;
+  const o = data as Record<string, unknown>;
+  const lat = o.lat;
+  const lon = o.lon;
+  if (typeof lat !== 'number' || !Number.isFinite(lat) || lat < -90 || lat > 90) return null;
+  if (typeof lon !== 'number' || !Number.isFinite(lon) || lon < -180 || lon > 180) return null;
+  const label =
+    typeof o.label === 'string'
+      ? o.label.replace(/[\u0000-\u001f\u007f]/g, '').trim().slice(0, 80)
+      : '';
+  const source = o.source === 'gps' || o.source === 'manual' ? o.source : o.gps === true ? 'gps' : 'manual';
+  return {
+    label: label || 'Current Location',
+    latitude: round2(lat),
+    longitude: round2(lon),
+    source,
+  };
 }
