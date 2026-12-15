@@ -102,6 +102,8 @@ import {
   ATTAR_CONCENTRATIONS,
   SPRAY_CONCENTRATIONS,
   buildFamilyVariants,
+  concentrationLabel,
+  isAttarProduct,
   type FamilyVariant,
 } from './lib/concentrations';
 
@@ -1463,7 +1465,7 @@ function StudioView(props: {
             </div>
             <div className="grid gap-3">
               {props.preview.map((s, i) => (
-                <RankedCard key={s.record.id ?? i} rank={i + 2} item={s} onOpen={() => props.onOpenDetail(s)} />
+                <RankedCard key={s.record.id ?? i} rank={i + 2} item={s} weather={props.weather} onOpen={() => props.onOpenDetail(s)} />
               ))}
             </div>
           </div>
@@ -1613,14 +1615,17 @@ function RankedCard({
   item,
   onOpen,
   onDelete,
+  weather,
   wide = false,
 }: {
   rank: number;
   item: Scored;
   onOpen: () => void;
   onDelete?: () => void;
+  weather: Weather | null;
   wide?: boolean;
 }) {
+  const [showEvolution, setShowEvolution] = useState(false);
   const { record, breakdown, perfume, displayTotal, occasionLabel } = item;
   const accords = perfume ? perfume.accords : parseWeighted(record.customAccords);
   const top = accords[0];
@@ -1684,6 +1689,45 @@ function RankedCard({
               }}
             />
           </div>
+        </div>
+      )}
+      <div
+        className="mt-2 pl-10 pr-1"
+        onClick={(e) => {
+          e.stopPropagation();
+          setShowEvolution((v) => !v);
+        }}
+      >
+        <TestSprayButton accordNames={accords.map((a) => a.name)} />
+      </div>
+      {showEvolution && weather && (
+        <div className="pl-1" onClick={(e) => e.stopPropagation()}>
+          <WearEvolutionCard
+            input={
+              perfume
+                ? {
+                    accords: perfume.accords,
+                    notesTop: perfume.notesTop,
+                    notesBase: perfume.notesBase,
+                    longevity: perfume.longevity,
+                    sillage: perfume.sillage,
+                    day: perfume.day,
+                    night: perfume.night,
+                    attarCtx: perfume.attarCtx,
+                  }
+                : {
+                    accords,
+                    longevity: 0,
+                    sillage: 0,
+                    day: 0,
+                    night: 0,
+                    attarCtx: record.format === 'ATTAR',
+                  }
+            }
+            weather={weather}
+            format={record.format as 'SPRAY' | 'ATTAR'}
+            concentration={record.concentration}
+          />
         </div>
       )}
     </article>
@@ -1781,6 +1825,7 @@ function WardrobeView(props: {
               key={s.record.id ?? i}
               rank={i + 2}
               item={s}
+              weather={props.weather}
               wide={i % 3 === 2}
               onOpen={() => props.onOpenDetail(s)}
               onDelete={() => s.record.id && props.onDelete(s.record.id)}
@@ -1818,6 +1863,7 @@ function HitCard(props: {
   onToggle: () => void;
 }) {
   const { hit } = props;
+  const [showEvolution, setShowEvolution] = useState(false);
   const pct = todayScore(hit, props.weather, props.calibration, props.occasion);
   const delta =
     pct !== null && props.occasion !== 'ALL' && props.weather
@@ -1851,10 +1897,33 @@ function HitCard(props: {
             {hit.accords.map((a) => (
               <Chip key={a.name}>{a.name}</Chip>
             ))}
-            <span className="ml-auto" onClick={(e) => e.stopPropagation()}>
+            <div
+              className="ml-auto"
+              onClick={(e) => {
+                e.stopPropagation();
+                setShowEvolution((v) => !v);
+              }}
+            >
               <TestSprayButton accordNames={hit.accords.map((a) => a.name)} label="Test Spray" />
-            </span>
+            </div>
           </div>
+          {showEvolution && props.weather && (
+            <div onClick={(e) => e.stopPropagation()}>
+              <WearEvolutionCard
+                input={{
+                  accords: hit.accords,
+                  longevity: hit.longevity,
+                  sillage: hit.sillage,
+                  day: hit.day,
+                  night: hit.night,
+                  attarCtx: isAttarProduct({ name: hit.name, brand: hit.brand, collection: '' }),
+                }}
+                weather={props.weather}
+                format={isAttarProduct({ name: hit.name, brand: hit.brand, collection: '' }) ? 'ATTAR' : 'SPRAY'}
+                concentration={concentrationLabel({ name: hit.name, brand: hit.brand, collection: '' })}
+              />
+            </div>
+          )}
         </div>
         <button
           onClick={(e) => {
