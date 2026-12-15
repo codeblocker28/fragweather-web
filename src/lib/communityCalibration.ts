@@ -155,33 +155,56 @@ const HEAVY_BADGE_TERMS = new Set([
 /**
  * Season-consistency guard: a curated season tag may never contradict the
  * catalogue season votes shown in the same modal ("Community votes peak in
- * <season> for this one"). High Heat King requires summer-dominant votes
- * (share >= 0.45, summer > winter) without heavy accords dominating;
- * otherwise a winter-dominant bottle degrades to a winter badge (or none).
+ * <season> for this one"). High Heat King requires summer to be the
+ * dominant season (summer > winter, summer > autumn, share >= 0.40)
+ * without heavy accords dominating; otherwise a winter-dominant bottle
+ * degrades to a winter badge (or none).
  */
 export function correctSeasonTag(tag: string, p: BadgePerfume): string | null {
   const winter = p.winter ?? 0;
   const summer = p.summer ?? 0;
-  const total = winter + (p.spring ?? 0) + summer + (p.autumn ?? 0);
+  const autumn = p.autumn ?? 0;
+  const total = winter + (p.spring ?? 0) + summer + autumn;
   if (total <= 0) return tag;
   const summerShare = summer / total;
   const winterShare = winter / total;
   const heavyDominant = (p.accords ?? [])
     .slice(0, 3)
     .some((a) => a.score >= 70 && HEAVY_BADGE_TERMS.has(a.name.toLowerCase()));
+  const summerDominant = summer > winter && summer > autumn && summerShare >= 0.40;
+  const winterDominant = winter > summer && winter >= autumn && winterShare >= 0.35;
 
   if (tag === 'high_heat_king') {
-    if (summer > winter && summerShare >= 0.45 && !heavyDominant) return tag;
-    if (winter > summer && winterShare >= 0.35) {
-      return (p.sillage ?? 0) >= 3.0 || (p.longevity ?? 0) >= 3.8 ? 'cold_weather_beast' : 'winter_beast';
+    if (summerDominant && !heavyDominant) return tag;
+    if (winterDominant) {
+      return (p.sillage ?? 0) >= 3.0 || (p.longevity ?? 0) >= 3.8 ? 'cold_weather_beast' : 'winter_king';
     }
     return null;
   }
   if (tag === 'winter_beast') {
-    if (summer > winter && summerShare >= 0.45 && !heavyDominant) return 'high_heat_king';
+    if (summerDominant && !heavyDominant) return 'high_heat_king';
     return tag;
   }
   return tag;
+}
+
+/**
+ * Winter fallback for bottles with strong winter votes but no curated
+ * entry: intense winter bottles earn a winter community badge instead of
+ * silence (the original A*Men/Spicebomb complaint). Summer fallback is
+ * deliberately not synthesized, so "Community:" never implies curated
+ * endorsement for every summer bottle in the catalogue.
+ */
+export function winterFallbackTag(p: BadgePerfume): string | null {
+  const winter = p.winter ?? 0;
+  const summer = p.summer ?? 0;
+  const autumn = p.autumn ?? 0;
+  const total = winter + (p.spring ?? 0) + summer + autumn;
+  if (total <= 0) return null;
+  if (winter > summer && winter > autumn && winter / total >= 0.40) {
+    return (p.sillage ?? 0) >= 3.0 || (p.longevity ?? 0) >= 3.8 ? 'cold_weather_beast' : 'winter_king';
+  }
+  return null;
 }
 
 export class CommunityCalibration {
@@ -218,7 +241,7 @@ export class CommunityCalibration {
 
   /** Short Detail/Lab badge, e.g. "Community: Beast Mode". */
   badgeFor(perfume: BadgePerfume): string | null {
-    const tag = this.bottleFor(perfume)?.tags[0];
+    const tag = this.bottleFor(perfume)?.tags[0] ?? winterFallbackTag(perfume);
     if (!tag) return null;
     const corrected = correctSeasonTag(tag, perfume);
     if (corrected === null) return null;

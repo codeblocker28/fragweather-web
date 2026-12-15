@@ -204,13 +204,15 @@ describe('community badge season consistency', () => {
     expect(bottleKeys('Armaf', 'Club de Nuit Intense Man').has('cdnim')).toBe(true);
   });
 
-  it('A*Men and Spicebomb without curated entries get no badge (no Atlas/Suqraat collision)', () => {
+  it('A*Men and Spicebomb without curated entries get weather-true winter badges (no Atlas/Suqraat collision)', () => {
     const cal = calWith([
       entry('Atlas', 'Lattafa', ['high_heat_king']),
       entry('Suqraat', 'Lattafa', ['high_heat_king']),
     ]);
-    expect(cal.badgeFor(AMEN_STATS)).toBeNull();
-    expect(cal.badgeFor(SPICEBOMB_STATS)).toBeNull();
+    // A*Men: winter share .50, sillage 3.12 -> Cold Weather Beast (never High Heat King).
+    expect(cal.badgeFor(AMEN_STATS)).toBe('Community: Cold Weather Beast');
+    // Spicebomb: winter share .42, softer sillage -> Winter King.
+    expect(cal.badgeFor(SPICEBOMB_STATS)).toBe('Community: Winter King');
   });
 
   it('even with a wrong high_heat_king tag, winter-dominant bottles never keep it', () => {
@@ -220,8 +222,19 @@ describe('community badge season consistency', () => {
     ]);
     // A*Men: winter share .50, sillage 3.12 -> cold weather beast.
     expect(cal.badgeFor(AMEN_STATS)).toBe('Community: Cold Weather Beast');
-    // Spicebomb: winter share .42, longevity 3.54 / sillage 2.5 -> winter beast.
-    expect(cal.badgeFor(SPICEBOMB_STATS)).toBe('Community: Winter Beast');
+    // Spicebomb: winter share .42, longevity 3.54 / sillage 2.5 -> winter king.
+    expect(cal.badgeFor(SPICEBOMB_STATS)).toBe('Community: Winter King');
+  });
+
+  it('fall-dominant bottle never keeps High Heat King (summer must top fall too)', () => {
+    const cal = calWith([entry('Autumn Blend', 'Test House', ['high_heat_king'])]);
+    const badge = cal.badgeFor({
+      brand: 'Test House', name: 'Autumn Blend',
+      winter: 300, spring: 100, summer: 500, autumn: 900,
+      longevity: 3.0, sillage: 2.6,
+      accords: [{ name: 'citrus', score: 100 }],
+    });
+    expect(badge).toBeNull();
   });
 
   it('Hawas Ice keeps its curated Beast Mode badge (summer/spring dominant)', () => {

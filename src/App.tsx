@@ -74,6 +74,7 @@ import {
   type LayeringResult,
   type LayeringScent,
 } from './lib/layering';
+import { computeSuitability } from './lib/detailScoring';
 import { simulateWearEvolution, type WearEvolutionInput } from './lib/wearEvolution';
 import {
   bottleBias,
@@ -2989,38 +2990,36 @@ function DetailSheet(props: {
     if (switchTo && switchTo.id !== currentId) setCurrentId(switchTo.id);
   };
 
-  const customBreakdown =
-    detail.kind === 'custom' && weather
-      ? scoreWardrobe(
-          detail.record,
-          null,
+  // Single unified pipeline for catalogue + custom branches: base score
+  // (weather + calibration + wear bias) -> occasion delta -> adjusted ring.
+  const suitability =
+    weather && (detail.kind === 'custom' || perfume)
+      ? computeSuitability({
+          record:
+            detail.kind === 'custom'
+              ? detail.record
+              : ({ perfumeId: perfume!.id, name: perfume!.name, brand: perfume!.brand } as WardrobeRecord),
+          perfume: detail.kind === 'custom' ? null : perfume,
           weather,
-          new Date(),
+          occasion,
+          isAttar: detail.kind === 'custom' ? detail.record.format === 'ATTAR' : format === 'ATTAR',
           calibration,
-          bottleBias(wearFeedback, feedbackLikeOf(detail.record, null), weather.apparentTemperatureC, weather.humidityPercent),
-        )
+          personalBias: bottleBias(
+            wearFeedback,
+            feedbackLikeOf(
+              detail.kind === 'custom'
+                ? detail.record
+                : ({ perfumeId: perfume!.id, name: perfume!.name, brand: perfume!.brand } as WardrobeRecord),
+              detail.kind === 'custom' ? null : perfume,
+            ),
+            weather.apparentTemperatureC,
+            weather.humidityPercent,
+          ),
+        })
       : null;
-  const catalogueBreakdown =
-    perfume && weather
-      ? score(
-          perfume,
-          weather,
-          new Date(),
-          calibration,
-          bottleBias(wearFeedback, feedbackLikeOf({ perfumeId: perfume.id, name: perfume.name, brand: perfume.brand } as WardrobeRecord, perfume), weather.apparentTemperatureC, weather.humidityPercent),
-        )
-      : null;
-  const breakdown = detail.kind === 'custom' ? customBreakdown : catalogueBreakdown;
-  const detailFit =
-    weather && occasion !== 'ALL'
-      ? detail.kind === 'custom'
-        ? occasionFit(occasion, null, parseWeighted(detail.record.customAccords), detail.record.format === 'ATTAR', weather)
-        : perfume
-          ? occasionFit(occasion, perfume, perfume.accords, format === 'ATTAR', weather)
-          : null
-      : null;
-  const detailDisplayTotal =
-    breakdown && detailFit ? blendedTotal(breakdown.total, detailFit.fit) : (breakdown?.total ?? null);
+  const breakdown = suitability?.breakdown ?? null;
+  const detailFit = suitability?.occasionFit ?? null;
+  const detailDisplayTotal = suitability?.occasionAdjustedScore ?? null;
   const title = detail.kind === 'custom' ? detail.record.name : (perfume?.name ?? 'Fragrance');
   const badge = perfume ? (calibration?.badgeFor(perfume) ?? null) : null;
   const dayNightTotal = perfume ? perfume.day + perfume.night : 0;
