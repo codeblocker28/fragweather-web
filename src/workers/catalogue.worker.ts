@@ -135,7 +135,9 @@ function buildFts(sql: SqlValue, termsMap: Map<number, string>, brandMap: Map<nu
 async function handleInit(): Promise<InitPayload> {
   const started = Date.now();
   let opened = await loadDbBytes(false);
-  const SQL = await initSqlJs({ locateFile: () => '/wasm/sql-wasm.wasm' });
+  const SQL = await initSqlJs({
+    locateFile: () => new URL('/wasm/sql-wasm.wasm', self.location.origin).href,
+  });
   try {
     sqlDb = new SQL.Database(opened.bytes);
   } catch {
@@ -153,6 +155,7 @@ async function handleInit(): Promise<InitPayload> {
   brands = loadDict(sqlDb, 'brands');
   ftsReady = buildFts(sqlDb, terms, brands);
   const rowCount = (sqlDb.exec('SELECT COUNT(*) FROM perfumes')[0]?.values[0]?.[0] as number) ?? 0;
+  if (rowCount <= 0) throw new Error('catalogue database returned 0 rows');
   return { rowCount, fromCache, ftsReady, initMs: Date.now() - started };
 }
 

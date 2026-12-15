@@ -15,6 +15,7 @@ import {
   getPerfumeById,
   getPopularPage,
   initCatalogue,
+  retryCatalogueLoad,
   searchCatalogue,
   type SearchHit,
   type WebPerfume,
@@ -32,6 +33,7 @@ import type { WardrobeRecord } from './lib/dexieDb';
 import {
   fetchWeatherForCoords,
   getCurrentWeather,
+  reverseGeocodeCity,
   searchCities,
   weatherCodeLabel,
   type CityResult,
@@ -457,6 +459,22 @@ export default function App() {
   const [catalogueReady, setCatalogueReady] = useState(false);
   const [catalogueError, setCatalogueError] = useState<string | null>(null);
   const [rowCount, setRowCount] = useState(140228);
+  const [retryNonce, setRetryNonce] = useState(0);
+
+  /** Retry Catalogue Load: restart worker, purge perfumes.db.v2 cache, re-init. */
+  const retryCatalogue = useCallback(async () => {
+    setCatalogueReady(false);
+    setCatalogueError(null);
+    setRetryNonce((n) => n + 1);
+    try {
+      const info = await retryCatalogueLoad();
+      setRowCount(info.rowCount);
+      setCatalogueReady(true);
+    } catch (e) {
+      setCatalogueError(e instanceof Error ? e.message : String(e));
+      setCatalogueReady(false);
+    }
+  }, []);
 
   const [weather, setWeather] = useState<Weather | null>(null);
   const [cityLabel, setCityLabel] = useState('Dhaka');
@@ -573,11 +591,11 @@ export default function App() {
     if (geoPermission !== 'granted' || locSource !== 'gps') return;
     let cancelled = false;
     void getCurrentWeather()
-      .then((w) => {
-        if (!cancelled) {
-          setWeather(w);
-          savePlace('Your location', w.latitude, w.longitude, 'gps');
-        }
+      .then(async (w) => {
+        if (cancelled) return;
+        setWeather(w);
+        const city = await reverseGeocodeCity(w.latitude, w.longitude);
+        if (!cancelled) savePlace(city ?? 'Current Location', w.latitude, w.longitude, 'gps');
       })
       .catch(() => undefined);
     return () => {
@@ -681,7 +699,8 @@ export default function App() {
     try {
       const w = await getCurrentWeather({ forceRefresh: true });
       setWeather(w);
-      savePlace('Your location', w.latitude, w.longitude, 'gps');
+      const city = await reverseGeocodeCity(w.latitude, w.longitude);
+      savePlace(city ?? 'Current Location', w.latitude, w.longitude, 'gps');
       setNoticeDismissed(false);
       setShowLocation(false);
       showToast('Weather updated just now');
@@ -929,6 +948,8 @@ export default function App() {
             calibration={calibration}
             occasion={occasion}
             wardrobe={wardrobe}
+            retryNonce={retryNonce}
+            onRetryCatalogue={() => void retryCatalogue()}
             onOpenPerfume={(id) => setDetail({ kind: 'catalogue', id })}
             onToggleWardrobe={(hit) => void toggleHit(hit)}
           />
@@ -1759,6 +1780,8 @@ function CatalogueView(props: {
   calibration: CommunityCalibration | null;
   occasion: OccasionId;
   wardrobe: WardrobeRecord[];
+  retryNonce: number;
+  onRetryCatalogue: () => void;
   onOpenPerfume: (id: number) => void;
   onToggleWardrobe: (hit: SearchHit) => void;
 }) {
@@ -1766,6 +1789,7 @@ function CatalogueView(props: {
   const debounced = useDebounced(query, 300);
   const [items, setItems] = useState<SearchHit[]>([]);
   const [pool, setPool] = useState<SearchHit[]>([]);
+  const [poolError, setPoolError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [hasMore, setHasMore] = useState(true);
   const searching = debounced.trim().length > 0;
@@ -1796,13 +1820,20 @@ function CatalogueView(props: {
     setLoading(true);
     void getPopularPage(0, 200)
       .then((r) => {
-        if (!cancelled) {
-          setPool(r);
-          setHasMore(r.length === 200);
+        if (cancelled) return;
+        setPool(r);
+        setHasMore(r.length === 200);
+        if (r.length === 0) {
+          setPoolError('Catalogue returned no fragrances. The cached database may be damaged.');
+        } else {
+          setPoolError(null);
         }
       })
-      .catch(() => {
-        if (!cancelled) setPool([]);
+      .catch((e) => {
+        if (!cancelled) {
+          setPool([]);
+          setPoolError(e instanceof Error ? e.message : String(e));
+        }
       })
       .finally(() => {
         if (!cancelled) setLoading(false);
@@ -1810,7 +1841,7 @@ function CatalogueView(props: {
     return () => {
       cancelled = true;
     };
-  }, [props.ready, searching]);
+  }, [props.ready, searching, props.retryNonce]);
 
   const shelf = useMemo(() => {
     if (!props.weather) return pool.slice(0, 50);
@@ -1872,6 +1903,12 @@ function CatalogueView(props: {
         <div className="mt-6 rounded-card border border-red-400/40 bg-panel p-5 text-center">
           <p className="text-[14px] font-semibold text-red-400">Catalogue failed to load</p>
           <p className="mt-1 text-[12px] text-sub">{props.error} · Check your connection and reload.</p>
+          <button
+            onClick={props.onRetryCatalogue}
+            className="mt-4 rounded-full bg-accent px-5 py-2.5 text-[13px] font-semibold text-canvas transition duration-300 ease-studio active:scale-[0.98]"
+          >
+            Retry Catalogue Load
+          </button>
         </div>
       )}
 
@@ -1911,9 +1948,22 @@ function CatalogueView(props: {
               </div>
             )}
             {!loading && (searching ? items.length : shelf.length) === 0 && (
-              <div className="rounded-card border border-line bg-panel p-6 text-center text-[14px] text-sub">
-                No matches{searching ? ` for “${debounced.trim()}”` : ''}. Try a fragrance or brand name.
-              </div>
+              poolError && !searching ? (
+                <div className="rounded-card border border-red-400/40 bg-panel p-6 text-center">
+                  <p className="text-[14px] font-semibold text-red-400">Catalogue could not load its fragrances</p>
+                  <p className="tnum mt-1 text-[12px] text-sub">{poolError}</p>
+                  <button
+                    onClick={props.onRetryCatalogue}
+                    className="mt-4 rounded-full bg-accent px-5 py-2.5 text-[13px] font-semibold text-canvas transition duration-300 ease-studio active:scale-[0.98]"
+                  >
+                    Retry Catalogue Load
+                  </button>
+                </div>
+              ) : (
+                <div className="rounded-card border border-line bg-panel p-6 text-center text-[14px] text-sub">
+                  No matches{searching ? ` for “${debounced.trim()}”` : ''}. Try a fragrance or brand name.
+                </div>
+              )
             )}
             {!searching && hasMore && shelf.length > 0 && (
               <button

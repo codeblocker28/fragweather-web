@@ -4,7 +4,7 @@ vi.mock('../lib/dexieDb', () => ({
   db: { weatherCache: {}, wardrobe: {}, meta: {}, binaryCache: {}, wearFeedback: {} },
 }));
 
-import { round2, sanitizeCurrent, MAX_RESPONSE_BYTES, MAX_RESPONSE_DURATION_MS } from './weather';
+import { round2, sanitizeCurrent, reverseGeocodeCity, MAX_RESPONSE_BYTES, MAX_RESPONSE_DURATION_MS } from './weather';
 
 describe('round2 privacy rounding', () => {
   it('rounds coordinates to 2 decimal places (~1 km)', () => {
@@ -72,5 +72,50 @@ describe('sanitizeCurrent hardening', () => {
   it('exposes Android-parity caps (512 KiB / 15 s)', () => {
     expect(MAX_RESPONSE_BYTES).toBe(512 * 1024);
     expect(MAX_RESPONSE_DURATION_MS).toBe(15_000);
+  });
+});
+
+describe('reverseGeocodeCity', () => {
+  const jsonResponse = (body: unknown) =>
+    new Response(JSON.stringify(body), { status: 200, headers: { 'Content-Type': 'application/json' } });
+
+  it('resolves rounded coordinates to the real city name', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(jsonResponse({ city: 'Dhaka', locality: 'Dhaka' }));
+    vi.stubGlobal('fetch', fetchMock);
+    try {
+      const name = await reverseGeocodeCity(23.8103, 90.4125);
+      expect(name).toBe('Dhaka');
+      const url = String(fetchMock.mock.calls[0][0]);
+      expect(url).toContain('api.bigdatacloud.net/data/reverse-geocode-client');
+      expect(url).toContain('latitude=23.81');
+      expect(url).toContain('longitude=90.41');
+      expect(url).not.toContain('23.8103');
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('falls back through locality then subdivision, else null', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(jsonResponse({ locality: 'Gazipur' })));
+    try {
+      expect(await reverseGeocodeCity(23.99, 90.42)).toBe('Gazipur');
+    } finally {
+      vi.unstubAllGlobals();
+    }
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(jsonResponse({})));
+    try {
+      expect(await reverseGeocodeCity(23.99, 90.42)).toBeNull();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('returns null when the API is unreachable', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('network down')));
+    try {
+      expect(await reverseGeocodeCity(23.81, 90.41)).toBeNull();
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });

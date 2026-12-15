@@ -1,5 +1,6 @@
 import type { WorkerResponse } from '../workers/catalogue.worker';
 import type { SearchHit, WebPerfume } from './catalogueDecode';
+import { db as idb } from './dexieDb';
 
 export type { SearchHit, WebPerfume } from './catalogueDecode';
 export type { InitPayload } from '../workers/catalogue.worker';
@@ -35,11 +36,25 @@ function getWorker(): Worker {
   return worker;
 }
 
-function rpc<T>(msg: Record<string, unknown>): Promise<T> {
+function rpc<T>(msg: Record<string, unknown>, timeoutMs = 30_000): Promise<T> {
   const w = getWorker();
   const id = nextId++;
   return new Promise<T>((resolve, reject) => {
-    pending.set(id, { resolve: resolve as (v: unknown) => void, reject });
+    const timer = setTimeout(() => {
+      if (pending.delete(id)) {
+        reject(new Error(`catalogue worker timed out waiting for ${String(msg.type)}`));
+      }
+    }, timeoutMs);
+    pending.set(id, {
+      resolve: (v: unknown) => {
+        clearTimeout(timer);
+        resolve(v as T);
+      },
+      reject: (e: Error) => {
+        clearTimeout(timer);
+        reject(e);
+      },
+    });
     w.postMessage({ ...msg, id });
   });
 }
@@ -48,8 +63,41 @@ let initPromise: Promise<import('../workers/catalogue.worker').InitPayload> | nu
 
 /** Boots the worker (fetch+gunzip or IndexedDB cache, then FTS build). Idempotent. */
 export function initCatalogue() {
-  initPromise ??= rpc({ type: 'init' });
+  initPromise ??= rpc({ type: 'init' }, 90_000);
   return initPromise;
+}
+
+/** Terminates the worker and rejects anything still in flight. */
+export function resetCatalogue(): void {
+  if (worker) {
+    worker.terminate();
+    worker = null;
+  }
+  const err = new Error('catalogue worker restarted');
+  for (const { reject } of pending.values()) reject(err);
+  pending.clear();
+  initPromise = null;
+}
+
+/**
+ * Clears cached catalogue DB blobs (current v2 key + legacy v1 key) so the
+ * next init re-seeds from the network. Keys must match catalogue.worker.ts.
+ */
+export async function clearCatalogueCache(): Promise<void> {
+  for (const key of ['perfumes.db.v2', 'perfumes.db']) {
+    try {
+      await idb.binaryCache.delete(key);
+    } catch {
+      /* best effort */
+    }
+  }
+}
+
+/** Full recovery path for the UI Retry button: restart worker, purge cache, re-init. */
+export async function retryCatalogueLoad(): Promise<import('../workers/catalogue.worker').InitPayload> {
+  resetCatalogue();
+  await clearCatalogueCache();
+  return initCatalogue();
 }
 
 /** Sanitized prefix search (worker-side); empty query returns most-voted. */

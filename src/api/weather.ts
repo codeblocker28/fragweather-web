@@ -250,6 +250,35 @@ export async function getCurrentWeather(
 }
 
 /** Manual city search via the Open-Meteo Geocoding API (no key). */
+/**
+ * Reverse geocode rounded GPS coordinates to a real city/locality name
+ * (BigDataCloud free client API, no key). Returns null on any failure so
+ * callers can fall back to a generic label. Coordinates are rounded to
+ * 2 decimal places (~1 km) before leaving the device, like all weather calls.
+ */
+export async function reverseGeocodeCity(latitude: number, longitude: number): Promise<string | null> {
+  const lat = round2(latitude);
+  const lon = round2(longitude);
+  const url =
+    `https://api.bigdatacloud.net/data/reverse-geocode-client` +
+    `?latitude=${lat}&longitude=${lon}&localityLanguage=en`;
+  try {
+    const data = await fetchBoundedJSON<{
+      city?: unknown;
+      locality?: unknown;
+      principalSubdivision?: unknown;
+    }>(url, GEOCODE_MAX_BYTES, 8_000);
+    const pick = (v: unknown): string | null => {
+      if (typeof v !== 'string') return null;
+      const clean = v.replace(/[\u0000-\u001f\u007f]/g, '').trim().slice(0, 80);
+      return clean.length >= 2 ? clean : null;
+    };
+    return pick(data.city) ?? pick(data.locality) ?? pick(data.principalSubdivision);
+  } catch {
+    return null;
+  }
+}
+
 export async function searchCities(query: string): Promise<CityResult[]> {
   const q = query.trim();
   if (q.length < 2) return [];
