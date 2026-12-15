@@ -30,6 +30,8 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,png,ico}'],
+        // Ambient hero video streams natively; never precache media.
+        globIgnores: ['**/*.mp4'],
         maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
         // Take over immediately on deploy so a stale precached index.html
         // (referencing deleted hashed assets) can never be served.

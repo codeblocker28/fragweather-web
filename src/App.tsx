@@ -276,25 +276,161 @@ export function WearFeedbackPills({ onFeedback }: { onFeedback: (rating: 1 | -1)
   );
 }
 
-/** Test Spray button: releases an accord tinted mist cone from the button. */
+/** Pointer tracking hover sheen: sets --mx/--my custom properties on the card. */
+export function trackGlow(e: React.PointerEvent<HTMLElement>) {
+  const el = e.currentTarget;
+  const r = el.getBoundingClientRect();
+  el.style.setProperty('--mx', `${e.clientX - r.left}px`);
+  el.style.setProperty('--my', `${e.clientY - r.top}px`);
+}
+
+const PLUME_NOTES = ['Bergamot', 'Amber', 'Vanilla', 'Oud', 'White Musk'];
+
+/**
+ * Test Spray button: tactile nozzle depression + pressurized mist burst +
+ * floating scent note chips that rise and dissolve. Reduced motion: the
+ * mist engine no-ops and chips render statically faded (CSS kills motion).
+ */
 function TestSprayButton({ accordNames, label = 'Test Spray' }: { accordNames: string[]; label?: string }) {
+  const [plumes, setPlumes] = useState<{ id: number; x: number; y: number; notes: string[] }[]>([]);
+  const fire = (e: React.MouseEvent<HTMLButtonElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top;
+    atomizer.spray({ x: cx, y: cy, angle: -Math.PI / 2, count: 80, colors: paletteForAccords(accordNames) });
+    const named = accordNames.slice(0, 3).map((n) => cap(n));
+    const notes = named.length > 0 ? named : PLUME_NOTES.slice(0, 3);
+    const id = Date.now() + Math.random();
+    setPlumes((prev) => [...prev.slice(-2), { id, x: cx, y: cy - 6, notes }]);
+    window.setTimeout(() => setPlumes((prev) => prev.filter((p) => p.id !== id)), 1800);
+  };
   return (
-    <button
-      onClick={(e) => {
-        const rect = e.currentTarget.getBoundingClientRect();
-        atomizer.spray({
-          x: rect.left + rect.width / 2,
-          y: rect.top,
-          angle: -Math.PI / 2,
-          count: 80,
-          colors: paletteForAccords(accordNames),
-        });
-      }}
-      className="flex items-center gap-1.5 rounded-full border border-line bg-overlay px-3.5 py-2 text-[12px] font-semibold text-ink transition duration-300 hover:border-accent/50 active:scale-[0.98]"
-    >
-      <IconSpray /> {label}
-    </button>
+    <>
+      <button
+        onClick={fire}
+        className="flex items-center gap-1.5 rounded-full border border-line bg-overlay px-3.5 py-2 text-[12px] font-semibold text-ink transition duration-300 ease-studio hover:border-accent/50 active:translate-y-px active:scale-[0.98]"
+      >
+        <IconSpray /> {label}
+      </button>
+      {plumes.map((p) => (
+        <span key={p.id} className="pointer-events-none fixed z-[80]" style={{ left: p.x, top: p.y }} aria-hidden="true">
+          <span className="pulse-ring absolute -left-5 -top-5 h-10 w-10 rounded-full border border-accent/60" />
+          {p.notes.map((n, i) => (
+            <span
+              key={n}
+              className="note-plume absolute whitespace-nowrap rounded-full border border-line bg-panel/90 px-2.5 py-1 text-[11px] font-medium text-ink shadow-lg backdrop-blur"
+              style={{ left: `${(i - (p.notes.length - 1) / 2) * 52}px`, top: 0, animationDelay: `${i * 110}ms` }}
+            >
+              {n}
+            </span>
+          ))}
+        </span>
+      ))}
+    </>
   );
+}
+
+/**
+ * Procedural vapor and bokeh backdrop: soft drifting radial blobs with
+ * pointer parallax. Palette follows the active sandbox climate (cool icy
+ * mist for humid heat and winter crisp, warm amber for rainy evening).
+ * Pauses when the tab is hidden; static single frame under reduced motion.
+ */
+function VaporCanvas({ presetId }: { presetId: string }) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const canvas = ref.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const palettes: Record<string, string[]> = {
+      live: ['199,168,106', '138,122,92', '158,180,232'],
+      'humid-heat': ['127,196,201', '158,180,232', '148,210,220'],
+      'winter-night': ['168,196,232', '201,214,232', '158,180,232'],
+      'rainy-evening': ['201,138,75', '232,184,75', '180,120,70'],
+    };
+    const colors = palettes[presetId] ?? palettes.live;
+    let w = 0;
+    let h = 0;
+    const resize = () => {
+      const dpr = Math.min(1.5, window.devicePixelRatio || 1);
+      w = window.innerWidth;
+      h = window.innerHeight;
+      canvas.width = Math.floor(w * dpr);
+      canvas.height = Math.floor(h * dpr);
+      canvas.style.width = `${w}px`;
+      canvas.style.height = `${h}px`;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+    resize();
+    window.addEventListener('resize', resize);
+
+    interface Blob { x: number; y: number; r: number; vx: number; vy: number; depth: number; ci: number; phase: number }
+    const blobs: Blob[] = Array.from({ length: 14 }, (_, i) => ({
+      x: Math.random(),
+      y: Math.random(),
+      r: 90 + Math.random() * 220,
+      vx: (Math.random() - 0.5) * 0.00016,
+      vy: (Math.random() - 0.5) * 0.00012,
+      depth: 8 + Math.random() * 30,
+      ci: i % colors.length,
+      phase: Math.random() * Math.PI * 2,
+    }));
+    let px = 0;
+    let py = 0;
+    let tx = 0;
+    let ty = 0;
+    const onPointer = (e: PointerEvent) => {
+      tx = (e.clientX / Math.max(1, window.innerWidth) - 0.5) * 2;
+      ty = (e.clientY / Math.max(1, window.innerHeight) - 0.5) * 2;
+    };
+    window.addEventListener('pointermove', onPointer, { passive: true });
+
+    let raf = 0;
+    let last = performance.now();
+    const draw = (ts: number) => {
+      const dt = Math.min(50, ts - last);
+      last = ts;
+      px += (tx - px) * 0.04;
+      py += (ty - py) * 0.04;
+      ctx.clearRect(0, 0, w, h);
+      for (const b of blobs) {
+        b.x += b.vx * dt;
+        b.y += b.vy * dt;
+        if (b.x < -0.25) b.x = 1.25;
+        if (b.x > 1.25) b.x = -0.25;
+        if (b.y < -0.25) b.y = 1.25;
+        if (b.y > 1.25) b.y = -0.25;
+        const cx = b.x * w + px * b.depth;
+        const cy = b.y * h + py * b.depth;
+        const pulse = 1 + 0.08 * Math.sin(ts / 2600 + b.phase);
+        const grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, b.r * pulse);
+        grad.addColorStop(0, `rgba(${colors[b.ci]},0.10)`);
+        grad.addColorStop(1, `rgba(${colors[b.ci]},0)`);
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(cx, cy, b.r * pulse, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    };
+    const loop = (ts: number) => {
+      draw(ts);
+      if (!document.hidden) raf = requestAnimationFrame(loop);
+      else raf = requestAnimationFrame(loop);
+    };
+    if (reduced) {
+      draw(performance.now());
+    } else {
+      raf = requestAnimationFrame(loop);
+    }
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener('resize', resize);
+      window.removeEventListener('pointermove', onPointer);
+    };
+  }, [presetId]);
+  return <canvas ref={ref} className="pointer-events-none fixed inset-0 z-0" aria-hidden="true" />;
 }
 
 type Theme = 'dark' | 'light';
@@ -595,22 +731,76 @@ export default function App() {
     { id: 'about', label: 'About' },
   ];
 
+  // Directional view transitions + sliding nav indicator geometry.
+  const viewIdx = (v: View) => navItems.findIndex((n) => n.id === v);
+  const [dirX, setDirX] = useState('0px');
+  const goView = useCallback(
+    (v: View) => {
+      setDirX(viewIdx(v) >= viewIdx(view) ? '28px' : '-28px');
+      setView(v);
+    },
+    [view],
+  );
+  const navRefs = useRef(new Map<View, HTMLButtonElement>());
+  const navBoxRef = useRef<HTMLElement>(null);
+  const [pillGeom, setPillGeom] = useState<{ x: number; w: number }>({ x: 0, w: 0 });
+  useEffect(() => {
+    const measure = () => {
+      const btn = navRefs.current.get(view);
+      const box = navBoxRef.current;
+      if (btn && box) {
+        const br = btn.getBoundingClientRect();
+        const nr = box.getBoundingClientRect();
+        setPillGeom({ x: br.left - nr.left, w: br.width });
+      }
+    };
+    measure();
+    window.addEventListener('resize', measure);
+    return () => window.removeEventListener('resize', measure);
+  }, [view, theme]);
+
+  // Ambient hero video gates: dark theme, motion allowed, data saver off.
+  const [motionOk] = useState(
+    () =>
+      typeof window !== 'undefined' &&
+      !window.matchMedia('(prefers-reduced-motion: reduce)').matches &&
+      !((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData ?? false),
+  );
+  const [videoOk, setVideoOk] = useState(true);
+  const showHeroVideo = theme === 'dark' && motionOk && videoOk;
+
   return (
     <div className="min-h-screen bg-canvas text-ink">
       <canvas ref={canvasRef} className="pointer-events-none fixed inset-0 z-[70]" aria-hidden="true" />
+      <VaporCanvas presetId={presetId} />
 
       {/* floating translucent pill header */}
       <header className="fixed inset-x-0 top-3 z-40 mx-auto w-full max-w-5xl px-3 sm:top-4">
         <div className="flex min-w-0 items-center gap-1 rounded-full border border-line bg-[var(--glass)] p-1.5 shadow-[var(--shadow)] backdrop-blur-xl">
           <span className="hidden shrink-0 pl-3 text-[14px] font-semibold tracking-tight md:block">FragWeather</span>
-          <nav className="mx-auto flex min-w-0 items-center gap-0.5" aria-label="Primary">
+          <nav ref={navBoxRef} className="relative mx-auto flex min-w-0 items-center gap-0.5" aria-label="Primary">
+            {pillGeom.w > 0 && (
+              <span
+                aria-hidden="true"
+                className="absolute inset-y-0 left-0 rounded-full bg-accent transition-transform duration-300 ease-studio"
+                style={{
+                  width: pillGeom.w,
+                  transform: `translateX(${pillGeom.x}px)`,
+                  transitionProperty: 'transform, width',
+                }}
+              />
+            )}
             {navItems.map((n) => (
               <button
                 key={n.id}
-                onClick={() => setView(n.id)}
+                ref={(el) => {
+                  if (el) navRefs.current.set(n.id, el);
+                  else navRefs.current.delete(n.id);
+                }}
+                onClick={() => goView(n.id)}
                 aria-current={view === n.id ? 'page' : undefined}
-                className={`whitespace-nowrap rounded-full px-2.5 py-1.5 text-[12px] font-medium transition duration-300 ease-studio active:scale-[0.98] sm:px-4 sm:text-[13px] ${
-                  view === n.id ? 'bg-accent text-canvas' : 'text-sub hover:text-ink'
+                className={`relative z-10 whitespace-nowrap rounded-full px-2.5 py-1.5 text-[12px] font-medium transition-colors duration-300 ease-studio active:scale-[0.98] sm:px-4 sm:text-[13px] ${
+                  view === n.id ? 'text-canvas' : 'text-sub hover:text-ink'
                 }`}
               >
                 {n.label}
@@ -633,7 +823,8 @@ export default function App() {
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-6xl px-4 pb-32 pt-24 sm:px-6 sm:pt-28">
+      <main className="relative z-[1] mx-auto w-full max-w-6xl px-4 pb-32 pt-24 sm:px-6 sm:pt-28">
+        <div key={view} className="view-slide" style={{ '--dir-x': dirX } as React.CSSProperties}>
         {view === 'studio' && (
           <StudioView
             weather={effectiveWeather}
@@ -650,8 +841,17 @@ export default function App() {
             onOpenLocation={() => setShowLocation(true)}
             onRefresh={() => void refreshWeather()}
             weatherBusy={weatherBusy}
-            onGoWardrobe={() => setView('wardrobe')}
-            onGoCatalogue={() => setView('catalogue')}
+            onGoWardrobe={() => goView('wardrobe')}
+            onGoCatalogue={() => goView('catalogue')}
+            showHeroVideo={showHeroVideo}
+            onHeroVideoError={() => setVideoOk(false)}
+            onRibbonPick={async (name: string, x: number, y: number) => {
+              atomizer.spray({ x, y, angle: -Math.PI / 2, count: 70, colors: paletteForAccords([name]) });
+              const hits = await searchCatalogue(name.split(' ')[0] ?? name, 8).catch(() => []);
+              const core = name.toLowerCase().replace(/[^a-z0-9 ]/g, '').trim();
+              const hit = hits.find((h) => h.name.toLowerCase().includes(core)) ?? hits[0];
+              if (hit) setDetail({ kind: 'catalogue', id: hit.id });
+            }}
           />
         )}
         {view === 'catalogue' && (
@@ -680,7 +880,7 @@ export default function App() {
             onDelete={deleteRecord}
             onAddCustom={() => setShowCustom(true)}
             onFeedback={(s, r) => void onBottleFeedback(s, r)}
-            onBrowse={() => setView('catalogue')}
+            onBrowse={() => goView('catalogue')}
           />
         )}
         {view === 'lab' && (
@@ -715,6 +915,7 @@ export default function App() {
             }}
           />
         )}
+        </div>
       </main>
 
       {/* floating weather pill */}
@@ -844,7 +1045,7 @@ function SandboxCard(props: {
       </div>
 
       {w ? (
-        <>
+        <div key={props.presetId} className="view-slide">
           <div className="mt-4 flex items-end gap-3">
             <span className="tnum text-[64px] font-light leading-none tracking-[-3px]">
               {Math.round(w.apparentTemperatureC)}°
@@ -868,7 +1069,7 @@ function SandboxCard(props: {
               </div>
             ))}
           </div>
-        </>
+        </div>
       ) : (
         <div className="mt-4">
           <div className="h-16 w-40 animate-pulse rounded-chip bg-overlay" />
@@ -918,6 +1119,44 @@ function SandboxCard(props: {
   );
 }
 
+const RIBBON_BOTTLES = [
+  { name: 'Hawas Ice', brand: 'Rasasi' },
+  { name: 'Liquid Brun', brand: 'Paris Corner' },
+  { name: "Supremacy Collector's Edition", brand: 'Afnan' },
+  { name: 'Khamrah', brand: 'Lattafa' },
+  { name: 'Club de Nuit Intense Man', brand: 'Armaf' },
+  { name: 'Baccarat Rouge 540', brand: 'Maison Francis Kurkdjian' },
+  { name: 'Surrati Musk Al Tahara', brand: 'Surrati' },
+];
+
+/** Infinite signature ribbon: pauses on hover, click sprays mist and opens the bottle. */
+function SignatureRibbon({ onPick }: { onPick: (name: string, x: number, y: number) => void }) {
+  const doubled = [...RIBBON_BOTTLES, ...RIBBON_BOTTLES];
+  return (
+    <section aria-label="Community signature bottles" className="mt-16">
+      <p className="tnum text-center text-[11px] font-semibold uppercase tracking-[0.18em] text-sub">
+        Community calibrated signatures
+      </p>
+      <div className="marquee mt-3 overflow-hidden rounded-full border border-line bg-panel/70 backdrop-blur [mask-image:linear-gradient(to_right,transparent,black_10%,black_90%,transparent)]">
+        <div className="marquee-track flex w-max items-center py-2.5">
+          {doubled.map((b, i) => (
+            <span key={`${b.name}-${i}`} className="flex items-center px-1.5">
+              <button
+                onClick={(e) => onPick(b.name, e.clientX, e.clientY)}
+                className="whitespace-nowrap rounded-full border border-line bg-raised px-4 py-2 text-[13px] transition duration-300 ease-studio hover:border-accent/50 active:scale-[0.98]"
+              >
+                <span className="font-semibold">{b.name}</span>{' '}
+                <span className="text-sub">· {b.brand}</span>
+              </button>
+              <span aria-hidden="true" className="pl-3 text-accent">✦</span>
+            </span>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
 function StudioView(props: {
   weather: Weather | null;
   condition: string;
@@ -935,11 +1174,28 @@ function StudioView(props: {
   weatherBusy: boolean;
   onGoWardrobe: () => void;
   onGoCatalogue: () => void;
+  showHeroVideo: boolean;
+  onHeroVideoError: () => void;
+  onRibbonPick: (name: string, x: number, y: number) => void;
 }) {
   const notes = props.weather ? recommendedNotes(props.weather) : [];
   return (
     <div>
-      <section className="grid items-start gap-8 lg:grid-cols-2">
+      <section className="relative">
+        {props.showHeroVideo && (
+          <video
+            src="/media/hero-perfume.mp4"
+            autoPlay
+            loop
+            muted
+            playsInline
+            preload="metadata"
+            onError={props.onHeroVideoError}
+            aria-hidden="true"
+            className="hero-video-mask pointer-events-none absolute inset-0 h-full w-full object-cover opacity-70 mix-blend-screen"
+          />
+        )}
+        <div className="relative z-10 grid items-start gap-8 lg:grid-cols-2">
         <div className="pt-2 lg:pt-10">
           <p className="tnum text-[11px] font-semibold uppercase tracking-[0.22em] text-accent">
             FragWeather Studio · {seasonLabel()}
@@ -986,7 +1242,10 @@ function StudioView(props: {
           onRefresh={props.onRefresh}
           weatherBusy={props.weatherBusy}
         />
+        </div>
       </section>
+
+      <SignatureRibbon onPick={props.onRibbonPick} />
 
       <RevealTagline />
 
@@ -1061,7 +1320,7 @@ function FeaturedCard({
   const badge = calibration?.badgeFor(identityOf(record, perfume)) ?? null;
   const accordNames = (perfume ? perfume.accords : parseWeighted(record.customAccords)).map((a) => a.name);
   return (
-    <article className="h-full rounded-outer border border-line bg-panel p-6 shadow-[var(--shadow)]">
+    <article className="lift-card glow-card h-full rounded-outer border border-line bg-panel p-6 shadow-[var(--shadow)]" onPointerMove={trackGlow}>
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0">
           <p className="tnum text-[11px] font-semibold uppercase tracking-[0.16em] text-accent">
@@ -1118,7 +1377,8 @@ function RankedCard({
   return (
     <article
       onClick={onOpen}
-      className={`cursor-pointer rounded-card border border-line bg-panel p-4 transition duration-300 ease-studio hover:border-accent/40 ${wide ? 'sm:col-span-2' : ''}`}
+      onPointerMove={trackGlow}
+      className={`lift-card glow-card cursor-pointer rounded-card border border-line bg-panel p-4 hover:border-accent/40 ${wide ? 'sm:col-span-2' : ''}`}
     >
       <div className="flex items-center gap-3">
         <div className="tnum w-7 shrink-0 text-center text-[13px] font-semibold text-sub">#{rank}</div>
@@ -1286,7 +1546,8 @@ function HitCard(props: {
   return (
     <article
       onClick={props.onOpen}
-      className="cursor-pointer rounded-card border border-line bg-panel p-4 transition duration-300 ease-studio hover:border-accent/40"
+      onPointerMove={trackGlow}
+      className="lift-card glow-card cursor-pointer rounded-card border border-line bg-panel p-4 hover:border-accent/40"
     >
       <div className="flex items-start gap-3">
         <Monogram text={hit.brand} />
@@ -1568,7 +1829,7 @@ function LabSlot(props: {
   if (props.scent) {
     const s = props.scent;
     return (
-      <section className="rounded-card border border-line bg-panel p-4">
+      <section className="lift-card glow-card rounded-card border border-line bg-panel p-4" onPointerMove={trackGlow}>
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
             <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-sub">{props.label}</p>
@@ -1610,7 +1871,7 @@ function LabSlot(props: {
   }
 
   return (
-    <section className="rounded-card border border-line bg-panel p-4">
+    <section className="lift-card glow-card rounded-card border border-line bg-panel p-4" onPointerMove={trackGlow}>
       <div className="flex items-center justify-between gap-2">
         <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-sub">{props.label} · pick a scent</p>
         <div className="flex rounded-full border border-line bg-overlay p-0.5 text-[11px] font-semibold">
@@ -1767,7 +2028,7 @@ function LabTab(props: {
         onClick={() => base && topper && analyze(base, topper)}
         className="mt-4 w-full rounded-full bg-accent py-3.5 text-[15px] font-semibold text-canvas transition duration-300 ease-studio active:scale-[0.98] disabled:opacity-40"
       >
-        Analyze pairing
+        Blend Combo
       </button>
 
       {result && (

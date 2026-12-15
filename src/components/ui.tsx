@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   ArrowClockwise,
   Check,
@@ -48,8 +48,29 @@ export function IconRefresh({ spinning = false }: { spinning?: boolean }) {
   );
 }
 
-/** Circular suitability ring (slate arc, mist track; themed). */
+/** Circular suitability ring (slate arc, mist track; themed). Number rolls up. */
 export function ScoreRing({ value, size = 112 }: { value: number | null; size?: number }) {
+  const [display, setDisplay] = useState(value ?? 0);
+  const prevRef = useRef(value ?? 0);
+  useEffect(() => {
+    const from = prevRef.current;
+    const to = value ?? 0;
+    prevRef.current = to;
+    if (from === to || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setDisplay(to);
+      return;
+    }
+    let raf = 0;
+    const t0 = performance.now();
+    const tick = (ts: number) => {
+      const p = Math.min(1, (ts - t0) / 500);
+      const eased = 1 - Math.pow(1 - p, 3);
+      setDisplay(Math.round(from + (to - from) * eased));
+      if (p < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [value]);
   const r = 42;
   const c = 2 * Math.PI * r;
   const pct = value === null ? 0 : Math.max(0, Math.min(100, value));
@@ -72,7 +93,7 @@ export function ScoreRing({ value, size = 112 }: { value: number | null; size?: 
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
         <span className="tnum text-2xl font-semibold leading-none text-ink">
-          {value === null ? '—' : value}
+          {value === null ? '—' : display}
         </span>
         <span className="mt-1 text-[9px] font-medium uppercase tracking-[0.18em] text-sub">
           suitability

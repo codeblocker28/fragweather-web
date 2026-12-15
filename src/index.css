@@ -134,4 +134,91 @@ body {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+  .marquee-track {
+    animation: none !important;
+  }
+}
+
+/* Infinite signature ribbon (track holds two copies for a seamless loop). */
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+.marquee-track {
+  animation: marquee 44s linear infinite;
+}
+.marquee:hover .marquee-track {
+  animation-play-state: paused;
+}
+
+/* Directional view slide (custom property --dir-x set inline per direction). */
+@keyframes view-in {
+  from {
+    opacity: 0;
+    transform: translateX(var(--dir-x, 0px)) translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) translateY(0);
+  }
+}
+.view-slide {
+  animation: view-in 350ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Tactile card hover: lift + pointer tracking radial sheen on the border ring. */
+.lift-card {
+  transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1), border-color 300ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 300ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.lift-card:hover {
+  transform: translateY(-4px);
+}
+.glow-card {
+  position: relative;
+}
+.glow-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(
+    260px circle at var(--mx, 50%) var(--my, 50%),
+    color-mix(in srgb, var(--accent) 16%, transparent),
+    transparent 65%
+  );
+  opacity: 0;
+  transition: opacity 300ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.glow-card:hover::after {
+  opacity: 1;
+}
+
+/* Floating scent note chips released by the atomizer nozzle. */
+@keyframes note-rise {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 0) scale(0.9);
+  }
+  14% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -76px) scale(1.05);
+  }
+}
+.note-plume {
+  animation: note-rise 1.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Hero video edge fade so the obsidian backdrop has zero hard borders. */
+.hero-video-mask {
+  -webkit-mask-image: radial-gradient(ellipse 92% 88% at 50% 42%, black 52%, transparent 100%);
+  mask-image: radial-gradient(ellipse 92% 88% at 50% 42%, black 52%, transparent 100%);
 }
