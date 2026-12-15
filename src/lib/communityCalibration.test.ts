@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
   EXPECTED_SHA256,
+  bottleKeys,
   parseCommunityCalibration,
   parseVerified,
   type CommunityCalibration as Cal,
@@ -153,6 +154,92 @@ describe('SHA-256 integrity gate', () => {
     tampered[100] ^= 0xff;
     expect(await parseVerified(tampered)).toBeNull();
     expect(await parseVerified(bytes, '0'.repeat(64))).toBeNull();
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Badge season-consistency regression (A*Men / Spicebomb High Heat King bug)
+// Real DB season votes + accords (perfumes.db v3):
+//   A*Men       W5047 Sp1070 Su536 A3485 lon4.24 sil3.12 warm spicy/sweet/caramel
+//   Spicebomb   W6930 Sp2278 Su902 A6265 lon3.54 sil2.50 warm spicy/cinnamon/tobacco
+//   Hawas Ice   W1277 Sp5375 Su6355 A2686 lon3.81 sil2.72 fruity/citrus/sweet/fresh
+// ---------------------------------------------------------------------------
+const AMEN_STATS = {
+  brand: 'Mugler', name: 'A*Men', winter: 5047, spring: 1070, summer: 536, autumn: 3485,
+  longevity: 4.24, sillage: 3.12,
+  accords: [
+    { name: 'warm spicy', score: 100 }, { name: 'sweet', score: 100 },
+    { name: 'caramel', score: 93 }, { name: 'vanilla', score: 79 },
+  ],
+};
+const SPICEBOMB_STATS = {
+  brand: 'Viktor&Rolf', name: 'Spicebomb', winter: 6930, spring: 2278, summer: 902, autumn: 6265,
+  longevity: 3.54, sillage: 2.5,
+  accords: [
+    { name: 'warm spicy', score: 100 }, { name: 'cinnamon', score: 71 },
+    { name: 'tobacco', score: 58 }, { name: 'sweet', score: 39 },
+  ],
+};
+const HAWAS_STATS = {
+  brand: 'Rasasi', name: 'Hawas Ice', winter: 1277, spring: 5375, summer: 6355, autumn: 2686,
+  longevity: 3.81, sillage: 2.72,
+  accords: [
+    { name: 'fruity', score: 100 }, { name: 'citrus', score: 89 },
+    { name: 'sweet', score: 39 }, { name: 'fresh', score: 34 },
+  ],
+};
+
+const calWith = (bottles: unknown[]) => parseCommunityCalibration({ bottles, curated_combos: [] });
+const entry = (name: string, brand: string, tags: string[]) => ({
+  name, brand, tags, heat_mod: 0, humidity_mod: 0, cold_mod: 0, note: '',
+});
+
+describe('community badge season consistency', () => {
+  it('single-word names never mint 1-letter initials keys (root cause)', () => {
+    const amenKeys = bottleKeys('Mugler', 'A*Men');
+    expect(amenKeys.has('a')).toBe(false);
+    expect(amenKeys.has('mugler|a')).toBe(false);
+    expect(bottleKeys('Viktor&Rolf', 'Spicebomb').has('s')).toBe(false);
+    // Intended multiword aliases still work.
+    expect(bottleKeys('Armaf', 'Club de Nuit Intense Man').has('cdnim')).toBe(true);
+  });
+
+  it('A*Men and Spicebomb without curated entries get no badge (no Atlas/Suqraat collision)', () => {
+    const cal = calWith([
+      entry('Atlas', 'Lattafa', ['high_heat_king']),
+      entry('Suqraat', 'Lattafa', ['high_heat_king']),
+    ]);
+    expect(cal.badgeFor(AMEN_STATS)).toBeNull();
+    expect(cal.badgeFor(SPICEBOMB_STATS)).toBeNull();
+  });
+
+  it('even with a wrong high_heat_king tag, winter-dominant bottles never keep it', () => {
+    const cal = calWith([
+      entry('A*Men', 'Mugler', ['high_heat_king']),
+      entry('Spicebomb', 'Viktor&Rolf', ['high_heat_king']),
+    ]);
+    // A*Men: winter share .50, sillage 3.12 -> cold weather beast.
+    expect(cal.badgeFor(AMEN_STATS)).toBe('Community: Cold Weather Beast');
+    // Spicebomb: winter share .42, longevity 3.54 / sillage 2.5 -> winter beast.
+    expect(cal.badgeFor(SPICEBOMB_STATS)).toBe('Community: Winter Beast');
+  });
+
+  it('Hawas Ice keeps its curated Beast Mode badge (summer/spring dominant)', () => {
+    const cal = calWith([BOTTLE]);
+    const badge = cal.badgeFor(HAWAS_STATS);
+    expect(badge).toBe('Community: Beast Mode');
+    expect(badge).not.toContain('Winter');
+  });
+
+  it('positive control: summer-dominant fresh bottle keeps High Heat King', () => {
+    const cal = calWith([entry('Summer Splash', 'Test House', ['high_heat_king'])]);
+    const badge = cal.badgeFor({
+      brand: 'Test House', name: 'Summer Splash',
+      winter: 100, spring: 200, summer: 900, autumn: 100,
+      longevity: 3.0, sillage: 2.6,
+      accords: [{ name: 'citrus', score: 100 }, { name: 'fruity', score: 80 }],
+    });
+    expect(badge).toBe('Community: High Heat King');
   });
 });
 

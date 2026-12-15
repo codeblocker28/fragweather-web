@@ -143,9 +143,29 @@ const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const seasonLabel = () => cap(seasonFor().toLowerCase());
 const sign = (v: number) => (v > 0 ? `+${v}` : `−${Math.abs(v)}`);
 
-function identityOf(record: WardrobeRecord, perfume: WebPerfume | null): { name: string; brand: string } {
+function identityOf(record: WardrobeRecord, perfume: WebPerfume | null): {
+  name: string;
+  brand: string;
+  winter?: number;
+  spring?: number;
+  summer?: number;
+  autumn?: number;
+  longevity?: number;
+  sillage?: number;
+  accords?: WebPerfume['accords'];
+} {
   return perfume
-    ? { name: perfume.name, brand: perfume.brand }
+    ? {
+        name: perfume.name,
+        brand: perfume.brand,
+        winter: perfume.winter,
+        spring: perfume.spring,
+        summer: perfume.summer,
+        autumn: perfume.autumn,
+        longevity: perfume.longevity,
+        sillage: perfume.sillage,
+        accords: perfume.accords,
+      }
     : { name: record.name, brand: record.brand };
 }
 

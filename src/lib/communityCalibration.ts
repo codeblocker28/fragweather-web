@@ -104,7 +104,10 @@ function canonicalName(name: string): string {
 /** "club de nuit intense man" -> "cdnim"; "baccarat rouge 540" -> "br540". */
 function initialsOf(canonical: string): string {
   const words = canonical.split(' ').filter((w) => w.length > 0);
-  if (words.length === 0) return '';
+  // Single-word names must never mint a 1-letter initials key: it collides
+  // with every other single-word bottle sharing that initial (the
+  // "A*Men/Spicebomb labelled High Heat King" bug via the `a`/`s` keys).
+  if (words.length < 2) return '';
   const numericTail = /^\d+$/.test(words[words.length - 1] ?? '');
   const letters = words
     .slice(0, numericTail ? words.length - 1 : words.length)
@@ -121,7 +124,7 @@ export function bottleKeys(brand: string, name: string): Set<string> {
   if (brandKey) keys.add(`${brandKey}|${canonical}`);
   keys.add(canonical);
   const initials = initialsOf(canonical);
-  if (initials && initials !== canonical) {
+  if (initials.length >= 2 && initials !== canonical) {
     if (brandKey) keys.add(`${brandKey}|${initials}`);
     keys.add(initials);
   }
@@ -130,6 +133,55 @@ export function bottleKeys(brand: string, name: string): Set<string> {
 
 export function archetypeTokens(archetype: string): Set<string> {
   return new Set(archetype.toLowerCase().split(/[^a-z0-9]+/).filter((t) => t.length > 0));
+}
+
+/** Perfume shape badgeFor reads (identity + optional season/performance stats). */
+export interface BadgePerfume {
+  brand: string;
+  name: string;
+  winter?: number;
+  spring?: number;
+  summer?: number;
+  autumn?: number;
+  longevity?: number;
+  sillage?: number;
+  accords?: WeightedTerm[];
+}
+
+const HEAVY_BADGE_TERMS = new Set([
+  'warm spicy', 'sweet', 'caramel', 'vanilla', 'tobacco', 'amber', 'oud', 'leather',
+]);
+
+/**
+ * Season-consistency guard: a curated season tag may never contradict the
+ * catalogue season votes shown in the same modal ("Community votes peak in
+ * <season> for this one"). High Heat King requires summer-dominant votes
+ * (share >= 0.45, summer > winter) without heavy accords dominating;
+ * otherwise a winter-dominant bottle degrades to a winter badge (or none).
+ */
+export function correctSeasonTag(tag: string, p: BadgePerfume): string | null {
+  const winter = p.winter ?? 0;
+  const summer = p.summer ?? 0;
+  const total = winter + (p.spring ?? 0) + summer + (p.autumn ?? 0);
+  if (total <= 0) return tag;
+  const summerShare = summer / total;
+  const winterShare = winter / total;
+  const heavyDominant = (p.accords ?? [])
+    .slice(0, 3)
+    .some((a) => a.score >= 70 && HEAVY_BADGE_TERMS.has(a.name.toLowerCase()));
+
+  if (tag === 'high_heat_king') {
+    if (summer > winter && summerShare >= 0.45 && !heavyDominant) return tag;
+    if (winter > summer && winterShare >= 0.35) {
+      return (p.sillage ?? 0) >= 3.0 || (p.longevity ?? 0) >= 3.8 ? 'cold_weather_beast' : 'winter_beast';
+    }
+    return null;
+  }
+  if (tag === 'winter_beast') {
+    if (summer > winter && summerShare >= 0.45 && !heavyDominant) return 'high_heat_king';
+    return tag;
+  }
+  return tag;
 }
 
 export class CommunityCalibration {
@@ -165,10 +217,12 @@ export class CommunityCalibration {
   }
 
   /** Short Detail/Lab badge, e.g. "Community: Beast Mode". */
-  badgeFor(perfume: { brand: string; name: string }): string | null {
+  badgeFor(perfume: BadgePerfume): string | null {
     const tag = this.bottleFor(perfume)?.tags[0];
     if (!tag) return null;
-    const pretty = tag
+    const corrected = correctSeasonTag(tag, perfume);
+    if (corrected === null) return null;
+    const pretty = corrected
       .split('_')
       .filter((w) => w.trim() !== '')
       .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
