@@ -1600,8 +1600,21 @@ function RankedCard({
             <span>{subLabelForCard(item.occasionLabel, item.occasionDelta, top.name)}</span>
             <span className="tnum">{top.score}</span>
           </div>
-          <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-overlay">
-            <div className="h-full rounded-full bg-accent transition-[width] duration-500 ease-studio" style={{ width: `${top.score}%` }} />
+          <div
+            role="progressbar"
+            aria-label="Suitability"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={displayTotal ?? top.score}
+            className="mt-1 h-1.5 overflow-hidden rounded-full bg-overlay"
+          >
+            <div
+              className="h-full rounded-full bg-accent"
+              style={{
+                width: `${displayTotal ?? top.score}%`,
+                transition: 'width 280ms cubic-bezier(0.22, 1, 0.36, 1)',
+              }}
+            />
           </div>
         </div>
       )}

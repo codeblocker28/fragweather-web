@@ -44,6 +44,15 @@ export function IconRefresh({ spinning = false }: { spinning?: boolean }) {
   );
 }
 
+export const RING_RADIUS = 42;
+export const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
+
+/** SVG stroke-dashoffset for a 0..100 suitability value (0 = full ring). */
+export function ringDashoffset(value: number): number {
+  const pct = Math.max(0, Math.min(100, value));
+  return RING_CIRCUMFERENCE * (1 - pct / 100);
+}
+
 /** Circular suitability ring (slate arc, mist track; themed). Number rolls up. */
 export function ScoreRing({ value, size = 112 }: { value: number | null; size?: number }) {
   const [display, setDisplay] = useState(value ?? 0);
@@ -67,8 +76,8 @@ export function ScoreRing({ value, size = 112 }: { value: number | null; size?: 
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
   }, [value]);
-  const r = 42;
-  const c = 2 * Math.PI * r;
+  const r = RING_RADIUS;
+  const c = RING_CIRCUMFERENCE;
   const pct = value === null ? 0 : Math.max(0, Math.min(100, value));
   return (
     <div className="relative shrink-0" style={{ width: size, height: size }}>
@@ -83,8 +92,8 @@ export function ScoreRing({ value, size = 112 }: { value: number | null; size?: 
           strokeWidth="9"
           strokeLinecap="round"
           strokeDasharray={c}
-          strokeDashoffset={c * (1 - pct / 100)}
-          style={{ transition: 'stroke-dashoffset 500ms cubic-bezier(0.22, 1, 0.36, 1)' }}
+          strokeDashoffset={ringDashoffset(pct)}
+          style={{ transition: 'stroke-dashoffset 280ms cubic-bezier(0.22, 1, 0.36, 1)' }}
         />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
