@@ -465,7 +465,10 @@ export default function App() {
   const [weather, setWeather] = useState<Weather | null>(null);
   const [cityLabel, setCityLabel] = useState('Dhaka');
   const [coords, setCoords] = useState({ latitude: DHAKA.latitude, longitude: DHAKA.longitude });
-  const [isGps, setIsGps] = useState(false);
+  const [locSource, setLocSource] = useState<'gps' | 'manual' | 'fallback'>('fallback');
+  const [geoPermission, setGeoPermission] = useState<string>('unknown');
+  const [gpsError, setGpsError] = useState<'denied' | 'unavailable' | 'timeout' | null>(null);
+  const [noticeDismissed, setNoticeDismissed] = useState(false);
   const [weatherBusy, setWeatherBusy] = useState(false);
   const [presetId, setPresetId] = useState<string>('live');
 
@@ -500,12 +503,12 @@ export default function App() {
     setWardrobe(await getWardrobe());
   }, []);
 
-  const savePlace = useCallback((label: string, lat: number, lon: number, gps: boolean) => {
+  const savePlace = useCallback((label: string, lat: number, lon: number, source: 'gps' | 'manual' | 'fallback') => {
     setCityLabel(label);
     setCoords({ latitude: lat, longitude: lon });
-    setIsGps(gps);
+    setLocSource(source);
     try {
-      localStorage.setItem('fw.place.v1', JSON.stringify({ label, lat, lon, gps }));
+      localStorage.setItem('fw.place.v1', JSON.stringify({ label, lat, lon, gps: source === 'gps', source }));
     } catch {
       /* ignore */
     }
@@ -524,7 +527,7 @@ export default function App() {
       .then((c) => setCalibration(c))
       .catch(() => setCalibration(null));
 
-    let saved: { label: string; lat: number; lon: number; gps: boolean } | null = null;
+    let saved: { label: string; lat: number; lon: number; gps?: boolean; source?: string } | null = null;
     try {
       const raw = localStorage.getItem('fw.place.v1');
       if (raw) saved = JSON.parse(raw);
@@ -532,7 +535,8 @@ export default function App() {
       /* ignore */
     }
     if (saved) {
-      savePlace(saved.label, saved.lat, saved.lon, saved.gps);
+      const source = saved.source === 'gps' || saved.source === 'manual' ? saved.source : saved.gps ? 'gps' : 'manual';
+      savePlace(saved.label, saved.lat, saved.lon, source);
       void fetchWeatherForCoords(saved.lat, saved.lon)
         .then(setWeather)
         .catch(() => undefined);
@@ -542,6 +546,50 @@ export default function App() {
         .catch(() => undefined);
     }
   }, [reloadWardrobe, reloadWearFeedback, savePlace]);
+
+  // Track the browser geolocation permission without ever prompting on load.
+  useEffect(() => {
+    if (!navigator.permissions?.query) {
+      setGeoPermission('unsupported');
+      return;
+    }
+    let status: PermissionStatus | null = null;
+    let cancelled = false;
+    navigator.permissions
+      .query({ name: 'geolocation' })
+      .then((s) => {
+        if (cancelled) return;
+        status = s;
+        setGeoPermission(s.state);
+        s.onchange = () => setGeoPermission(s.state);
+      })
+      .catch(() => {
+        if (!cancelled) setGeoPermission('unsupported');
+      });
+    return () => {
+      cancelled = true;
+      if (status) status.onchange = null;
+    };
+  }, []);
+
+  // Permission already granted + previously GPS based: quietly refresh real position.
+  useEffect(() => {
+    if (geoPermission !== 'granted' || locSource !== 'gps') return;
+    let cancelled = false;
+    void getCurrentWeather()
+      .then((w) => {
+        if (!cancelled) {
+          setWeather(w);
+          savePlace('Your location', w.latitude, w.longitude, 'gps');
+        }
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+    // once per grant transition
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [geoPermission]);
 
   useEffect(() => {
     if (!catalogueReady) return;
@@ -637,7 +685,7 @@ export default function App() {
     if (weatherBusy) return;
     setWeatherBusy(true);
     try {
-      const w = isGps
+      const w = locSource === 'gps'
         ? await getCurrentWeather({ forceRefresh: true })
         : await fetchWeatherForCoords(coords.latitude, coords.longitude, { forceRefresh: true });
       setWeather(w);
@@ -647,18 +695,29 @@ export default function App() {
     } finally {
       setWeatherBusy(false);
     }
-  }, [weatherBusy, isGps, coords, showToast]);
+  }, [weatherBusy, locSource, coords, showToast]);
 
   const useMyLocation = useCallback(async () => {
     setWeatherBusy(true);
+    setGpsError(null);
     try {
       const w = await getCurrentWeather({ forceRefresh: true });
       setWeather(w);
-      savePlace('Your location', w.latitude, w.longitude, true);
+      savePlace('Your location', w.latitude, w.longitude, 'gps');
+      setNoticeDismissed(false);
       setShowLocation(false);
       showToast('Weather updated just now');
-    } catch {
-      showToast('Location unavailable. Try searching a city instead.');
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : '';
+      const kind = msg.includes('geolocation-1')
+        ? 'denied'
+        : msg.includes('geolocation-3')
+          ? 'timeout'
+          : msg.includes('geolocation-')
+            ? 'unavailable'
+            : 'unavailable';
+      setGpsError(kind);
+      setShowLocation(false);
     } finally {
       setWeatherBusy(false);
     }
@@ -670,7 +729,9 @@ export default function App() {
       try {
         const w = await fetchWeatherForCoords(city.latitude, city.longitude, { forceRefresh: true });
         setWeather(w);
-        savePlace(city.name, city.latitude, city.longitude, false);
+        savePlace(city.name, city.latitude, city.longitude, 'manual');
+        setGpsError(null);
+        setNoticeDismissed(false);
         setShowLocation(false);
         showToast('Weather updated just now');
       } catch {
@@ -769,6 +830,15 @@ export default function App() {
   const [videoOk, setVideoOk] = useState(true);
   const showHeroVideo = theme === 'dark' && motionOk && videoOk;
 
+  // Bring the guidance banner into clear view when a GPS attempt fails.
+  useEffect(() => {
+    if (!gpsError) return;
+    document.querySelector('[role="alert"]')?.scrollIntoView({
+      behavior: motionOk ? 'smooth' : 'auto',
+      block: 'center',
+    });
+  }, [gpsError, motionOk]);
+
   return (
     <div className="min-h-screen bg-canvas text-ink">
       <canvas ref={canvasRef} className="pointer-events-none fixed inset-0 z-[70]" aria-hidden="true" />
@@ -841,6 +911,11 @@ export default function App() {
             onOpenLocation={() => setShowLocation(true)}
             onRefresh={() => void refreshWeather()}
             weatherBusy={weatherBusy}
+            locSource={locSource}
+            gpsError={gpsError}
+            noticeDismissed={noticeDismissed}
+            onDismissNotice={() => setNoticeDismissed(true)}
+            onUseGps={() => void useMyLocation()}
             onGoWardrobe={() => goView('wardrobe')}
             onGoCatalogue={() => goView('catalogue')}
             showHeroVideo={showHeroVideo}
@@ -1024,6 +1099,11 @@ function SandboxCard(props: {
   weather: Weather | null;
   condition: string;
   cityLabel: string;
+  locSource: 'gps' | 'manual' | 'fallback';
+  gpsError: 'denied' | 'unavailable' | 'timeout' | null;
+  noticeDismissed: boolean;
+  onDismissNotice: () => void;
+  onUseGps: () => void;
   onOpenLocation: () => void;
   onRefresh: () => void;
   weatherBusy: boolean;
@@ -1034,7 +1114,11 @@ function SandboxCard(props: {
     <section className="rounded-outer border border-line bg-panel p-5 shadow-[var(--shadow)]" aria-label="Weather and scent sandbox">
       <div className="flex items-center justify-between gap-2">
         <p className="tnum text-[11px] font-semibold uppercase tracking-[0.18em] text-sub">
-          {isLive ? `Live · ${props.cityLabel}` : 'Sandbox preview · rankings update instantly'}
+          {isLive
+            ? props.locSource === 'fallback'
+              ? 'Default city · Dhaka'
+              : `Live · ${props.cityLabel}`
+            : 'Sandbox preview · rankings update instantly'}
         </p>
         <button
           onClick={props.onOpenLocation}
@@ -1078,6 +1162,63 @@ function SandboxCard(props: {
               <div key={i} className="h-16 animate-pulse rounded-chip bg-overlay" />
             ))}
           </div>
+        </div>
+      )}
+
+      {props.locSource === 'fallback' && !props.noticeDismissed && !props.gpsError && (
+        <div
+          role="status"
+          className="view-slide mt-4 flex flex-wrap items-center gap-2 rounded-card border border-line bg-raised px-3.5 py-3"
+        >
+          <span className="tnum min-w-0 flex-1 text-[12px] font-medium text-sub">
+            Showing default Dhaka weather
+          </span>
+          <button
+            onClick={props.onUseGps}
+            disabled={props.weatherBusy}
+            className="rounded-full bg-accent px-3.5 py-2 text-[12px] font-semibold text-canvas transition duration-300 ease-studio active:scale-[0.98] disabled:opacity-50"
+          >
+            Use my location
+          </button>
+          <button
+            onClick={props.onOpenLocation}
+            className="rounded-full border border-line bg-panel px-3.5 py-2 text-[12px] font-semibold text-ink transition duration-300 ease-studio hover:border-accent/50 active:scale-[0.98]"
+          >
+            Search city
+          </button>
+          <button
+            onClick={props.onDismissNotice}
+            aria-label="Dismiss location notice"
+            className="rounded-full p-1.5 text-sub transition hover:text-ink active:scale-[0.98]"
+          >
+            <IconX />
+          </button>
+        </div>
+      )}
+
+      {props.gpsError && (
+        <div
+          role="alert"
+          className="view-slide mt-4 flex flex-wrap items-center gap-2 rounded-card border border-line bg-raised px-3.5 py-3"
+        >
+          <span className="min-w-0 flex-1 text-[12px] leading-relaxed text-sub">
+            {props.gpsError === 'timeout'
+              ? 'Location timed out. Tap Retry or pick your city manually.'
+              : 'Device or browser location is off. Turn on Location in your browser address bar or device settings and tap Retry, or pick your city manually.'}
+          </span>
+          <button
+            onClick={props.onUseGps}
+            disabled={props.weatherBusy}
+            className="rounded-full bg-accent px-3.5 py-2 text-[12px] font-semibold text-canvas transition duration-300 ease-studio active:scale-[0.98] disabled:opacity-50"
+          >
+            Retry
+          </button>
+          <button
+            onClick={props.onOpenLocation}
+            className="rounded-full border border-line bg-panel px-3.5 py-2 text-[12px] font-semibold text-ink transition duration-300 ease-studio hover:border-accent/50 active:scale-[0.98]"
+          >
+            Search city
+          </button>
         </div>
       )}
 
@@ -1161,6 +1302,11 @@ function StudioView(props: {
   weather: Weather | null;
   condition: string;
   cityLabel: string;
+  locSource: 'gps' | 'manual' | 'fallback';
+  gpsError: 'denied' | 'unavailable' | 'timeout' | null;
+  noticeDismissed: boolean;
+  onDismissNotice: () => void;
+  onUseGps: () => void;
   presetId: string;
   setPresetId: (id: string) => void;
   featured: Scored | null;
@@ -1238,6 +1384,11 @@ function StudioView(props: {
           weather={props.weather}
           condition={props.condition}
           cityLabel={props.cityLabel}
+          locSource={props.locSource}
+          gpsError={props.gpsError}
+          noticeDismissed={props.noticeDismissed}
+          onDismissNotice={props.onDismissNotice}
+          onUseGps={props.onUseGps}
           onOpenLocation={props.onOpenLocation}
           onRefresh={props.onRefresh}
           weatherBusy={props.weatherBusy}
