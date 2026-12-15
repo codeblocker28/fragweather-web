@@ -7,6 +7,8 @@ import { VitePWA } from 'vite-plugin-pwa';
 // at runtime (CacheFirst) — deliberately NOT precached, so first install
 // stays light and the DB only downloads when the catalogue is opened.
 export default defineConfig({
+  // Cloudflare Pages serves from the domain root; asset URLs must be absolute.
+  base: '/',
   plugins: [
     react(),
     VitePWA({
@@ -29,6 +31,15 @@ export default defineConfig({
       workbox: {
         globPatterns: ['**/*.{js,css,html,png,ico}'],
         maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
+        // Take over immediately on deploy so a stale precached index.html
+        // (referencing deleted hashed assets) can never be served.
+        skipWaiting: true,
+        clientsClaim: true,
+        cleanupOutdatedCaches: true,
+        // Never let the SPA navigation fallback answer asset requests:
+        // /assets/*.css must always come from the network/precache as CSS.
+        navigateFallback: 'index.html',
+        navigateFallbackDenylist: [/^\/assets\//, /^\/data\//, /^\/wasm\//, /^\/icons\//],
         runtimeCaching: [
           {
             urlPattern: /\/(data|wasm)\//,
