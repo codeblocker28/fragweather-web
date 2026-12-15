@@ -34,26 +34,11 @@
   --shadow: 0 24px 64px rgba(0, 0, 0, 0.5);
 }
 
-:root[data-theme='light'] {
-  --canvas: #f7f8fc;
-  --panel: #ffffff;
-  --raised: #eef1f8;
-  --overlay: #e3e7f2;
-  --active: #dce3f5;
-  --line: rgba(26, 34, 56, 0.12);
-  --ink: #1a2238;
-  --sub: #5a657d;
-  --accent: #3b5284;
-  --accent-deep: #3b5284;
-  --mist: #dce3f5;
-  --grad-from: #000000;
-  --grad-to: #666666;
-  --glass: rgba(255, 255, 255, 0.78);
-  --shadow: 0 24px 64px rgba(26, 34, 56, 0.14);
-}
-
 html {
   scroll-behavior: smooth;
+  /* Reserve the scrollbar lane permanently: tab switches never shift layout. */
+  overflow-y: scroll;
+  scrollbar-gutter: stable;
 }
 
 body {

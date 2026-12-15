@@ -37,7 +37,7 @@ DB_OUT = OUT_DIR / "perfumes.db"
 GZ_OUT = OUT_DIR / "perfumes.db.gz"
 
 ACCORDS_KEEP = 6
-WEB_USER_VERSION = 1
+WEB_USER_VERSION = 2
 
 
 def accord_terms(raw: str):

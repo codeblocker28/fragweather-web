@@ -25,8 +25,8 @@ import {
   type WebPerfume,
 } from '../lib/catalogueDecode';
 
-const WEB_DB_SCHEMA_VERSION = 1; // must match prepare_web_db.py user_version
-const CACHE_KEY = 'perfumes.db';
+const WEB_DB_SCHEMA_VERSION = 2; // bumped when day/night columns were added; purges stale cached blobs
+const CACHE_KEY = 'perfumes.db.v2';
 
 export type WorkerRequest =
   | { id: number; type: 'init' }
@@ -50,24 +50,41 @@ let terms: Map<number, string> | null = null;
 let brands: Map<number, string> | null = null;
 let ftsReady = false;
 
-async function loadDbBytes(): Promise<{ bytes: Uint8Array; fromCache: boolean }> {
-  try {
-    const cached = await idb.binaryCache.get(CACHE_KEY);
-    if (cached && cached.schemaVersion === WEB_DB_SCHEMA_VERSION && cached.bytes?.length) {
-      return { bytes: cached.bytes, fromCache: true };
+async function loadDbBytes(force = false): Promise<{ bytes: Uint8Array; fromCache: boolean }> {
+  if (!force) {
+    try {
+      const cached = await idb.binaryCache.get(CACHE_KEY);
+      if (cached && cached.schemaVersion === WEB_DB_SCHEMA_VERSION && cached.bytes?.length) {
+        return { bytes: cached.bytes, fromCache: true };
+      }
+    } catch {
+      /* IndexedDB unavailable (private mode etc.) — fall through to fetch. */
     }
-  } catch {
-    /* IndexedDB unavailable (private mode etc.) — fall through to fetch. */
   }
-  let bytes: Uint8Array;
+  let bytes: Uint8Array | undefined;
   const gz = await fetch('/data/perfumes.db.gz');
-  if (gz.ok && 'DecompressionStream' in self) {
-    const stream = gz.body!.pipeThrough(new DecompressionStream('gzip'));
-    bytes = new Uint8Array(await new Response(stream).arrayBuffer());
-  } else {
+  if (gz.ok) {
+    const buf = new Uint8Array(await gz.arrayBuffer());
+    if (buf[0] === 0x1f && buf[1] === 0x8b) {
+      // Real gzip payload: decompress in-browser.
+      if ('DecompressionStream' in self) {
+        const stream = new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'));
+        bytes = new Uint8Array(await new Response(stream).arrayBuffer());
+      }
+    } else {
+      // Server/browser already decompressed the stream: buf is raw SQLite.
+      bytes = buf;
+    }
+  }
+  if (!bytes) {
     const raw = await fetch('/data/perfumes.db');
     if (!raw.ok) throw new Error(`catalogue fetch failed: ${raw.status}`);
     bytes = new Uint8Array(await raw.arrayBuffer());
+  }
+  // Never cache or open anything that is not actually a SQLite database.
+  const header = String.fromCharCode(...bytes.slice(0, 15));
+  if (header !== 'SQLite format 3') {
+    throw new Error('catalogue bytes are not a SQLite database');
   }
   try {
     await idb.binaryCache.put({
@@ -117,9 +134,21 @@ function buildFts(sql: SqlValue, termsMap: Map<number, string>, brandMap: Map<nu
 
 async function handleInit(): Promise<InitPayload> {
   const started = Date.now();
-  const { bytes, fromCache } = await loadDbBytes();
+  let opened = await loadDbBytes(false);
   const SQL = await initSqlJs({ locateFile: () => '/wasm/sql-wasm.wasm' });
-  sqlDb = new SQL.Database(bytes);
+  try {
+    sqlDb = new SQL.Database(opened.bytes);
+  } catch {
+    // Corrupt cached blob: evict and re-seed from the network once.
+    try {
+      await idb.binaryCache.delete(CACHE_KEY);
+    } catch {
+      /* best effort */
+    }
+    opened = await loadDbBytes(true);
+    sqlDb = new SQL.Database(opened.bytes);
+  }
+  const { fromCache } = opened;
   terms = loadDict(sqlDb, 'terms');
   brands = loadDict(sqlDb, 'brands');
   ftsReady = buildFts(sqlDb, terms, brands);
@@ -194,15 +223,16 @@ function handleSearch(query: string, limit = 50): SearchHit[] {
       const out: SearchHit[] = [];
       while (stmt.step()) out.push(toHit(stmt.getAsObject(), terms));
       stmt.free();
-      return out;
+      if (out.length > 0) return out;
+      // FTS matched nothing (rare tokens/colloquial names): LIKE fallback below.
     } catch {
       /* fall through to LIKE */
     }
   }
 
-  // LIKE fallback: every token must appear in name or brand or encoded accords
+  // LIKE fallback: every token must appear in name or brand
   // (accords are term ids here, so name/brand only — good enough fallback).
-  const like = tokens.map(() => `(p.name LIKE ? OR b.name LIKE ?)`);
+  const like = tokens.map(() => `(lower(p.name) LIKE ? OR lower(b.name) LIKE ?)`);
   const stmt = sqlDb.prepare(
     `${HIT_SQL} WHERE ${like.join(' AND ')} ORDER BY p.vote_count DESC LIMIT ?`,
   );

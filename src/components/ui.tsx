@@ -7,13 +7,11 @@ import {
   List,
   MagnifyingGlass,
   MapPin,
-  Moon,
   Plus,
   ShieldCheck,
   SprayBottle,
   Stack,
   Star,
-  Sun,
   Trash,
   UploadSimple,
   X,
@@ -37,8 +35,6 @@ export const IconCheck = () => <Check size={18} weight={W} />;
 export const IconDownload = () => <DownloadSimple size={18} weight={W} />;
 export const IconUpload = () => <UploadSimple size={18} weight={W} />;
 export const IconSpray = () => <SprayBottle size={16} weight={W} />;
-export const IconSun = () => <Sun size={18} weight={W} />;
-export const IconMoon = () => <Moon size={18} weight={W} />;
 export const IconStar = () => <Star size={13} weight="fill" className="shrink-0 text-accent" />;
 export function IconRefresh({ spinning = false }: { spinning?: boolean }) {
   return (

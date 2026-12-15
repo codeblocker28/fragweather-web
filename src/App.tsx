@@ -45,7 +45,6 @@ import {
   IconHome,
   IconLayers,
   IconList,
-  IconMoon,
   IconPin,
   IconPlus,
   IconRefresh,
@@ -53,7 +52,6 @@ import {
   IconShield,
   IconSpray,
   IconStar,
-  IconSun,
   IconTrash,
   IconUpload,
   IconX,
@@ -328,7 +326,7 @@ function TestSprayButton({ accordNames, label = 'Test Spray' }: { accordNames: s
  * mist for humid heat and winter crisp, warm amber for rainy evening).
  * Pauses when the tab is hidden; static single frame under reduced motion.
  */
-function VaporCanvas({ theme, weather }: { theme: Theme; weather: Weather | null }) {
+function VaporCanvas({ weather }: { weather: Weather | null }) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const canvas = ref.current;
@@ -336,26 +334,16 @@ function VaporCanvas({ theme, weather }: { theme: Theme; weather: Weather | null
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const isLight = theme === 'light';
     const apparent = weather?.apparentTemperatureC ?? 24;
-    const paletteKey = isLight
-      ? 'light'
-      : apparent >= 27
-        ? 'hot'
-        : apparent <= 12
-          ? 'cold'
-          : weather && weather.humidityPercent >= 80
-            ? 'evening'
-            : 'amber';
+    const paletteKey =
+      apparent >= 27 ? 'hot' : apparent <= 12 ? 'cold' : weather && weather.humidityPercent >= 80 ? 'evening' : 'amber';
     const palettes: Record<string, string[]> = {
-      light: ['232,184,120', '170,205,235', '240,215,170'],
       hot: ['127,196,201', '158,180,232', '148,210,220'],
       cold: ['168,196,232', '201,214,232', '158,180,232'],
       evening: ['201,138,75', '232,184,75', '180,120,70'],
       amber: ['199,168,106', '138,122,92', '158,180,232'],
     };
     const colors = palettes[paletteKey];
-    const alphaBase = isLight ? 0.16 : 0.1;
     let w = 0;
     let h = 0;
     const resize = () => {
@@ -382,17 +370,7 @@ function VaporCanvas({ theme, weather }: { theme: Theme; weather: Weather | null
       ci: i % colors.length,
       phase: Math.random() * Math.PI * 2,
     }));
-    // Sunlit glass caustic shimmer (light mode only): small bright glints
-    // that breathe in and out like light refracting through misted glass.
-    const shimmers = isLight
-      ? Array.from({ length: 7 }, () => ({
-          x: Math.random(),
-          y: Math.random() * 0.75,
-          r: 24 + Math.random() * 44,
-          phase: Math.random() * Math.PI * 2,
-          vx: (Math.random() - 0.5) * 0.00008,
-        }))
-      : [];
+    const shimmers: { x: number; y: number; r: number; phase: number; vx: number }[] = [];
     let px = 0;
     let py = 0;
     let tx = 0;
@@ -422,7 +400,7 @@ function VaporCanvas({ theme, weather }: { theme: Theme; weather: Weather | null
         const cy = b.y * h + py * b.depth;
         const pulse = 1 + 0.08 * Math.sin(ts / 2600 + b.phase);
         const grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, b.r * pulse);
-        grad.addColorStop(0, `rgba(${colors[b.ci]},${alphaBase})`);
+        grad.addColorStop(0, `rgba(${colors[b.ci]},0.10)`);
         grad.addColorStop(1, `rgba(${colors[b.ci]},0)`);
         ctx.fillStyle = grad;
         ctx.beginPath();
@@ -460,28 +438,15 @@ function VaporCanvas({ theme, weather }: { theme: Theme; weather: Weather | null
       window.removeEventListener('resize', resize);
       window.removeEventListener('pointermove', onPointer);
     };
-  }, [theme, weather]);
+  }, [weather]);
   return <canvas ref={ref} className="pointer-events-none fixed inset-0 z-0" aria-hidden="true" />;
 }
 
-type Theme = 'dark' | 'light';
-
 export default function App() {
-  const [theme, setTheme] = useState<Theme>(() => {
-    try {
-      return localStorage.getItem('fw.theme') === 'light' ? 'light' : 'dark';
-    } catch {
-      return 'dark';
-    }
-  });
+  // Dark only luxury mode: obsidian canvas + full bleed perfume mist, always.
   useEffect(() => {
-    document.documentElement.dataset.theme = theme;
-    try {
-      localStorage.setItem('fw.theme', theme);
-    } catch {
-      /* ignore */
-    }
-  }, [theme]);
+    document.documentElement.dataset.theme = 'dark';
+  }, []);
 
   const canvasRef = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
@@ -831,7 +796,7 @@ export default function App() {
     measure();
     window.addEventListener('resize', measure);
     return () => window.removeEventListener('resize', measure);
-  }, [view, theme]);
+  }, [view]);
 
   // Ambient hero video gates: dark theme, motion allowed, data saver off.
   const [motionOk] = useState(
@@ -841,7 +806,7 @@ export default function App() {
       !((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData ?? false),
   );
   const [videoOk, setVideoOk] = useState(true);
-  const showHeroVideo = theme === 'dark' && motionOk && videoOk;
+  const showHeroVideo = motionOk && videoOk;
 
   // Bring the guidance banner into clear view when a GPS attempt fails.
   useEffect(() => {
@@ -855,7 +820,7 @@ export default function App() {
   return (
     <div className="min-h-screen bg-canvas text-ink">
       <canvas ref={canvasRef} className="pointer-events-none fixed inset-0 z-[70]" aria-hidden="true" />
-      <VaporCanvas theme={theme} weather={weather} />
+      <VaporCanvas weather={weather} />
       {showHeroVideo && view === 'studio' && (
         <>
           <video
@@ -915,13 +880,6 @@ export default function App() {
               {Math.round(effectiveWeather.apparentTemperatureC)}° · {effectiveWeather.humidityPercent}%
             </span>
           )}
-          <button
-            onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
-            aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-            className="shrink-0 rounded-full border border-line bg-panel p-2 text-sub transition hover:text-ink active:scale-[0.98]"
-          >
-            {theme === 'dark' ? <IconSun /> : <IconMoon />}
-          </button>
           </div>
         </div>
       </header>
@@ -1783,7 +1741,7 @@ function CatalogueLoading() {
     <div className="mt-8">
       <div className="flex flex-col items-center gap-3 rounded-outer border border-line bg-panel p-8 text-center">
         <div className="h-9 w-9 animate-spin rounded-full border-[3px] border-overlay border-t-accent" />
-        <p className="text-[15px] font-semibold">Loading offline catalogue</p>
+        <p className="text-[15px] font-semibold">Indexing 140,228 fragrances...</p>
         <p className="tnum text-[12px] text-sub">perfumes.db.gz · 140,228 fragrances · downloads once, then fully offline</p>
       </div>
       <div className="mt-3">
@@ -1804,24 +1762,21 @@ function CatalogueView(props: {
   onOpenPerfume: (id: number) => void;
   onToggleWardrobe: (hit: SearchHit) => void;
 }) {
-  const PAGE = 50;
   const [query, setQuery] = useState('');
   const debounced = useDebounced(query, 300);
   const [items, setItems] = useState<SearchHit[]>([]);
+  const [pool, setPool] = useState<SearchHit[]>([]);
   const [loading, setLoading] = useState(false);
   const [hasMore, setHasMore] = useState(true);
   const searching = debounced.trim().length > 0;
 
   useEffect(() => {
-    if (!props.ready) return;
+    if (!props.ready || !searching) return;
     let cancelled = false;
     setLoading(true);
-    const load = searching ? searchCatalogue(debounced.trim(), 100) : getPopularPage(0, PAGE);
-    void load
+    void searchCatalogue(debounced.trim(), 100)
       .then((r) => {
-        if (cancelled) return;
-        setItems(r);
-        setHasMore(!searching && r.length === PAGE);
+        if (!cancelled) setItems(r);
       })
       .catch(() => {
         if (!cancelled) setItems([]);
@@ -1834,15 +1789,47 @@ function CatalogueView(props: {
     };
   }, [debounced, props.ready, searching]);
 
+  // Default shelf pool: top voted candidates, re ranked by live weather below.
+  useEffect(() => {
+    if (!props.ready || searching) return;
+    let cancelled = false;
+    setLoading(true);
+    void getPopularPage(0, 200)
+      .then((r) => {
+        if (!cancelled) {
+          setPool(r);
+          setHasMore(r.length === 200);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setPool([]);
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [props.ready, searching]);
+
+  const shelf = useMemo(() => {
+    if (!props.weather) return pool.slice(0, 50);
+    return pool
+      .map((h) => ({ h, s: todayScore(h, props.weather, props.calibration, props.occasion) ?? -1 }))
+      .sort((a, b) => b.s - a.s)
+      .slice(0, 40)
+      .map((x) => x.h);
+  }, [pool, props.weather, props.calibration, props.occasion]);
+
   const loadMore = async () => {
     if (loading || searching) return;
     setLoading(true);
     try {
-      const r = await getPopularPage(items.length, PAGE);
-      setItems((prev) => [...prev, ...r]);
-      setHasMore(r.length === PAGE);
+      const r = await getPopularPage(pool.length, 200);
+      setPool((prev) => [...prev, ...r]);
+      setHasMore(r.length === 200);
     } catch {
-      /* keep current list */
+      /* keep current shelf */
     } finally {
       setLoading(false);
     }
@@ -1891,18 +1878,20 @@ function CatalogueView(props: {
       {props.ready && (
         <>
           <p className="tnum mt-6 text-[13px] font-medium text-sub" aria-live="polite">
-            {loading && items.length === 0
+            {loading && items.length === 0 && shelf.length === 0
               ? 'Searching…'
               : searching
                 ? `${items.length} result${items.length === 1 ? '' : 's'} for “${debounced.trim()}”`
-                : `Popular right now · ${items.length} loaded`}
+                : props.weather
+                  ? `Top ${shelf.length} ranked by today's weather${props.occasion !== 'ALL' ? ` · ${OCCASIONS.find((o) => o.id === props.occasion)?.label ?? ''} occasion` : ''}`
+                  : `Popular right now · ${shelf.length} loaded`}
           </p>
           <div className="mt-3">
             {loading && items.length === 0 ? (
               <SkeletonCards />
             ) : (
               <div className="grid gap-3 md:grid-cols-2">
-                {items.map((hit) => (
+                {(searching ? items : shelf).map((hit) => (
                   <HitCard
                     key={hit.id}
                     hit={hit}
@@ -1921,18 +1910,18 @@ function CatalogueView(props: {
                 <div className="h-7 w-7 animate-spin rounded-full border-[3px] border-overlay border-t-accent" />
               </div>
             )}
-            {!loading && items.length === 0 && (
+            {!loading && (searching ? items.length : shelf.length) === 0 && (
               <div className="rounded-card border border-line bg-panel p-6 text-center text-[14px] text-sub">
                 No matches{searching ? ` for “${debounced.trim()}”` : ''}. Try a fragrance or brand name.
               </div>
             )}
-            {!searching && hasMore && items.length > 0 && (
+            {!searching && hasMore && shelf.length > 0 && (
               <button
                 onClick={() => void loadMore()}
                 disabled={loading}
                 className="mt-3 w-full rounded-full border border-line bg-panel py-3.5 text-[14px] font-semibold text-accent transition hover:border-accent/50 active:scale-[0.98] disabled:opacity-50"
               >
-                Load more
+                {props.weather ? 'Load more candidates' : 'Load more'}
               </button>
             )}
           </div>
