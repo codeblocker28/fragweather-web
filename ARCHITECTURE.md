@@ -2,10 +2,11 @@
 
 Web port of the Android app in `C:\Projects\FragWeather`. This document
 records the exact ported scoring formulas, the slimmed catalogue database,
-and the IndexedDB schema. **Updated through Phase 2** — the catalogue
-worker, wardrobe storage, weather client, and the full UI (Home/Search/All/
-Detail/custom/privacy/location) are implemented and verified; see the
-layout in §6 and `src/App.tsx`.
+and the IndexedDB schema. **Updated through the Phase 2 redesign** — the
+catalogue worker, wardrobe storage, weather client, and the full UI are
+implemented and verified; the presentation layer is now the interactive
+scent studio described in §6 (`src/App.tsx`), with all Phase 1 engines and
+offline guarantees preserved beneath it.
 
 ## 1. Sources inspected (Android project)
 
@@ -211,7 +212,10 @@ fragweather-web/
   src/lib/wardrobe.ts           # Dexie wardrobe CRUD + JSON backup/restore
   src/api/weather.ts            # Open-Meteo forecast + geocoding, 30-min cache
   src/lib/dexieDb.ts            # IndexedDB schema (Room v3 mirror + binaryCache)
-  src/main.tsx                  # placeholder render + worker boot probe
+  src/main.tsx                  # app entry (theme applied pre-paint)
+  src/App.tsx                   # Studio/Catalogue/Wardrobe/Lab/About views + sheets
+  src/components/ui.tsx         # Phosphor icons (single weight) + themed primitives
+  src/lib/atomizer.ts           # canvas mist engine (Test Spray + dual plume)
   vite.config.ts                # react + VitePWA (runtime CacheFirst for /data/, /wasm/)
 ```
 
