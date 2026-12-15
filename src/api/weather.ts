@@ -1,0 +1,279 @@
+import { db } from '../lib/dexieDb';
+
+/**
+ * Open-Meteo weather + geocoding client (browser port of the Android
+ * WeatherRepository). No API key; HTTPS only.
+ *
+ * Privacy: coordinates are rounded to 2 decimal places (~1.1 km) before
+ * any request leaves the device. Results are cached in Dexie
+ * `weatherCache` for 30 minutes (single slot, like Android's
+ * DataStore cache — which used 2 h; web uses 30 min per spec).
+ * Manual refresh = pass { forceRefresh: true }.
+ */
+export interface Weather {
+  temperatureC: number;
+  /** RealFeel — Open-Meteo apparent_temperature, °C */
+  apparentTemperatureC: number;
+  humidityPercent: number;
+  windSpeedKmh: number;
+  isDay: boolean;
+  weatherCode: number;
+  latitude: number;
+  longitude: number;
+  fetchedAtMillis: number;
+  fromCache: boolean;
+  estimated: boolean;
+}
+
+export interface CityResult {
+  name: string;
+  label: string; // "Dhaka, Dhaka Division, Bangladesh"
+  country: string;
+  admin1: string | null;
+  latitude: number;
+  longitude: number;
+}
+
+const CACHE_TTL_MS = 30 * 60 * 1000;
+const CACHE_COORD_TOLERANCE = 0.25; // degrees, mirrors Android cache rule
+const GEO_TIMEOUT_MS = 6000;
+
+// Response hardening (mirrors Android WeatherSanitizer): a compromised or
+// buggy peer must not balloon memory/time or poison scores with garbage
+// numbers. Forecast replies are a few KB; 512 KiB is a generous ceiling.
+export const MAX_RESPONSE_BYTES = 512 * 1024;
+export const MAX_RESPONSE_DURATION_MS = 15_000;
+const GEOCODE_MAX_BYTES = 256 * 1024;
+const GEOCODE_TIMEOUT_MS = 10_000;
+
+const clampNum = (v: number, lo: number, hi: number, fallback: number): number =>
+  Number.isFinite(v) ? Math.max(lo, Math.min(hi, v)) : fallback;
+
+/** Bounds-checks raw Open-Meteo `current` numbers before they reach scoring/cache. */
+export function sanitizeCurrent(raw: {
+  temperature_2m?: unknown;
+  apparent_temperature?: unknown;
+  relative_humidity_2m?: unknown;
+  wind_speed_10m?: unknown;
+  is_day?: unknown;
+  weather_code?: unknown;
+}): {
+  temperatureC: number;
+  apparentTemperatureC: number;
+  humidityPercent: number;
+  windSpeedKmh: number;
+  isDay: boolean;
+  weatherCode: number;
+} {
+  const num = (v: unknown, fallback: number) => (typeof v === 'number' ? v : fallback);
+  const temperatureC = clampNum(num(raw.temperature_2m, 0), -90, 60, 0);
+  return {
+    temperatureC,
+    apparentTemperatureC: clampNum(num(raw.apparent_temperature, temperatureC), -90, 60, temperatureC),
+    humidityPercent: Math.round(clampNum(num(raw.relative_humidity_2m, 50), 0, 100, 50)),
+    windSpeedKmh: clampNum(num(raw.wind_speed_10m, 0), 0, 400, 0),
+    isDay: raw.is_day === undefined ? true : raw.is_day === 1,
+    weatherCode: Math.round(clampNum(num(raw.weather_code, 0), 0, 99, 0)),
+  };
+}
+
+/** fetch + JSON parse with a total time deadline and a hard body-size cap. */
+async function fetchBoundedJSON<T>(url: string, maxBytes: number, timeoutMs: number): Promise<T> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const res = await fetch(url, { signal: controller.signal });
+    if (!res.ok) throw new Error(`fetch failed: ${res.status} (${url.split('?')[0]})`);
+    if (!res.body) throw new Error('empty response body');
+    const reader = res.body.getReader();
+    const chunks: Uint8Array[] = [];
+    let total = 0;
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > maxBytes) {
+        await reader.cancel().catch(() => undefined);
+        throw new Error(`response exceeded ${maxBytes} bytes`);
+      }
+      chunks.push(value);
+    }
+    const buf = new Uint8Array(total);
+    let off = 0;
+    for (const c of chunks) {
+      buf.set(c, off);
+      off += c.byteLength;
+    }
+    return JSON.parse(new TextDecoder().decode(buf)) as T;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+export const round2 = (n: number) => Math.round(n * 100) / 100;
+
+export function weatherCodeLabel(code: number): string {
+  if (code === 0) return 'Clear sky';
+  if (code === 1) return 'Mainly clear';
+  if (code === 2) return 'Partly cloudy';
+  if (code === 3) return 'Overcast';
+  if (code === 45 || code === 48) return 'Fog';
+  if (code === 51 || code === 53 || code === 55) return 'Drizzle';
+  if (code === 56 || code === 57) return 'Freezing drizzle';
+  if (code === 61 || code === 63 || code === 65) return 'Rain';
+  if (code === 66 || code === 67) return 'Freezing rain';
+  if (code === 71 || code === 73 || code === 75 || code === 77) return 'Snow';
+  if (code === 80 || code === 81 || code === 82) return 'Rain showers';
+  if (code === 85 || code === 86) return 'Snow showers';
+  if (code === 95) return 'Thunderstorm';
+  if (code === 96 || code === 99) return 'Thunderstorm with hail';
+  return 'Unknown';
+}
+
+interface ForecastResponse {
+  current?: {
+    temperature_2m?: number;
+    apparent_temperature?: number;
+    relative_humidity_2m?: number;
+    wind_speed_10m?: number;
+    is_day?: number;
+    weather_code?: number;
+  };
+}
+
+/** Browser geolocation (rounded to 2 dp). Rejects on denial/timeout/unsupported. */
+export function getBrowserPosition(): Promise<{ latitude: number; longitude: number }> {
+  return new Promise((resolve, reject) => {
+    if (!('geolocation' in navigator)) {
+      reject(new Error('geolocation-unsupported'));
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(
+      (pos) =>
+        resolve({
+          latitude: round2(pos.coords.latitude),
+          longitude: round2(pos.coords.longitude),
+        }),
+      (err) => reject(new Error(`geolocation-${err.code}`)),
+      { timeout: GEO_TIMEOUT_MS, maximumAge: 60_000 },
+    );
+  });
+}
+
+async function fetchForecast(latitude: number, longitude: number): Promise<Weather> {
+  const url =
+    `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}` +
+    `&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,is_day,weather_code`;
+  const data = await fetchBoundedJSON<ForecastResponse>(url, MAX_RESPONSE_BYTES, MAX_RESPONSE_DURATION_MS);
+  const c = data.current;
+  if (!c) throw new Error('weather response missing current conditions');
+  const s = sanitizeCurrent(c);
+  const weather: Weather = {
+    temperatureC: s.temperatureC,
+    apparentTemperatureC: s.apparentTemperatureC,
+    humidityPercent: s.humidityPercent,
+    windSpeedKmh: s.windSpeedKmh,
+    isDay: s.isDay,
+    weatherCode: s.weatherCode,
+    latitude,
+    longitude,
+    fetchedAtMillis: Date.now(),
+    fromCache: false,
+    estimated: false,
+  };
+  await db.weatherCache.put({
+    id: 'current',
+    temperatureC: weather.temperatureC,
+    apparentTemperatureC: weather.apparentTemperatureC,
+    humidityPercent: weather.humidityPercent,
+    windSpeedKmh: weather.windSpeedKmh,
+    isDay: weather.isDay,
+    weatherCode: weather.weatherCode,
+    latitude: weather.latitude,
+    longitude: weather.longitude,
+    fetchedAtMillis: weather.fetchedAtMillis,
+  });
+  return weather;
+}
+
+async function readCache(): Promise<Weather | null> {
+  const r = await db.weatherCache.get('current');
+  if (!r) return null;
+  return { ...r, fromCache: true, estimated: false };
+}
+
+/**
+ * Weather for explicit coordinates (manual city or manual refresh).
+ * Serves the 30-min Dexie cache when fresh and near the coordinates;
+ * falls back to stale cache on network failure.
+ */
+export async function fetchWeatherForCoords(
+  latitudeRaw: number,
+  longitudeRaw: number,
+  opts: { forceRefresh?: boolean } = {},
+): Promise<Weather> {
+  const latitude = round2(latitudeRaw);
+  const longitude = round2(longitudeRaw);
+  const cached = await readCache();
+  const fresh =
+    cached !== null &&
+    Date.now() - cached.fetchedAtMillis < CACHE_TTL_MS &&
+    Math.abs(cached.latitude - latitude) < CACHE_COORD_TOLERANCE &&
+    Math.abs(cached.longitude - longitude) < CACHE_COORD_TOLERANCE;
+  if (fresh && !opts.forceRefresh) return cached;
+  try {
+    return await fetchForecast(latitude, longitude);
+  } catch (err) {
+    if (cached) return cached; // stale cache beats an error
+    throw err;
+  }
+}
+
+/**
+ * Weather via browser geolocation. On geolocation failure, returns the
+ * cached reading if one exists; otherwise throws (the UI should then
+ * offer manual city search via searchCities()).
+ */
+export async function getCurrentWeather(
+  opts: { forceRefresh?: boolean } = {},
+): Promise<Weather> {
+  try {
+    const pos = await getBrowserPosition();
+    return fetchWeatherForCoords(pos.latitude, pos.longitude, opts);
+  } catch (err) {
+    if (!opts.forceRefresh) {
+      const cached = await readCache();
+      if (cached) return cached;
+    }
+    throw err;
+  }
+}
+
+/** Manual city search via the Open-Meteo Geocoding API (no key). */
+export async function searchCities(query: string): Promise<CityResult[]> {
+  const q = query.trim();
+  if (q.length < 2) return [];
+  const url =
+    `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}` +
+    `&count=6&language=en&format=json`;
+  const data = await fetchBoundedJSON<{
+    results?: Array<{
+      name: string;
+      country?: string;
+      admin1?: string;
+      latitude: number;
+      longitude: number;
+    }>;
+  }>(url, GEOCODE_MAX_BYTES, GEOCODE_TIMEOUT_MS);
+  return (data.results ?? []).map((r) => {
+    const parts = [r.name, r.admin1, r.country].filter(Boolean);
+    return {
+      name: r.name,
+      label: parts.join(', '),
+      country: r.country ?? '',
+      admin1: r.admin1 ?? null,
+      latitude: round2(r.latitude),
+      longitude: round2(r.longitude),
+    };
+  });
+}

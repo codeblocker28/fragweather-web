@@ -1,0 +1,5616 @@
+{
+ "version": 1,
+ "bottles": [
+  {
+   "name": "Hawas Ice",
+   "brand": "Rasasi",
+   "tags": [
+    "beast_mode",
+    "high_heat_king"
+   ],
+   "heat_mod": 10,
+   "humidity_mod": 8,
+   "cold_mod": -4,
+   "note": "Cuts through high heat and humidity with sweet aquatic-mint projection."
+  },
+  {
+   "name": "Hawas Elixir",
+   "brand": "Rasasi",
+   "tags": [
+    "beast_mode",
+    "high_heat_king"
+   ],
+   "heat_mod": 8,
+   "humidity_mod": 6,
+   "cold_mod": -2,
+   "note": "Denser, ambery Hawas with strong projection that still holds up in warm evenings."
+  },
+  {
+   "name": "Hawas for Him",
+   "brand": "Rasasi",
+   "tags": [
+    "high_heat_king",
+    "office_safe"
+   ],
+   "heat_mod": 8,
+   "humidity_mod": 6,
+   "cold_mod": -3,
+   "note": "Reliable fresh aquatic-apple daily driver for hot and humid days."
+  },
+  {
+   "name": "Hawas Black",
+   "brand": "Rasasi",
+   "tags": [
+    "beast_mode",
+    "high_heat_king"
+   ],
+   "heat_mod": 9,
+   "humidity_mod": 7,
+   "cold_mod": -3,
+   "note": "Smoky-fresh dark twist on Hawas that still projects in heat."
+  },
+  {
+   "name": "Hawas Fire",
+   "brand": "Rasasi",
+   "tags": [
+    "winter_beast",
+    "beast_mode"
+   ],
+   "heat_mod": 2,
+   "humidity_mod": 0,
+   "cold_mod": 6,
+   "note": "Sweet spicy amber that shines in cool weather and evening wear."
+  },
+  {
+   "name": "Liquid Brun",
+   "brand": "French Avenue",
+   "tags": [
+    "beast_mode",
+    "winter_beast",
+    "office_safe"
+   ],
+   "heat_mod": 2,
+   "humidity_mod": 0,
+   "cold_mod": 8,
+   "note": "Boozy vanilla-cinnamon crowd-pleaser; a fraction of Althair's price."
+  },
+  {
+   "name": "Supremacy Collector's Edition",
+   "brand": "Afnan",
+   "tags": [
+    "beast_mode"
+   ],
+   "heat_mod": 5,
+   "humidity_mod": 2,
+   "cold_mod": 4,
+   "note": "Sweet ambery-fruity powerhouse with big room-filling projection."
+  },
+  {
+   "name": "Supremacy Not Only Intense",
+   "brand": "Afnan",
+   "tags": [
+    "beast_mode",
+    "high_heat_king"
+   ],
+   "heat_mod": 9,
+   "humidity_mod": 7,
+   "cold_mod": -3,
+   "note": "Metallic fresh-woody scent that cuts through heat and lasts all day."
+  },
+  {
+   "name": "Supremacy Silver",
+   "brand": "Afnan",
+   "tags": [
+    "high_heat_king",
+    "office_safe"
+   ],
+   "heat_mod": 9,
+   "humidity_mod": 7,
+   "cold_mod": -4,
+   "note": "Fresh smoky-fruity Hacivat-style scent built for daytime heat."
+  },
+  {
+   "name": "Turathi Blue",
+   "brand": "Afnan",
+   "tags": [
+    "high_heat_king",
+    "office_safe"
+   ],
+   "heat_mod": 9,
+   "humidity_mod": 7,
+   "cold_mod": -4,
+   "note": "Cool citrus-grapefruit aquatic; one of the best budget summer freshies."
+  },
+  {
+   "name": "9PM",
+   "brand": "Afnan",
+   "tags": [
+    "beast_mode",
+    "winter_beast"
+   ],
+   "heat_mod": 1,
+   "humidity_mod": -1,
+   "cold_mod": 8,
+   "note": "Sweet bubblegum-vanilla amber party scent for cool nights."
+  },
+  {
+   "name": "9PM Rebel",
+   "brand": "Afnan",
+   "tags": [
+    "beast_mode",
+    "high_heat_king"
+   ],
+   "heat_mod": 9,
+   "humidity_mod": 8,
+   "cold_mod": -2,
+   "note": "Fruity fresh-amber with loud projection that holds in humidity."
+  },
+  {
+   "name": "Rayhaan Lion",
+   "brand": "Rayhaan",
+   "tags": [
+    "high_heat_king",
+    "beast_mode"
+   ],
+   "heat_mod": 10,
+   "humidity_mod": 8,
+   "cold_mod": -4,
+   "note": "Punchy pineapple-citrus freshie that thrives in hot humid weather."
+  },
+  {
+   "name": "Rave Now",
+   "brand": "Lattafa",
+   "tags": [
+    "high_heat_king",
+    "beast_mode"
+   ],
+   "heat_mod": 10,
+   "humidity_mod": 8,
+   "cold_mod": -4,
+   "note": "Blackcurrant-sweet aquatic monster for summer; strong in humidity."
+  },
+  {
+   "name": "Atlas",
+   "brand": "Lattafa",
+   "tags": [
+    "high_heat_king",
+    "office_safe"
+   ],
+   "heat_mod": 9,
+   "humidity_mod": 8,
+   "cold_mod": -4,
+   "note": "Salty marine amber that stays clean and bright in hot weather."
+  },
+  {
+   "name": "Khamrah",
+   "brand": "Lattafa",
+   "tags": [
+    "winter_beast",
+    "beast_mode",
+    "choking_in_humidity"
+   ],
+   "heat_mod": -6,
+   "humidity_mod": -10,
+   "cold_mod": 10,
+   "note": "Cinnamon-apple-date vanilla powerhouse; cloying in humid heat."
+  },
+  {
+   "name": "Khamrah Qahwa",
+   "brand": "Lattafa",
+   "tags": [
+    "winter_beast",
+    "beast_mode",
+    "choking_in_humidity"
+   ],
+   "heat_mod": -6,
+   "humidity_mod": -10,
+   "cold_mod": 10,
+   "note": "Khamrah with roasted coffee and cardamom; winter-only beast."
+  },
+  {
+   "name": "Khamrah Dukhan",
+   "brand": "Lattafa",
+   "tags": [
+    "winter_beast",
+    "choking_in_humidity"
+   ],
+   "heat_mod": -5,
+   "humidity_mod": -9,
+   "cold_mod": 9,
+   "note": "Smoky incense Khamrah for cold nights only."
+  },
+  {
+   "name": "Bade'e Al Oud Amethyst",
+   "brand": "Lattafa",
+   "tags": [
+    "winter_beast",
+    "choking_in_humidity",
+    "beast_mode"
+   ],
+   "heat_mod": -6,
+   "humidity_mod": -11,
+   "cold_mod": 9,
+   "note": "Rose-saffron-oud sweetness that blooms in cold dry air."
+  },
+  {
+   "name": "Bade'e Al Oud Oud for Glory",
+   "brand": "Lattafa",
+   "tags": [
+    "office_safe",
+    "beast_mode"
+   ],
+   "heat_mod": 2,
+   "humidity_mod": 0,
+   "cold_mod": 6,
+   "note": "Saffron-oud with dark spicy depth; best in mild to cool weather."
+  },
+  {
+   "name": "Bade'e Al Oud Sublime",
+   "brand": "Lattafa",
+   "tags": [
+    "high_heat_king",
+    "beast_mode"
+   ],
+   "heat_mod": 6,
+   "humidity_mod": 4,
+   "cold_mod": -2,
+   "note": "Fresh fruity-oud twist that works in warm weather."
+  },
+  {
+   "name": "Bade'e Al Oud Honor & Glory",
+   "brand": "Lattafa",
+   "tags": [
+    "winter_beast",
+    "choking_in_humidity"
+   ],
+   "heat_mod": -5,
+   "humidity_mod": -9,
+   "cold_mod": 9,
+   "note": "Sweet saffron-oud with creamy depth; heavy in humidity."
+  },
+  {
+   "name": "Fakhar Black",
+   "brand": "Lattafa",
+   "tags": [
+    "high_heat_king",
+    "office_safe",
+    "beast_mode"
+   ],
+   "heat_mod": 8,
+   "humidity_mod": 6,
+   "cold_mod": -4,
+   "note": "Fresh, clean apple-lavender-woody Y EDP alternative for daily heat."
+  },
+  {
+   "name": "Asad",
+   "brand": "Lattafa",
+   "tags": [
+    "winter_beast",
+    "beast_mode"
+   ],
+   "heat_mod": 1,
+   "humidity_mod": -2,
+   "cold_mod": 7,
+   "note": "Bold coffee-tobacco-vanilla clone of Sauvage Elixir."
+  },
+  {
+   "name": "Asad Zanzibar",
+   "brand": "Lattafa",
+   "tags": [
+    "high_heat_king",
+    "beast_mode"
+   ],
+   "heat_mod": 8,
+   "humidity_mod": 7,
+   "cold_mod": -3,
+   "note": "Salty tropical-fresh Asad flanker that works in summer."
+  },
+  {
+   "name": "Yara",
+   "brand": "Lattafa",
+   "tags": [
+    "winter_beast",
+    "office_safe"
+   ],
+   "heat_mod": 1,
+   "humidity_mod": 0,
+   "cold_mod": 5,
+   "note": "Soft creamy vanilla-tropical sweetness for cool weather and indoors."
+  },
+  {
+   "name": "Angham",
+   "brand": "Lattafa",
+   "tags": [
+    "office_safe",
+    "winter_beast"
+   ],
+   "heat_mod": 2,
+   "humidity_mod": 0,
+   "cold_mod": 5,
+   "note": "Lavender-vanilla-amber comfort scent for mild weather."
+  },
+  {
+   "name": "Eclaire",
+   "brand": "Lattafa",
+   "tags": [
+    "winter_beast",
+    "choking_in_humidity",
+    "office_safe"
+   ],
+   "heat_mod": -2,
+   "humidity_mod": -7,
+   "cold_mod": 8,
+   "note": "Caramel-vanilla milky gourmand; too heavy in humidity."
+  },
+  {
+   "name": "Nebras",
+   "brand": "Lattafa",
+   "tags": [
+    "winter_beast",
+    "choking_in_humidity",
+    "office_safe"
+   ],
+   "heat_mod": -4,
+   "humidity_mod": -8,
+   "cold_mod": 9,
+   "note": "Rich vanilla-cacao amber for cold weather only."
+  },
+  {
+   "name": "Suqraat",
+   "brand": "Lattafa",
+   "tags": [
+    "high_heat_king",
+    "office_safe"
+   ],
+   "heat_mod": 9,
+   "humidity_mod": 7,
+   "cold_mod": -3,
+   "note": "Clean fresh aromatic woody scent for hot office days."
+  },
+  {
+   "name": "Qaed Al Fursan",
+   "brand": "Lattafa",
+   "tags": [
+    "high_heat_king",
+    "beast_mode"
+   ],
+   "heat_mod": 9,
+   "humidity_mod": 7,
+   "cold_mod": -4,
+   "note": "Juicy pineapple-amber freshie with strong summer projection."
+  },
+  {
+   "name": "Ana Abiyedh Rouge",
+   "brand": "Lattafa",
+   "tags": [
+    "office_safe",
+    "high_heat_king"
+   ],
+   "heat_mod": 6,
+   "humidity_mod": 4,
+   "cold_mod": -2,
+   "note": "Soft saffron-amber BR540-style scent for warm days."
+  },
+  {
+   "name": "Raghba",
+   "brand": "Lattafa",
+   "tags": [
+    "winter_beast",
+    "choking_in_humidity"
+   ],
+   "heat_mod": -6,
+   "humidity_mod": -10,
+   "cold_mod": 10,
+   "note": "Sweet vanilla-incense oud that needs cold air to behave."
+  },
+  {
+   "name": "Raghba Wood Intense",
+   "brand": "Lattafa",
+   "tags": [
+    "winter_beast",
+    "choking_in_humidity"
+   ],
+   "heat_mod": -6,
+   "humidity_mod": -10,
+   "cold_mod": 9,
+   "note": "Smoky woody vanilla beast for winter nights."
+  },
+  {
+   "name": "Ameer Al Oudh Intense Oud",
+   "brand": "Lattafa",
+   "tags": [
+    "winter_beast",
+    "choking_in_humidity"
+   ],
+   "heat_mod": -6,
+   "humidity_mod": -10,
+   "cold_mod": 10,
+   "note": "Smoky sweet oud-vanilla monster for cold weather."
+  },
+  {
+   "name": "His Confession",
+   "brand": "Lattafa",
+   "tags": [
+    "winter_beast",
+    "office_safe"
+   ],
+   "heat_mod": 2,
+   "humidity_mod": 0,
+   "cold_mod": 6,
+   "note": "Smooth warm spicy-sweet masculine for cool evenings."
+  },
+  {
+   "name": "Club de Nuit Intense Man",
+   "brand": "Armaf",
+   "tags": [
+    "beast_mode",
+    "high_heat_king"
+   ],
+   "heat_mod": 9,
+   "humidity_mod": 7,
+   "cold_mod": -4,
+   "note": "Smoky pineapple-birch lemon powerhouse; legendary performance for the price."
+  },
+  {
+   "name": "Club de Nuit Untold",
+   "brand": "Armaf",
+   "tags": [
+    "beast_mode",
+    "office_safe"
+   ],
+   "heat_mod": 5,
+   "humidity_mod": 2,
+   "cold_mod": 4,
+   "note": "Affordable BR540-style saffron-amber-sweet crowd magnet."
+  },
+  {
+   "name": "Club de Nuit Sillage",
+   "brand": "Armaf",
+   "tags": [
+    "high_heat_king",
+    "beast_mode"
+   ],
+   "heat_mod": 9,
+   "humidity_mod": 8,
+   "cold_mod": -3,
+   "note": "Metallic fresh-woody citrus with huge longevity in heat."
+  },
+  {
+   "name": "Club de Nuit Milestone",
+   "brand": "Armaf",
+   "tags": [
+    "high_heat_king",
+    "office_safe"
+   ],
+   "heat_mod": 10,
+   "humidity_mod": 9,
+   "cold_mod": -5,
+   "note": "Salty marine-fresh scent; excellent in humid summer air."
+  },
+  {
+   "name": "Club de Nuit Urban Man",
+   "brand": "Armaf",
+   "tags": [
+    "high_heat_king",
+    "office_safe"
+   ],
+   "heat_mod": 8,
+   "humidity_mod": 6,
+   "cold_mod": -3,
+   "note": "Fresh green-citrus everyday scent for hot weather."
+  },
+  {
+   "name": "Club de Nuit Iconic",
+   "brand": "Armaf",
+   "tags": [
+    "beast_mode",
+    "winter_beast"
+   ],
+   "heat_mod": 3,
+   "humidity_mod": 0,
+   "cold_mod": 6,
+   "note": "Warm spicy-woody amber for cool evenings."
+  },
+  {
+   "name": "Club de Nuit Blue Iconic",
+   "brand": "Armaf",
+   "tags": [
+    "high_heat_king",
+    "office_safe"
+   ],
+   "heat_mod": 8,
+   "humidity_mod": 7,
+   "cold_mod": -3,
+   "note": "Fresh citrus-woody blue scent that holds in humidity."
+  },
+  {
+   "name": "Odyssey Homme White Edition",
+   "brand": "Armaf",
+   "tags": [
+    "high_heat_king",
+    "office_safe"
+   ],
+   "heat_mod": 8,
+   "humidity_mod": 6,
+   "cold_mod": -4,
+   "note": "Clean fresh citrus-woody daily scent for summer."
+  },
+  {
+   "name": "Odyssey Mandarin Sky",
+   "brand": "Armaf",
+   "tags": [
+    "high_heat_king",
+    "beast_mode"
+   ],
+   "heat_mod": 9,
+   "humidity_mod": 6,
+   "cold_mod": -3,
+   "note": "Loud sweet mandarin-caramel freshie with strong projection."
+  },
+  {
+   "name": "Odyssey Aqua",
+   "brand": "Armaf",
+   "tags": [
+    "high_heat_king",
+    "office_safe"
+   ],
+   "heat_mod": 9,
+   "humidity_mod": 7,
+   "cold_mod": -3,
+   "note": "Light aquatic-fresh summer scent."
+  },
+  {
+   "name": "La Yuqawam",
+   "brand": "Rasasi",
+   "tags": [
+    "winter_beast",
+    "beast_mode",
+    "office_safe"
+   ],
+   "heat_mod": 2,
+   "humidity_mod": 0,
+   "cold_mod": 7,
+   "note": "Rich raspberry-leather-oud; a Tuscan Leather style for cool weather."
+  },
+  {
+   "name": "Shuhrah",
+   "brand": "Rasasi",
+   "tags": [
+    "winter_beast",
+    "choking_in_humidity"
+   ],
+   "heat_mod": -3,
+   "humidity_mod": -6,
+   "cold_mod": 8,
+   "note": "Rose-oud-saffron bomb; heavy and sweet in humidity."
+  },
+  {
+   "name": "Daarej",
+   "brand": "Rasasi",
+   "tags": [
+    "winter_beast",
+    "office_safe"
+   ],
+   "heat_mod": 2,
+   "humidity_mod": 0,
+   "cold_mod": 6,
+   "note": "Warm spicy-amber crowd-pleaser for cooler days."
+  },
+  {
+   "name": "Amber Oud Gold Edition",
+   "brand": "Al Haramain",
+   "tags": [
+    "beast_mode",
+    "choking_in_humidity"
+   ],
+   "heat_mod": 3,
+   "humidity_mod": -4,
+   "cold_mod": 5,
+   "note": "Sweet creamy amber-oud Erba Pura style; sticky in humidity."
+  },
+  {
+   "name": "Amber Oud Ruby Edition",
+   "brand": "Al Haramain",
+   "tags": [
+    "beast_mode",
+    "winter_beast"
+   ],
+   "heat_mod": 2,
+   "humidity_mod": -1,
+   "cold_mod": 7,
+   "note": "Deep raspberry-amber-oud for cool weather."
+  },
+  {
+   "name": "Amber Oud Tobacco Edition",
+   "brand": "Al Haramain",
+   "tags": [
+    "winter_beast",
+    "choking_in_humidity"
+   ],
+   "heat_mod": -5,
+   "humidity_mod": -8,
+   "cold_mod": 9,
+   "note": "Sweet tobacco-vanilla-oud winter beast."
+  },
+  {
+   "name": "Amber Oud Aqua Dubai",
+   "brand": "Al Haramain",
+   "tags": [
+    "high_heat_king",
+    "beast_mode"
+   ],
+   "heat_mod": 9,
+   "humidity_mod": 7,
+   "cold_mod": -3,
+   "note": "Fresh aquatic-amber with strong summer performance."
+  },
+  {
+   "name": "L'Aventure",
+   "brand": "Al Haramain",
+   "tags": [
+    "high_heat_king",
+    "office_safe"
+   ],
+   "heat_mod": 9,
+   "humidity_mod": 8,
+   "cold_mod": -4,
+   "note": "Fresh fruity-citrus everyday scent for heat."
+  },
+  {
+   "name": "L'Aventure Knight",
+   "brand": "Al Haramain",
+   "tags": [
+    "office_safe",
+    "high_heat_king"
+   ],
+   "heat_mod": 7,
+   "humidity_mod": 5,
+   "cold_mod": -2,
+   "note": "Clean green-citrus aromatic for warm days."
+  },
+  {
+   "name": "Detour Noir",
+   "brand": "Al Haramain",
+   "tags": [
+    "office_safe",
+    "beast_mode"
+   ],
+   "heat_mod": 4,
+   "humidity_mod": 1,
+   "cold_mod": 5,
+   "note": "Layton-style vanilla-apple-spicy scent; great value all-rounder."
+  },
+  {
+   "name": "White Musk Attar",
+   "brand": "Al Haramain",
+   "tags": [
+    "skin_scent",
+    "office_safe"
+   ],
+   "heat_mod": 6,
+   "humidity_mod": 4,
+   "cold_mod": -4,
+   "note": "Clean powdery white musk oil; great soft base for layering."
+  },
+  {
+   "name": "Attar Al Wesal",
+   "brand": "Al Haramain",
+   "tags": [
+    "winter_beast",
+    "choking_in_humidity"
+   ],
+   "heat_mod": -3,
+   "humidity_mod": -7,
+   "cold_mod": 8,
+   "note": "Sweet rose-oud oil; rich in cold weather, heavy in humidity."
+  },
+  {
+   "name": "Musk Al Tahara",
+   "brand": "Surrati",
+   "tags": [
+    "skin_scent",
+    "office_safe"
+   ],
+   "heat_mod": 6,
+   "humidity_mod": 4,
+   "cold_mod": -4,
+   "note": "Classic clean skin musk attar; soft, smooth and layer-friendly."
+  },
+  {
+   "name": "Musk Al Aroos",
+   "brand": "Surrati",
+   "tags": [
+    "skin_scent",
+    "office_safe"
+   ],
+   "heat_mod": 6,
+   "humidity_mod": 4,
+   "cold_mod": -3,
+   "note": "Sweet powdery musk oil that melds with gourmands and florals."
+  },
+  {
+   "name": "Ibraheem Al Qurashi Musk",
+   "brand": "Ibraheem Al Qurashi",
+   "tags": [
+    "skin_scent",
+    "office_safe"
+   ],
+   "heat_mod": 5,
+   "humidity_mod": 3,
+   "cold_mod": -3,
+   "note": "Soft traditional white musk oil; ideal quiet base layer."
+  },
+  {
+   "name": "Oud Mubakhar",
+   "brand": "Ibraheem Al Qurashi",
+   "tags": [
+    "winter_beast",
+    "choking_in_humidity"
+   ],
+   "heat_mod": -4,
+   "humidity_mod": -8,
+   "cold_mod": 8,
+   "note": "Smoky bakhoor-style oud oil for cold evenings."
+  },
+  {
+   "name": "Dehn Al Oud",
+   "brand": "Abdul Samad Al Qurashi",
+   "tags": [
+    "winter_beast",
+    "choking_in_humidity"
+   ],
+   "heat_mod": -4,
+   "humidity_mod": -8,
+   "cold_mod": 8,
+   "note": "Deep traditional oud oil; one dab is enough in cold weather."
+  },
+  {
+   "name": "Bint Hooran",
+   "brand": "Ard Al Zaafaran",
+   "tags": [
+    "high_heat_king",
+    "office_safe"
+   ],
+   "heat_mod": 9,
+   "humidity_mod": 7,
+   "cold_mod": -4,
+   "note": "Fresh citrus-aromatic scent that stays bright in heat."
+  },
+  {
+   "name": "Midnight Oud",
+   "brand": "Ard Al Zaafaran",
+   "tags": [
+    "winter_beast",
+    "choking_in_humidity"
+   ],
+   "heat_mod": -5,
+   "humidity_mod": -9,
+   "cold_mod": 9,
+   "note": "Sweet spicy oud-amber for winter nights."
+  },
+  {
+   "name": "Dirham",
+   "brand": "Ard Al Zaafaran",
+   "tags": [
+    "high_heat_king",
+    "office_safe"
+   ],
+   "heat_mod": 9,
+   "humidity_mod": 7,
+   "cold_mod": -4,
+   "note": "Clean fresh woody-aquatic daily scent for hot days."
+  },
+  {
+   "name": "Kismet Angel",
+   "brand": "Maison Alhambra",
+   "tags": [
+    "winter_beast",
+    "choking_in_humidity"
+   ],
+   "heat_mod": -5,
+   "humidity_mod": -9,
+   "cold_mod": 9,
+   "note": "Boozy cinnamon-vanilla Angel's Share style; winter only."
+  },
+  {
+   "name": "Kismet for Men",
+   "brand": "Maison Alhambra",
+   "tags": [
+    "winter_beast",
+    "office_safe"
+   ],
+   "heat_mod": 2,
+   "humidity_mod": 0,
+   "cold_mod": 7,
+   "note": "Smooth vanilla-lavender-tobacco comfort scent for cool weather."
+  },
+  {
+   "name": "The Tux",
+   "brand": "Maison Alhambra",
+   "tags": [
+    "office_safe",
+    "beast_mode"
+   ],
+   "heat_mod": 5,
+   "humidity_mod": 2,
+   "cold_mod": 4,
+   "note": "YSL Tuxedo-style patchouli-vanilla-amber for smart occasions."
+  },
+  {
+   "name": "Sauvage EDP",
+   "brand": "Dior",
+   "tags": [
+    "beast_mode",
+    "high_heat_king",
+    "office_safe"
+   ],
+   "heat_mod": 8,
+   "humidity_mod": 6,
+   "cold_mod": -2,
+   "note": "Fresh peppery bergamot-ambroxan staple; strong in all but peak humidity."
+  },
+  {
+   "name": "Sauvage Elixir",
+   "brand": "Dior",
+   "tags": [
+    "beast_mode",
+    "winter_beast",
+    "choking_in_humidity"
+   ],
+   "heat_mod": -2,
+   "humidity_mod": -5,
+   "cold_mod": 9,
+   "note": "Spicy lavender-licorice-woody beast; a winter and evening monster."
+  },
+  {
+   "name": "Homme Intense",
+   "brand": "Dior",
+   "tags": [
+    "winter_beast",
+    "office_safe"
+   ],
+   "heat_mod": 1,
+   "humidity_mod": -2,
+   "cold_mod": 8,
+   "note": "Powdery iris-amber elegance for cool weather."
+  },
+  {
+   "name": "Homme Parfum",
+   "brand": "Dior",
+   "tags": [
+    "winter_beast",
+    "choking_in_humidity"
+   ],
+   "heat_mod": -4,
+   "humidity_mod": -7,
+   "cold_mod": 9,
+   "note": "Deep leathery iris-oud; heavy in heat."
+  },
+  {
+   "name": "Bleu de Chanel EDP",
+   "brand": "Chanel",
+   "tags": [
+    "office_safe",
+    "high_heat_king"
+   ],
+   "heat_mod": 8,
+   "humidity_mod": 6,
+   "cold_mod": -2,
+   "note": "Polished citrus-incense-woody all-rounder for work and heat."
+  },
+  {
+   "name": "Bleu de Chanel Parfum",
+   "brand": "Chanel",
+   "tags": [
+    "office_safe",
+    "beast_mode"
+   ],
+   "heat_mod": 7,
+   "humidity_mod": 5,
+   "cold_mod": -1,
+   "note": "Smoother sandalwood-amber depth with better performance than EDT."
+  },
+  {
+   "name": "Allure Homme Sport",
+   "brand": "Chanel",
+   "tags": [
+    "high_heat_king",
+    "office_safe"
+   ],
+   "heat_mod": 9,
+   "humidity_mod": 8,
+   "cold_mod": -4,
+   "note": "Crisp orange-woody freshie built for hot humid days."
+  },
+  {
+   "name": "Acqua di Gio Profumo",
+   "brand": "Giorgio Armani",
+   "tags": [
+    "high_heat_king",
+    "office_safe"
+   ],
+   "heat_mod": 9,
+   "humidity_mod": 7,
+   "cold_mod": -3,
+   "note": "Dark aquatic-incense; classy and strong in summer."
+  },
+  {
+   "name": "Acqua di Gio EDT",
+   "brand": "Giorgio Armani",
+   "tags": [
+    "high_heat_king",
+    "office_safe",
+    "skin_scent"
+   ],
+   "heat_mod": 10,
+   "humidity_mod": 9,
+   "cold_mod": -5,
+   "note": "Light airy marine-citrus classic; perfect in humidity, modest longevity."
+  },
+  {
+   "name": "Acqua di Gio Parfum",
+   "brand": "Giorgio Armani",
+   "tags": [
+    "high_heat_king",
+    "office_safe"
+   ],
+   "heat_mod": 8,
+   "humidity_mod": 7,
+   "cold_mod": -2,
+   "note": "Richer marine-woody update with better longevity."
+  },
+  {
+   "name": "Acqua di Gio Profondo",
+   "brand": "Giorgio Armani",
+   "tags": [
+    "high_heat_king",
+    "office_safe"
+   ],
+   "heat_mod": 9,
+   "humidity_mod": 8,
+   "cold_mod": -4,
+   "note": "Deep mineral aquatic that shines in hot weather."
+  },
+  {
+   "name": "Code Parfum",
+   "brand": "Giorgio Armani",
+   "tags": [
+    "office_safe",
+    "winter_beast"
+   ],
+   "heat_mod": 2,
+   "humidity_mod": -2,
+   "cold_mod": 7,
+   "note": "Clean iris-tonka-woody modern office staple."
+  },
+  {
+   "name": "Code Profumo",
+   "brand": "Giorgio Armani",
+   "tags": [
+    "winter_beast",
+    "choking_in_humidity"
+   ],
+   "heat_mod": -1,
+   "humidity_mod": -5,
+   "cold_mod": 8,
+   "note": "Sweet apple-tonka-amber for cool evenings."
+  },
+  {
+   "name": "Stronger With You Absolutely",
+   "brand": "Emporio Armani",
+   "tags": [
+    "winter_beast",
+    "office_safe"
+   ],
+   "heat_mod": 0,
+   "humidity_mod": -4,
+   "cold_mod": 8,
+   "note": "Boozy vanilla-chestnut sweetness for cold weather."
+  },
+  {
+   "name": "Stronger With You Intensely",
+   "brand": "Emporio Armani",
+   "tags": [
+    "winter_beast",
+    "choking_in_humidity"
+   ],
+   "heat_mod": -1,
+   "humidity_mod": -5,
+   "cold_mod": 9,
+   "note": "Sweet toffee-vanilla-amber; a winter crowd-pleaser."
+  },
+  {
+   "name": "Stronger With You EDT",
+   "brand": "Emporio Armani",
+   "tags": [
+    "office_safe",
+    "winter_beast"
+   ],
+   "heat_mod": 2,
+   "humidity_mod": -1,
+   "cold_mod": 6,
+   "note": "Lighter sage-cardamom-vanilla for mild weather."
+  },
+  {
+   "name": "Stronger With You Leather",
+   "brand": "Emporio Armani",
+   "tags": [
+    "winter_beast",
+    "choking_in_humidity"
+   ],
+   "heat_mod": -1,
+   "humidity_mod": -4,
+   "cold_mod": 8,
+   "note": "Sweet leather-vanilla for cold nights."
+  },
+  {
+   "name": "Y EDP",
+   "brand": "Yves Saint Laurent",
+   "tags": [
+    "beast_mode",
+    "high_heat_king",
+    "office_safe"
+   ],
+   "heat_mod": 9,
+   "humidity_mod": 7,
+   "cold_mod": -3,
+   "note": "Sweet apple-sage-amber freshie; versatile and loud in heat."
+  },
+  {
+   "name": "Y Le Parfum",
+   "brand": "Yves Saint Laurent",
+   "tags": [
+    "beast_mode",
+    "office_safe"
+   ],
+   "heat_mod": 7,
+   "humidity_mod": 4,
+   "cold_mod": 0,
+   "note": "Darker, richer Y with lavender-amber depth."
+  },
+  {
+   "name": "La Nuit de L'Homme",
+   "brand": "Yves Saint Laurent",
+   "tags": [
+    "office_safe",
+    "winter_beast"
+   ],
+   "heat_mod": 3,
+   "humidity_mod": -2,
+   "cold_mod": 6,
+   "note": "Cardamom-lavender date scent for cool evenings."
+  },
+  {
+   "name": "MYSLF EDP",
+   "brand": "Yves Saint Laurent",
+   "tags": [
+    "office_safe",
+    "beast_mode"
+   ],
+   "heat_mod": 6,
+   "humidity_mod": 3,
+   "cold_mod": -1,
+   "note": "Clean floral-woody freshie; modern everyday crowd-pleaser."
+  },
+  {
+   "name": "Tuxedo",
+   "brand": "Yves Saint Laurent",
+   "tags": [
+    "office_safe",
+    "winter_beast"
+   ],
+   "heat_mod": 2,
+   "humidity_mod": -2,
+   "cold_mod": 7,
+   "note": "Refined patchouli-vanilla-amber for smart cool-weather wear."
+  },
+  {
+   "name": "Layton",
+   "brand": "Parfums de Marly",
+   "tags": [
+    "beast_mode",
+    "office_safe",
+    "winter_beast"
+   ],
+   "heat_mod": 5,
+   "humidity_mod": 2,
+   "cold_mod": 5,
+   "note": "Apple-lavender-vanilla-spice powerhouse; versatile in most weather."
+  },
+  {
+   "name": "Althair",
+   "brand": "Parfums de Marly",
+   "tags": [
+    "winter_beast",
+    "choking_in_humidity",
+    "office_safe"
+   ],
+   "heat_mod": -1,
+   "humidity_mod": -6,
+   "cold_mod": 8,
+   "note": "Creamy vanilla-cinnamon-amber; heavy in humid heat."
+  },
+  {
+   "name": "Herod",
+   "brand": "Parfums de Marly",
+   "tags": [
+    "winter_beast",
+    "choking_in_humidity"
+   ],
+   "heat_mod": -4,
+   "humidity_mod": -8,
+   "cold_mod": 9,
+   "note": "Sweet tobacco-vanilla-cinnamon winter beast."
+  },
+  {
+   "name": "Kalan",
+   "brand": "Parfums de Marly",
+   "tags": [
+    "winter_beast",
+    "choking_in_humidity"
+   ],
+   "heat_mod": -4,
+   "humidity_mod": -8,
+   "cold_mod": 9,
+   "note": "Spicy woody-amber with dark depth for cold weather."
+  },
+  {
+   "name": "Percival",
+   "brand": "Parfums de Marly",
+   "tags": [
+    "office_safe",
+    "high_heat_king"
+   ],
+   "heat_mod": 7,
+   "humidity_mod": 5,
+   "cold_mod": -2,
+   "note": "Clean citrus-aromatic freshie for warm days."
+  },
+  {
+   "name": "Sedley",
+   "brand": "Parfums de Marly",
+   "tags": [
+    "high_heat_king",
+    "office_safe"
+   ],
+   "heat_mod": 9,
+   "humidity_mod": 8,
+   "cold_mod": -4,
+   "note": "Minty citrus-aquatic freshie for hot weather."
+  },
+  {
+   "name": "Greenley",
+   "brand": "Parfums de Marly",
+   "tags": [
+    "high_heat_king",
+    "office_safe"
+   ],
+   "heat_mod": 9,
+   "humidity_mod": 8,
+   "cold_mod": -4,
+   "note": "Crisp green apple-citrus fresh scent for summer."
+  },
+  {
+   "name": "Pegasus",
+   "brand": "Parfums de Marly",
+   "tags": [
+    "office_safe",
+    "winter_beast"
+   ],
+   "heat_mod": 2,
+   "humidity_mod": -1,
+   "cold_mod": 6,
+   "note": "Almond-vanilla-amber comfort scent for mild to cool days."
+  },
+  {
+   "name": "Carlisle",
+   "brand": "Parfums de Marly",
+   "tags": [
+    "winter_beast",
+    "choking_in_humidity"
+   ],
+   "heat_mod": -3,
+   "humidity_mod": -7,
+   "cold_mod": 9,
+   "note": "Sweet spicy-oud-vanilla for cold nights."
+  },
+  {
+   "name": "Oud for Greatness",
+   "brand": "Initio",
+   "tags": [
+    "winter_beast",
+    "choking_in_humidity",
+    "beast_mode"
+   ],
+   "heat_mod": -5,
+   "humidity_mod": -9,
+   "cold_mod": 10,
+   "note": "Saffron-oud-amber powerhouse; true winter monster."
+  },
+  {
+   "name": "Side Effect",
+   "brand": "Initio",
+   "tags": [
+    "winter_beast",
+    "choking_in_humidity"
+   ],
+   "heat_mod": -3,
+   "humidity_mod": -7,
+   "cold_mod": 9,
+   "note": "Boozy rum-tobacco-vanilla for cold nights."
+  },
+  {
+   "name": "Paragon",
+   "brand": "Initio",
+   "tags": [
+    "winter_beast"
+   ],
+   "heat_mod": -2,
+   "humidity_mod": -6,
+   "cold_mod": 8,
+   "note": "Smoky plum-tobacco-oud sweetness for winter."
+  },
+  {
+   "name": "Rehab",
+   "brand": "Initio",
+   "tags": [
+    "winter_beast",
+    "office_safe"
+   ],
+   "heat_mod": 0,
+   "humidity_mod": -4,
+   "cold_mod": 8,
+   "note": "Creamy lavender-sandalwood-tobacco comfort scent."
+  },
+  {
+   "name": "Blessed Baraka",
+   "brand": "Initio",
+   "tags": [
+    "winter_beast"
+   ],
+   "heat_mod": -3,
+   "humidity_mod": -7,
+   "cold_mod": 9,
+   "note": "Warm amber-oud-sweetness for cold weather."
+  },
+  {
+   "name": "Ombre Leather",
+   "brand": "Tom Ford",
+   "tags": [
+    "beast_mode",
+    "winter_beast",
+    "office_safe"
+   ],
+   "heat_mod": 2,
+   "humidity_mod": -2,
+   "cold_mod": 8,
+   "note": "Rich leather-cardamom-jasmine; wearable in mild weather, superb in cool air."
+  },
+  {
+   "name": "Tobacco Vanille",
+   "brand": "Tom Ford",
+   "tags": [
+    "winter_beast",
+    "choking_in_humidity",
+    "beast_mode"
+   ],
+   "heat_mod": -3,
+   "humidity_mod": -10,
+   "cold_mod": 11,
+   "note": "Dense tobacco-vanilla-spice; unbearable in humidity, iconic in cold."
+  },
+  {
+   "name": "Oud Wood",
+   "brand": "Tom Ford",
+   "tags": [
+    "office_safe",
+    "winter_beast"
+   ],
+   "heat_mod": 4,
+   "humidity_mod": -1,
+   "cold_mod": 5,
+   "note": "Smooth creamy oud-rose-sandalwood for mild weather."
+  },
+  {
+   "name": "Lost Cherry",
+   "brand": "Tom Ford",
+   "tags": [
+    "office_safe",
+    "winter_beast"
+   ],
+   "heat_mod": 2,
+   "humidity_mod": -2,
+   "cold_mod": 7,
+   "note": "Sweet cherry-almond liqueur gourmand for cool evenings."
+  },
+  {
+   "name": "Noir Extreme",
+   "brand": "Tom Ford",
+   "tags": [
+    "winter_beast",
+    "office_safe"
+   ],
+   "heat_mod": -1,
+   "humidity_mod": -5,
+   "cold_mod": 8,
+   "note": "Creamy vanilla-saffron-cardamom for cold weather."
+  },
+  {
+   "name": "Black Orchid",
+   "brand": "Tom Ford",
+   "tags": [
+    "winter_beast",
+    "choking_in_humidity"
+   ],
+   "heat_mod": -4,
+   "humidity_mod": -9,
+   "cold_mod": 9,
+   "note": "Dark truffle-floral-oud; heavy in heat."
+  },
+  {
+   "name": "Tuscan Leather",
+   "brand": "Tom Ford",
+   "tags": [
+    "winter_beast",
+    "choking_in_humidity",
+    "beast_mode"
+   ],
+   "heat_mod": -2,
+   "humidity_mod": -6,
+   "cold_mod": 9,
+   "note": "Bold raspberry-leather powerhouse for cool weather."
+  },
+  {
+   "name": "Le Male Elixir",
+   "brand": "Jean Paul Gaultier",
+   "tags": [
+    "beast_mode",
+    "winter_beast",
+    "choking_in_humidity"
+   ],
+   "heat_mod": -2,
+   "humidity_mod": -6,
+   "cold_mod": 9,
+   "note": "Honey-tobacco-vanilla beast; amazing in cold, suffocating in humidity."
+  },
+  {
+   "name": "Le Male Le Parfum",
+   "brand": "Jean Paul Gaultier",
+   "tags": [
+    "beast_mode",
+    "office_safe",
+    "winter_beast"
+   ],
+   "heat_mod": 1,
+   "humidity_mod": -3,
+   "cold_mod": 8,
+   "note": "Cardamom-lavender-vanilla smooth powerhouse."
+  },
+  {
+   "name": "Le Male EDT",
+   "brand": "Jean Paul Gaultier",
+   "tags": [
+    "office_safe",
+    "high_heat_king"
+   ],
+   "heat_mod": 7,
+   "humidity_mod": 5,
+   "cold_mod": -2,
+   "note": "Minty lavender-vanilla classic that stays fresh in warm weather."
+  },
+  {
+   "name": "Le Beau Le Parfum",
+   "brand": "Jean Paul Gaultier",
+   "tags": [
+    "beast_mode",
+    "high_heat_king"
+   ],
+   "heat_mod": 8,
+   "humidity_mod": 6,
+   "cold_mod": -2,
+   "note": "Coconut-woody-fresh tropical scent with strong summer projection."
+  },
+  {
+   "name": "Ultra Male",
+   "brand": "Jean Paul Gaultier",
+   "tags": [
+    "beast_mode",
+    "winter_beast"
+   ],
+   "heat_mod": 1,
+   "humidity_mod": -3,
+   "cold_mod": 8,
+   "note": "Sweet pear-vanilla-mint party scent for cool nights."
+  },
+  {
+   "name": "Scandal",
+   "brand": "Jean Paul Gaultier",
+   "tags": [
+    "high_heat_king",
+    "office_safe"
+   ],
+   "heat_mod": 8,
+   "humidity_mod": 6,
+   "cold_mod": -3,
+   "note": "Honey-lavender-fresh scent that works in warm weather."
+  },
+  {
+   "name": "Gentleman Reserve Privee",
+   "brand": "Givenchy",
+   "tags": [
+    "beast_mode",
+    "office_safe",
+    "winter_beast"
+   ],
+   "heat_mod": 2,
+   "humidity_mod": -1,
+   "cold_mod": 8,
+   "note": "Whisky-chestnut-iris smooth powerhouse; great in cool weather."
+  },
+  {
+   "name": "Gentleman Society",
+   "brand": "Givenchy",
+   "tags": [
+    "office_safe",
+    "winter_beast"
+   ],
+   "heat_mod": 2,
+   "humidity_mod": -2,
+   "cold_mod": 5,
+   "note": "Green woody-vanilla modern office scent."
+  },
+  {
+   "name": "Gentleman EDP",
+   "brand": "Givenchy",
+   "tags": [
+    "winter_beast",
+    "office_safe"
+   ],
+   "heat_mod": 0,
+   "humidity_mod": -4,
+   "cold_mod": 8,
+   "note": "Powdery iris-vanilla warm elegance."
+  },
+  {
+   "name": "The Most Wanted Parfum",
+   "brand": "Azzaro",
+   "tags": [
+    "beast_mode",
+    "winter_beast",
+    "office_safe"
+   ],
+   "heat_mod": 1,
+   "humidity_mod": -3,
+   "cold_mod": 9,
+   "note": "Boozy ginger-vanilla-woody beast for cool nights."
+  },
+  {
+   "name": "The Most Wanted EDT",
+   "brand": "Azzaro",
+   "tags": [
+    "beast_mode",
+    "office_safe"
+   ],
+   "heat_mod": 5,
+   "humidity_mod": 2,
+   "cold_mod": 4,
+   "note": "Sweet cardamom-amber versatile crowd-pleaser."
+  },
+  {
+   "name": "Wanted by Night",
+   "brand": "Azzaro",
+   "tags": [
+    "winter_beast",
+    "office_safe"
+   ],
+   "heat_mod": 1,
+   "humidity_mod": -3,
+   "cold_mod": 8,
+   "note": "Cinnamon-tobacco-sweet evening scent."
+  },
+  {
+   "name": "Chrome",
+   "brand": "Azzaro",
+   "tags": [
+    "high_heat_king",
+    "office_safe"
+   ],
+   "heat_mod": 9,
+   "humidity_mod": 8,
+   "cold_mod": -4,
+   "note": "Light citrus-woody freshie for hot days."
+  },
+  {
+   "name": "Chrome Extreme",
+   "brand": "Azzaro",
+   "tags": [
+    "high_heat_king",
+    "beast_mode"
+   ],
+   "heat_mod": 9,
+   "humidity_mod": 8,
+   "cold_mod": -3,
+   "note": "Stronger salty-citrus aquatic with excellent heat performance."
+  },
+  {
+   "name": "Eros EDT",
+   "brand": "Versace",
+   "tags": [
+    "beast_mode",
+    "high_heat_king"
+   ],
+   "heat_mod": 8,
+   "humidity_mod": 6,
+   "cold_mod": -2,
+   "note": "Mint-vanilla-apple freshie with loud projection."
+  },
+  {
+   "name": "Eros Flame",
+   "brand": "Versace",
+   "tags": [
+    "beast_mode",
+    "winter_beast",
+    "office_safe"
+   ],
+   "heat_mod": 3,
+   "humidity_mod": -1,
+   "cold_mod": 7,
+   "note": "Spicy citrus-woody vanilla for cool weather."
+  },
+  {
+   "name": "Dylan Blue",
+   "brand": "Versace",
+   "tags": [
+    "high_heat_king",
+    "office_safe",
+    "beast_mode"
+   ],
+   "heat_mod": 8,
+   "humidity_mod": 6,
+   "cold_mod": -2,
+   "note": "Fresh fig-bergamot-incense blue scent with solid performance."
+  },
+  {
+   "name": "Pour Homme",
+   "brand": "Versace",
+   "tags": [
+    "high_heat_king",
+    "office_safe"
+   ],
+   "heat_mod": 9,
+   "humidity_mod": 8,
+   "cold_mod": -4,
+   "note": "Clean citrus-neroli freshie for hot office days."
+  },
+  {
+   "name": "Man Eau Fraiche",
+   "brand": "Versace",
+   "tags": [
+    "high_heat_king",
+    "office_safe"
+   ],
+   "heat_mod": 9,
+   "humidity_mod": 8,
+   "cold_mod": -4,
+   "note": "Bright lemon-woody aquatic for summer."
+  },
+  {
+   "name": "Oud Noir",
+   "brand": "Versace",
+   "tags": [
+    "winter_beast",
+    "office_safe"
+   ],
+   "heat_mod": 1,
+   "humidity_mod": -3,
+   "cold_mod": 7,
+   "note": "Smooth oud-patchouli-spice for cool evenings."
+  },
+  {
+   "name": "Aventus",
+   "brand": "Creed",
+   "tags": [
+    "beast_mode",
+    "high_heat_king",
+    "office_safe"
+   ],
+   "heat_mod": 8,
+   "humidity_mod": 6,
+   "cold_mod": -2,
+   "note": "Pineapple-birch-smoky fruit powerhouse; great in warm weather."
+  },
+  {
+   "name": "Green Irish Tweed",
+   "brand": "Creed",
+   "tags": [
+    "office_safe",
+    "high_heat_king"
+   ],
+   "heat_mod": 8,
+   "humidity_mod": 6,
+   "cold_mod": -3,
+   "note": "Green violet-leaf-verbena classic for warm office days."
+  },
+  {
+   "name": "Silver Mountain Water",
+   "brand": "Creed",
+   "tags": [
+    "high_heat_king",
+    "office_safe"
+   ],
+   "heat_mod": 9,
+   "humidity_mod": 7,
+   "cold_mod": -4,
+   "note": "Cool metallic tea-citrus freshie for heat."
+  },
+  {
+   "name": "Virgin Island Water",
+   "brand": "Creed",
+   "tags": [
+    "high_heat_king",
+    "office_safe"
+   ],
+   "heat_mod": 10,
+   "humidity_mod": 9,
+   "cold_mod": -5,
+   "note": "Coconut-lime-rum vacation scent built for beach heat."
+  },
+  {
+   "name": "Royal Oud",
+   "brand": "Creed",
+   "tags": [
+    "office_safe",
+    "winter_beast"
+   ],
+   "heat_mod": 3,
+   "humidity_mod": -1,
+   "cold_mod": 6,
+   "note": "Dry cedar-oud-spice refined scent for mild weather."
+  },
+  {
+   "name": "Viking",
+   "brand": "Creed",
+   "tags": [
+    "high_heat_king",
+    "office_safe"
+   ],
+   "heat_mod": 8,
+   "humidity_mod": 7,
+   "cold_mod": -3,
+   "note": "Sharp peppery mint-citrus freshie for warm days."
+  },
+  {
+   "name": "Original Santal",
+   "brand": "Creed",
+   "tags": [
+    "winter_beast",
+    "office_safe"
+   ],
+   "heat_mod": 1,
+   "humidity_mod": -3,
+   "cold_mod": 7,
+   "note": "Creamy sandalwood-lavender for cool weather."
+  },
+  {
+   "name": "Erba Pura",
+   "brand": "Xerjoff",
+   "tags": [
+    "beast_mode",
+    "high_heat_king"
+   ],
+   "heat_mod": 8,
+   "humidity_mod": 6,
+   "cold_mod": -3,
+   "note": "Fruity citrus-musk powerhouse that projects strongly in heat."
+  },
+  {
+   "name": "Naxos",
+   "brand": "Xerjoff",
+   "tags": [
+    "beast_mode",
+    "winter_beast",
+    "choking_in_humidity"
+   ],
+   "heat_mod": -2,
+   "humidity_mod": -6,
+   "cold_mod": 9,
+   "note": "Honey-lavender-tobacco masterpiece; winter and evening beast."
+  },
+  {
+   "name": "Alexandria II",
+   "brand": "Xerjoff",
+   "tags": [
+    "winter_beast",
+    "choking_in_humidity"
+   ],
+   "heat_mod": -4,
+   "humidity_mod": -8,
+   "cold_mod": 9,
+   "note": "Rich oud-rose-amber-vanilla for cold weather."
+  },
+  {
+   "name": "Torino22",
+   "brand": "Xerjoff",
+   "tags": [
+    "office_safe",
+    "winter_beast"
+   ],
+   "heat_mod": 2,
+   "humidity_mod": -2,
+   "cold_mod": 7,
+   "note": "Clean woody-aromatic elegance for mild days."
+  },
+  {
+   "name": "Renaissance",
+   "brand": "Xerjoff",
+   "tags": [
+    "high_heat_king",
+    "office_safe"
+   ],
+   "heat_mod": 9,
+   "humidity_mod": 8,
+   "cold_mod": -3,
+   "note": "Sparkling citrus-mint-neroli freshie for hot weather."
+  },
+  {
+   "name": "Baccarat Rouge 540 EDP",
+   "brand": "Maison Francis Kurkdjian",
+   "tags": [
+    "beast_mode",
+    "office_safe"
+   ],
+   "heat_mod": 6,
+   "humidity_mod": 3,
+   "cold_mod": -1,
+   "note": "Airy saffron-jasmine-amberwood with huge projection and sweetness."
+  },
+  {
+   "name": "Baccarat Rouge 540 Extrait",
+   "brand": "Maison Francis Kurkdjian",
+   "tags": [
+    "beast_mode",
+    "choking_in_humidity"
+   ],
+   "heat_mod": 3,
+   "humidity_mod": -4,
+   "cold_mod": 6,
+   "note": "Denser, almond-woody BR540; heavier in humidity."
+  },
+  {
+   "name": "Grand Soir",
+   "brand": "Maison Francis Kurkdjian",
+   "tags": [
+    "winter_beast",
+    "choking_in_humidity"
+   ],
+   "heat_mod": -4,
+   "humidity_mod": -9,
+   "cold_mod": 9,
+   "note": "Amber-vanilla-labdan winter beast."
+  },
+  {
+   "name": "Oud Satin Mood Extrait",
+   "brand": "Maison Francis Kurkdjian",
+   "tags": [
+    "winter_beast",
+    "choking_in_humidity"
+   ],
+   "heat_mod": -4,
+   "humidity_mod": -9,
+   "cold_mod": 9,
+   "note": "Rose-oud-vanilla rich extract for cold nights."
+  },
+  {
+   "name": "Aqua Universalis",
+   "brand": "Maison Francis Kurkdjian",
+   "tags": [
+    "high_heat_king",
+    "office_safe"
+   ],
+   "heat_mod": 10,
+   "humidity_mod": 9,
+   "cold_mod": -5,
+   "note": "Clean crisp citrus-white floral for peak heat."
+  },
+  {
+   "name": "Gentle Fluidity Silver",
+   "brand": "Maison Francis Kurkdjian",
+   "tags": [
+    "office_safe",
+    "high_heat_king"
+   ],
+   "heat_mod": 7,
+   "humidity_mod": 5,
+   "cold_mod": -3,
+   "note": "Cool juniper-almond-woody scent for warm days."
+  },
+  {
+   "name": "Interlude Man",
+   "brand": "Amouage",
+   "tags": [
+    "winter_beast",
+    "choking_in_humidity",
+    "beast_mode"
+   ],
+   "heat_mod": -5,
+   "humidity_mod": -10,
+   "cold_mod": 10,
+   "note": "Oregano-incense-amber beast; legendary in cold, too much in heat."
+  },
+  {
+   "name": "Reflection Man",
+   "brand": "Amouage",
+   "tags": [
+    "office_safe",
+    "high_heat_king"
+   ],
+   "heat_mod": 7,
+   "humidity_mod": 5,
+   "cold_mod": -2,
+   "note": "Smooth creamy floral-woody scent; elegant in mild to warm weather."
+  },
+  {
+   "name": "Lyric Man",
+   "brand": "Amouage",
+   "tags": [
+    "office_safe",
+    "winter_beast"
+   ],
+   "heat_mod": 3,
+   "humidity_mod": 0,
+   "cold_mod": 5,
+   "note": "Rose-incense-woody elegance for mild weather."
+  },
+  {
+   "name": "Jubilation XXV",
+   "brand": "Amouage",
+   "tags": [
+    "winter_beast",
+    "choking_in_humidity"
+   ],
+   "heat_mod": -3,
+   "humidity_mod": -7,
+   "cold_mod": 8,
+   "note": "Incense-oud-fruit-amber royal richness for cold weather."
+  },
+  {
+   "name": "Overture Man",
+   "brand": "Amouage",
+   "tags": [
+    "winter_beast",
+    "choking_in_humidity"
+   ],
+   "heat_mod": -4,
+   "humidity_mod": -8,
+   "cold_mod": 9,
+   "note": "Deep leather-oud-rose for cold nights."
+  },
+  {
+   "name": "Epic Man",
+   "brand": "Amouage",
+   "tags": [
+    "winter_beast"
+   ],
+   "heat_mod": -3,
+   "humidity_mod": -7,
+   "cold_mod": 9,
+   "note": "Spicy oud-incense-rose for winter."
+  },
+  {
+   "name": "Sunshine Man",
+   "brand": "Amouage",
+   "tags": [
+    "high_heat_king",
+    "office_safe"
+   ],
+   "heat_mod": 8,
+   "humidity_mod": 6,
+   "cold_mod": -3,
+   "note": "Boozy orange-vanilla-tobacco warm-weather scent."
+  },
+  {
+   "name": "Bracken Man",
+   "brand": "Amouage",
+   "tags": [
+    "office_safe",
+    "winter_beast"
+   ],
+   "heat_mod": 4,
+   "humidity_mod": 1,
+   "cold_mod": 5,
+   "note": "Green fougere with clove depth for mild days."
+  },
+  {
+   "name": "Santal 33",
+   "brand": "Le Labo",
+   "tags": [
+    "office_safe",
+    "beast_mode"
+   ],
+   "heat_mod": 5,
+   "humidity_mod": 2,
+   "cold_mod": 3,
+   "note": "Sandalwood-cedar-cardamom leathery cult scent with strong projection."
+  },
+  {
+   "name": "Another 13",
+   "brand": "Le Labo",
+   "tags": [
+    "skin_scent",
+    "office_safe",
+    "beast_mode"
+   ],
+   "heat_mod": 6,
+   "humidity_mod": 4,
+   "cold_mod": 0,
+   "note": "Skin-like ambroxan-pear-musk with surprising projection."
+  },
+  {
+   "name": "Gypsy Water",
+   "brand": "Byredo",
+   "tags": [
+    "skin_scent",
+    "office_safe"
+   ],
+   "heat_mod": 6,
+   "humidity_mod": 4,
+   "cold_mod": -1,
+   "note": "Soft pine-incense-vanilla skin scent."
+  },
+  {
+   "name": "Mojave Ghost",
+   "brand": "Byredo",
+   "tags": [
+    "high_heat_king",
+    "office_safe"
+   ],
+   "heat_mod": 8,
+   "humidity_mod": 6,
+   "cold_mod": -3,
+   "note": "Airy fruity-floral-woody clean scent for warm days."
+  },
+  {
+   "name": "Philosykos",
+   "brand": "Diptyque",
+   "tags": [
+    "high_heat_king",
+    "office_safe"
+   ],
+   "heat_mod": 9,
+   "humidity_mod": 7,
+   "cold_mod": -3,
+   "note": "Green fig-woody freshie for hot weather."
+  },
+  {
+   "name": "Tam Dao",
+   "brand": "Diptyque",
+   "tags": [
+    "office_safe",
+    "high_heat_king"
+   ],
+   "heat_mod": 7,
+   "humidity_mod": 5,
+   "cold_mod": -2,
+   "note": "Creamy sandalwood-cypress cedar for warm office days."
+  },
+  {
+   "name": "Jazz Club",
+   "brand": "Maison Margiela",
+   "tags": [
+    "winter_beast",
+    "office_safe"
+   ],
+   "heat_mod": 0,
+   "humidity_mod": -4,
+   "cold_mod": 8,
+   "note": "Rum-tobacco-vanilla barbershop evening scent."
+  },
+  {
+   "name": "By the Fireplace",
+   "brand": "Maison Margiela",
+   "tags": [
+    "winter_beast",
+    "choking_in_humidity"
+   ],
+   "heat_mod": -4,
+   "humidity_mod": -9,
+   "cold_mod": 9,
+   "note": "Smoky roasted chestnut-vanilla winter beast."
+  },
+  {
+   "name": "Angel's Share",
+   "brand": "Kilian",
+   "tags": [
+    "winter_beast",
+    "choking_in_humidity",
+    "beast_mode"
+   ],
+   "heat_mod": -3,
+   "humidity_mod": -8,
+   "cold_mod": 9,
+   "note": "Boozy cognac-cinnamon-vanilla masterpiece for cold nights."
+  },
+  {
+   "name": "Black Phantom",
+   "brand": "Kilian",
+   "tags": [
+    "winter_beast",
+    "choking_in_humidity"
+   ],
+   "heat_mod": -2,
+   "humidity_mod": -6,
+   "cold_mod": 8,
+   "note": "Dark coffee-rum-chocolate gourmand for cold weather."
+  },
+  {
+   "name": "Love Don't Be Shy",
+   "brand": "Kilian",
+   "tags": [
+    "winter_beast",
+    "choking_in_humidity"
+   ],
+   "heat_mod": -3,
+   "humidity_mod": -8,
+   "cold_mod": 9,
+   "note": "Marshmallow-orange-blossom caramel sweetness for winter."
+  },
+  {
+   "name": "Straight to Heaven",
+   "brand": "Kilian",
+   "tags": [
+    "winter_beast",
+    "office_safe"
+   ],
+   "heat_mod": 1,
+   "humidity_mod": -3,
+   "cold_mod": 7,
+   "note": "Rum-patchouli-cedar smooth evening scent."
+  },
+  {
+   "name": "Vodka on the Rocks",
+   "brand": "Kilian",
+   "tags": [
+    "high_heat_king",
+    "office_safe"
+   ],
+   "heat_mod": 9,
+   "humidity_mod": 7,
+   "cold_mod": -4,
+   "note": "Cold metallic-aromatic freshie for heat."
+  },
+  {
+   "name": "Halfeti",
+   "brand": "Penhaligon's",
+   "tags": [
+    "winter_beast",
+    "office_safe"
+   ],
+   "heat_mod": 1,
+   "humidity_mod": -3,
+   "cold_mod": 7,
+   "note": "Dark rose-oud-leather spicy scent for cool weather."
+  },
+  {
+   "name": "Endymion",
+   "brand": "Penhaligon's",
+   "tags": [
+    "office_safe",
+    "winter_beast"
+   ],
+   "heat_mod": 3,
+   "humidity_mod": -1,
+   "cold_mod": 5,
+   "note": "Creamy lavender-coffee-neroli smooth office scent."
+  },
+  {
+   "name": "Sartorial",
+   "brand": "Penhaligon's",
+   "tags": [
+    "office_safe",
+    "winter_beast"
+   ],
+   "heat_mod": 4,
+   "humidity_mod": 0,
+   "cold_mod": 5,
+   "note": "Beeswax-lavender-brown fougere for mild weather."
+  },
+  {
+   "name": "Man in Black",
+   "brand": "Bvlgari",
+   "tags": [
+    "winter_beast",
+    "office_safe"
+   ],
+   "heat_mod": 1,
+   "humidity_mod": -3,
+   "cold_mod": 8,
+   "note": "Warm spicy rum-tobacco-leather evening scent."
+  },
+  {
+   "name": "Tygar",
+   "brand": "Bvlgari",
+   "tags": [
+    "high_heat_king",
+    "office_safe"
+   ],
+   "heat_mod": 8,
+   "humidity_mod": 6,
+   "cold_mod": -2,
+   "note": "Grapefruit-woody-ambroxan refined freshie for warm weather."
+  },
+  {
+   "name": "Aqva Pour Homme",
+   "brand": "Bvlgari",
+   "tags": [
+    "high_heat_king",
+    "office_safe"
+   ],
+   "heat_mod": 9,
+   "humidity_mod": 8,
+   "cold_mod": -4,
+   "note": "Salty aquatic-mineral freshie for hot days."
+  },
+  {
+   "name": "Man Wood Essence",
+   "brand": "Bvlgari",
+   "tags": [
+    "office_safe",
+    "high_heat_king"
+   ],
+   "heat_mod": 6,
+   "humidity_mod": 4,
+   "cold_mod": -1,
+   "note": "Fresh citrus-cedar clean woody daily scent."
+  },
+  {
+   "name": "Bottled EDP",
+   "brand": "Hugo Boss",
+   "tags": [
+    "office_safe",
+    "winter_beast"
+   ],
+   "heat_mod": 2,
+   "humidity_mod": -1,
+   "cold_mod": 6,
+   "note": "Apple-vanilla-woods smooth office friendly scent."
+  },
+  {
+   "name": "Bottled Elixir",
+   "brand": "Hugo Boss",
+   "tags": [
+    "winter_beast",
+    "choking_in_humidity"
+   ],
+   "heat_mod": -2,
+   "humidity_mod": -6,
+   "cold_mod": 8,
+   "note": "Incense-patchouli-woody sweet depth for cold weather."
+  },
+  {
+   "name": "Bottled Parfum",
+   "brand": "Hugo Boss",
+   "tags": [
+    "winter_beast",
+    "office_safe"
+   ],
+   "heat_mod": 0,
+   "humidity_mod": -4,
+   "cold_mod": 8,
+   "note": "Smooth woody-amber vanilla office scent."
+  },
+  {
+   "name": "The Scent Le Parfum",
+   "brand": "Hugo Boss",
+   "tags": [
+    "office_safe",
+    "winter_beast"
+   ],
+   "heat_mod": 2,
+   "humidity_mod": -1,
+   "cold_mod": 6,
+   "note": "Creamy leather-vanilla-maninka warm scent."
+  },
+  {
+   "name": "Bottled Night",
+   "brand": "Hugo Boss",
+   "tags": [
+    "office_safe",
+    "high_heat_king"
+   ],
+   "heat_mod": 6,
+   "humidity_mod": 4,
+   "cold_mod": -1,
+   "note": "Lavender-birch-woods light evening scent."
+  },
+  {
+   "name": "Explorer",
+   "brand": "Montblanc",
+   "tags": [
+    "high_heat_king",
+    "office_safe",
+    "beast_mode"
+   ],
+   "heat_mod": 8,
+   "humidity_mod": 6,
+   "cold_mod": -2,
+   "note": "Fresh bergamot-vetiver-woody crowd-pleaser for heat."
+  },
+  {
+   "name": "Legend Spirit",
+   "brand": "Montblanc",
+   "tags": [
+    "high_heat_king",
+    "office_safe"
+   ],
+   "heat_mod": 9,
+   "humidity_mod": 8,
+   "cold_mod": -4,
+   "note": "Lavender-citrus-aquatic clean freshie for humid days."
+  },
+  {
+   "name": "Legend EDP",
+   "brand": "Montblanc",
+   "tags": [
+    "office_safe",
+    "winter_beast"
+   ],
+   "heat_mod": 4,
+   "humidity_mod": -1,
+   "cold_mod": 5,
+   "note": "Smooth fruity-woody lavender daily scent."
+  },
+  {
+   "name": "Individuel",
+   "brand": "Montblanc",
+   "tags": [
+    "office_safe",
+    "high_heat_king"
+   ],
+   "heat_mod": 7,
+   "humidity_mod": 5,
+   "cold_mod": -2,
+   "note": "Fresh raspberry-lavender-clean cotton scent."
+  },
+  {
+   "name": "Luna Rossa Carbon",
+   "brand": "Prada",
+   "tags": [
+    "high_heat_king",
+    "office_safe"
+   ],
+   "heat_mod": 8,
+   "humidity_mod": 6,
+   "cold_mod": -2,
+   "note": "Clean metallic-lavender-woody daily freshie."
+  },
+  {
+   "name": "Luna Rossa Ocean",
+   "brand": "Prada",
+   "tags": [
+    "high_heat_king",
+    "office_safe"
+   ],
+   "heat_mod": 9,
+   "humidity_mod": 7,
+   "cold_mod": -3,
+   "note": "Fresh citrus-aquatic-woody summer scent."
+  },
+  {
+   "name": "L'Homme",
+   "brand": "Prada",
+   "tags": [
+    "office_safe",
+    "high_heat_king"
+   ],
+   "heat_mod": 8,
+   "humidity_mod": 6,
+   "cold_mod": -3,
+   "note": "Powdery iris-amber clean office staple."
+  },
+  {
+   "name": "L'Homme Intense",
+   "brand": "Prada",
+   "tags": [
+    "winter_beast",
+    "office_safe"
+   ],
+   "heat_mod": 1,
+   "humidity_mod": -3,
+   "cold_mod": 8,
+   "note": "Deeper iris-leather-amber for cool weather."
+  },
+  {
+   "name": "Prada Black",
+   "brand": "Prada",
+   "tags": [
+    "office_safe",
+    "winter_beast"
+   ],
+   "heat_mod": 2,
+   "humidity_mod": -1,
+   "cold_mod": 6,
+   "note": "Creamy violet-amber-woody smooth evening scent."
+  },
+  {
+   "name": "Uomo Born in Roma",
+   "brand": "Valentino",
+   "tags": [
+    "office_safe",
+    "beast_mode"
+   ],
+   "heat_mod": 5,
+   "humidity_mod": 2,
+   "cold_mod": 3,
+   "note": "Sweet lavender-vanilla-woody modern crowd-pleaser."
+  },
+  {
+   "name": "Uomo Born in Roma Intense",
+   "brand": "Valentino",
+   "tags": [
+    "winter_beast",
+    "office_safe"
+   ],
+   "heat_mod": 1,
+   "humidity_mod": -2,
+   "cold_mod": 8,
+   "note": "Richer vanilla-lavender-woody for cool weather."
+  },
+  {
+   "name": "Uomo Born in Roma Coral Fantasy",
+   "brand": "Valentino",
+   "tags": [
+    "office_safe",
+    "beast_mode"
+   ],
+   "heat_mod": 5,
+   "humidity_mod": 2,
+   "cold_mod": 3,
+   "note": "Sweet fruity-tobacco-amber playful scent."
+  },
+  {
+   "name": "Uomo Born in Roma Yellow Dream",
+   "brand": "Valentino",
+   "tags": [
+    "high_heat_king",
+    "office_safe"
+   ],
+   "heat_mod": 7,
+   "humidity_mod": 5,
+   "cold_mod": -2,
+   "note": "Fresh citrus-ginger-woody bright scent."
+  },
+  {
+   "name": "Guilty Pour Homme EDP",
+   "brand": "Gucci",
+   "tags": [
+    "office_safe",
+    "winter_beast"
+   ],
+   "heat_mod": 3,
+   "humidity_mod": -1,
+   "cold_mod": 5,
+   "note": "Lavender-rose-cedar soft aromatic daily scent."
+  },
+  {
+   "name": "Hero EDP",
+   "brand": "Burberry",
+   "tags": [
+    "office_safe",
+    "winter_beast"
+   ],
+   "heat_mod": 3,
+   "humidity_mod": -1,
+   "cold_mod": 5,
+   "note": "Cedar-vetiver-amber clean woody scent."
+  },
+  {
+   "name": "Mr. Burberry",
+   "brand": "Burberry",
+   "tags": [
+    "office_safe",
+    "high_heat_king"
+   ],
+   "heat_mod": 6,
+   "humidity_mod": 4,
+   "cold_mod": -1,
+   "note": "Fresh cardamom-grapefruit-woody clean scent."
+  },
+  {
+   "name": "Hacivat",
+   "brand": "Nishane",
+   "tags": [
+    "beast_mode",
+    "high_heat_king"
+   ],
+   "heat_mod": 9,
+   "humidity_mod": 7,
+   "cold_mod": -3,
+   "note": "Pineapple-grapefruit-moss freshie with beast performance."
+  },
+  {
+   "name": "Ani",
+   "brand": "Nishane",
+   "tags": [
+    "winter_beast",
+    "choking_in_humidity"
+   ],
+   "heat_mod": -2,
+   "humidity_mod": -6,
+   "cold_mod": 9,
+   "note": "Vanilla-bergamot-ginger-oud sweet powerhouse for cold weather."
+  },
+  {
+   "name": "Hundred Silent Ways",
+   "brand": "Nishane",
+   "tags": [
+    "winter_beast",
+    "choking_in_humidity"
+   ],
+   "heat_mod": -2,
+   "humidity_mod": -6,
+   "cold_mod": 9,
+   "note": "Sweet tuberose-vanilla-sandalwood rich scent."
+  },
+  {
+   "name": "Fan Your Flames",
+   "brand": "Nishane",
+   "tags": [
+    "high_heat_king",
+    "office_safe"
+   ],
+   "heat_mod": 7,
+   "humidity_mod": 5,
+   "cold_mod": -2,
+   "note": "Coconut-rum-tobacco fresh warmth for mild weather."
+  },
+  {
+   "name": "Wulong Cha",
+   "brand": "Nishane",
+   "tags": [
+    "high_heat_king",
+    "office_safe"
+   ],
+   "heat_mod": 9,
+   "humidity_mod": 8,
+   "cold_mod": -4,
+   "note": "Tea-citrus-musk refreshing scent for hot days."
+  },
+  {
+   "name": "Nefs",
+   "brand": "Nishane",
+   "tags": [
+    "winter_beast",
+    "choking_in_humidity"
+   ],
+   "heat_mod": -3,
+   "humidity_mod": -7,
+   "cold_mod": 9,
+   "note": "Honey-oud-rose-saffron opulence for cold nights."
+  },
+  {
+   "name": "Portrait of a Lady",
+   "brand": "Frederic Malle",
+   "tags": [
+    "winter_beast",
+    "choking_in_humidity"
+   ],
+   "heat_mod": -4,
+   "humidity_mod": -8,
+   "cold_mod": 9,
+   "note": "Rose-patchouli-incense dramatic winter scent."
+  },
+  {
+   "name": "Musc Ravageur",
+   "brand": "Frederic Malle",
+   "tags": [
+    "winter_beast",
+    "choking_in_humidity"
+   ],
+   "heat_mod": -3,
+   "humidity_mod": -7,
+   "cold_mod": 9,
+   "note": "Musky vanilla-spice rich winter scent."
+  },
+  {
+   "name": "Ambre Sultan",
+   "brand": "Serge Lutens",
+   "tags": [
+    "winter_beast",
+    "choking_in_humidity"
+   ],
+   "heat_mod": -4,
+   "humidity_mod": -9,
+   "cold_mod": 9,
+   "note": "Resinous herbal amber for cold weather."
+  },
+  {
+   "name": "Kirke",
+   "brand": "Tiziana Terenzi",
+   "tags": [
+    "beast_mode",
+    "high_heat_king"
+   ],
+   "heat_mod": 8,
+   "humidity_mod": 6,
+   "cold_mod": -3,
+   "note": "Sweet fruity-passionfruit-musk loud summer scent."
+  },
+  {
+   "name": "Cassiopea",
+   "brand": "Tiziana Terenzi",
+   "tags": [
+    "high_heat_king",
+    "office_safe"
+   ],
+   "heat_mod": 8,
+   "humidity_mod": 6,
+   "cold_mod": -3,
+   "note": "Fresh sweet citrus-musk summer scent."
+  },
+  {
+   "name": "Elysium",
+   "brand": "Roja Parfums",
+   "tags": [
+    "high_heat_king",
+    "office_safe"
+   ],
+   "heat_mod": 9,
+   "humidity_mod": 7,
+   "cold_mod": -3,
+   "note": "Sparkling grapefruit-woody-aromatic luxury freshie."
+  },
+  {
+   "name": "Enigma",
+   "brand": "Roja Parfums",
+   "tags": [
+    "winter_beast",
+    "office_safe"
+   ],
+   "heat_mod": 1,
+   "humidity_mod": -3,
+   "cold_mod": 7,
+   "note": "Boozy tobacco-cognac-amber elegant evening scent."
+  },
+  {
+   "name": "Aoud",
+   "brand": "Roja Parfums",
+   "tags": [
+    "winter_beast",
+    "choking_in_humidity"
+   ],
+   "heat_mod": -4,
+   "humidity_mod": -8,
+   "cold_mod": 9,
+   "note": "Rich oud-rose-leather for cold weather."
+  },
+  {
+   "name": "Marfa",
+   "brand": "Memo Paris",
+   "tags": [
+    "winter_beast",
+    "choking_in_humidity"
+   ],
+   "heat_mod": -3,
+   "humidity_mod": -7,
+   "cold_mod": 9,
+   "note": "Creamy tuberose-sandalwood-amber for cold nights."
+  },
+  {
+   "name": "Irish Leather",
+   "brand": "Memo Paris",
+   "tags": [
+    "office_safe",
+    "winter_beast"
+   ],
+   "heat_mod": 4,
+   "humidity_mod": 0,
+   "cold_mod": 4,
+   "note": "Green leather-woody-aromatic for mild weather."
+  },
+  {
+   "name": "Ganymede",
+   "brand": "Marc-Antoine Barrois",
+   "tags": [
+    "office_safe",
+    "beast_mode",
+    "high_heat_king"
+   ],
+   "heat_mod": 7,
+   "humidity_mod": 5,
+   "cold_mod": -2,
+   "note": "Suede-immortelle-mandarin smooth scent with great performance."
+  },
+  {
+   "name": "Bois Imperial",
+   "brand": "Marc-Antoine Barrois",
+   "tags": [
+    "high_heat_king",
+    "office_safe",
+    "beast_mode"
+   ],
+   "heat_mod": 9,
+   "humidity_mod": 6,
+   "cold_mod": -3,
+   "note": "Dry woody-vetiver-akigalawood projection beast for warm weather."
+  },
+  {
+   "name": "Spicebomb Extreme",
+   "brand": "Viktor&Rolf",
+   "tags": [
+    "winter_beast",
+    "choking_in_humidity",
+    "beast_mode"
+   ],
+   "heat_mod": -3,
+   "humidity_mod": -7,
+   "cold_mod": 10,
+   "note": "Tobacco-vanilla-cumin spicy winter powerhouse."
+  },
+  {
+   "name": "Encre Noire",
+   "brand": "Lalique",
+   "tags": [
+    "office_safe",
+    "high_heat_king"
+   ],
+   "heat_mod": 7,
+   "humidity_mod": 5,
+   "cold_mod": -3,
+   "note": "Dark vetiver-cypress dry woody scent for mild to warm weather."
+  },
+  {
+   "name": "Terre d'Hermes EDT",
+   "brand": "Hermes",
+   "tags": [
+    "office_safe",
+    "high_heat_king"
+   ],
+   "heat_mod": 9,
+   "humidity_mod": 7,
+   "cold_mod": -3,
+   "note": "Orange-flint-vetiver mineral freshie for heat."
+  },
+  {
+   "name": "L'Eau d'Issey Pour Homme",
+   "brand": "Issey Miyake",
+   "tags": [
+    "high_heat_king",
+    "office_safe"
+   ],
+   "heat_mod": 10,
+   "humidity_mod": 9,
+   "cold_mod": -4,
+   "note": "Airy yuzu-aquatic-woody freshie for humid days."
+  },
+  {
+   "name": "Cool Water",
+   "brand": "Davidoff",
+   "tags": [
+    "high_heat_king",
+    "office_safe"
+   ],
+   "heat_mod": 9,
+   "humidity_mod": 8,
+   "cold_mod": -4,
+   "note": "Minty-aquatic classic for hot humid weather."
+  },
+  {
+   "name": "Light Blue Pour Homme",
+   "brand": "Dolce & Gabbana",
+   "tags": [
+    "high_heat_king",
+    "office_safe"
+   ],
+   "heat_mod": 10,
+   "humidity_mod": 9,
+   "cold_mod": -4,
+   "note": "Lemon-apple-cedar bright summer freshie."
+  },
+  {
+   "name": "Invictus",
+   "brand": "Paco Rabanne",
+   "tags": [
+    "high_heat_king",
+    "beast_mode"
+   ],
+   "heat_mod": 8,
+   "humidity_mod": 6,
+   "cold_mod": -2,
+   "note": "Salty grapefruit-aquatic-woody loud freshie."
+  },
+  {
+   "name": "1 Million",
+   "brand": "Paco Rabanne",
+   "tags": [
+    "office_safe",
+    "beast_mode"
+   ],
+   "heat_mod": 5,
+   "humidity_mod": 2,
+   "cold_mod": 2,
+   "note": "Sweet spicy citrus-leather crowd-pleaser."
+  },
+  {
+   "name": "212 VIP Men",
+   "brand": "Carolina Herrera",
+   "tags": [
+    "office_safe",
+    "beast_mode"
+   ],
+   "heat_mod": 5,
+   "humidity_mod": 2,
+   "cold_mod": 2,
+   "note": "Sweet spicy-fruity party scent."
+  },
+  {
+   "name": "Acqua di Parma Colonia",
+   "brand": "Acqua di Parma",
+   "tags": [
+    "high_heat_king",
+    "office_safe"
+   ],
+   "heat_mod": 10,
+   "humidity_mod": 8,
+   "cold_mod": -4,
+   "note": "Classic citrus-lavender-herbal cologne for peak heat."
+  },
+  {
+   "name": "Cedrat Boise",
+   "brand": "Mancera",
+   "tags": [
+    "beast_mode",
+    "high_heat_king"
+   ],
+   "heat_mod": 8,
+   "humidity_mod": 6,
+   "cold_mod": -2,
+   "note": "Cedar-citrus-leathery freshie with strong performance."
+  },
+  {
+   "name": "Red Tobacco",
+   "brand": "Mancera",
+   "tags": [
+    "winter_beast",
+    "choking_in_humidity"
+   ],
+   "heat_mod": -3,
+   "humidity_mod": -7,
+   "cold_mod": 10,
+   "note": "Tobacco-cinnamon-oud-spicy winter beast."
+  },
+  {
+   "name": "Roses Vanille",
+   "brand": "Mancera",
+   "tags": [
+    "winter_beast",
+    "choking_in_humidity"
+   ],
+   "heat_mod": -3,
+   "humidity_mod": -8,
+   "cold_mod": 9,
+   "note": "Sweet rose-vanilla-musk; heavy in humidity."
+  },
+  {
+   "name": "Intense Cafe",
+   "brand": "Montale",
+   "tags": [
+    "winter_beast",
+    "choking_in_humidity"
+   ],
+   "heat_mod": -2,
+   "humidity_mod": -6,
+   "cold_mod": 9,
+   "note": "Coffee-rose-vanilla sweet gourmand for cold weather."
+  },
+  {
+   "name": "Arabians Tonka",
+   "brand": "Montale",
+   "tags": [
+    "winter_beast",
+    "choking_in_humidity",
+    "beast_mode"
+   ],
+   "heat_mod": -3,
+   "humidity_mod": -7,
+   "cold_mod": 10,
+   "note": "Oud-tonka-vanilla deep beast for cold nights."
+  },
+  {
+   "name": "Chocolate Greedy",
+   "brand": "Montale",
+   "tags": [
+    "winter_beast",
+    "choking_in_humidity"
+   ],
+   "heat_mod": -3,
+   "humidity_mod": -8,
+   "cold_mod": 9,
+   "note": "Sweet coffee-chocolate-vanilla gourmand for winter."
+  }
+ ],
+ "curated_combos": [
+  {
+   "base_name": "Club de Nuit Intense Man",
+   "base_brand": "Armaf",
+   "topper_name": "Baccarat Rouge 540 EDP",
+   "topper_brand": "Maison Francis Kurkdjian",
+   "base_archetype": "pineapple_birch_smoky",
+   "topper_archetype": "saffron_ambergris_sweet",
+   "synergy_boost": 12,
+   "order": "2 sprays base on chest, wait 60s, 1 spray topper on collar",
+   "insight": "Sweet saffron-amber air softens the sharp smoky birch opening into a smooth crowd-pleaser."
+  },
+  {
+   "base_name": "Club de Nuit Intense Man",
+   "base_brand": "Armaf",
+   "topper_name": "Club de Nuit Untold",
+   "topper_brand": "Armaf",
+   "base_archetype": "pineapple_birch_smoky",
+   "topper_archetype": "saffron_ambergris_sweet",
+   "synergy_boost": 10,
+   "order": "1 spray base on each side of neck, 1 spray topper on chest",
+   "insight": "Adds a sweet saffron-amber gloss over the smoky pineapple without hiding it."
+  },
+  {
+   "base_name": "Khamrah",
+   "base_brand": "Lattafa",
+   "topper_name": "Ombre Leather",
+   "topper_brand": "Tom Ford",
+   "base_archetype": "cinnamon_date_vanilla",
+   "topper_archetype": "leather_cardamom_suede",
+   "synergy_boost": 11,
+   "order": "2 sprays base on chest, wait 60s, 2 sprays topper on sleeves",
+   "insight": "Cinnamon-date sweetness turns the leather suede-soft and plush."
+  },
+  {
+   "base_name": "Hawas Ice",
+   "base_brand": "Rasasi",
+   "topper_name": "Atlas",
+   "topper_brand": "Lattafa",
+   "base_archetype": "iced_apple_aquatic",
+   "topper_archetype": "salty_marine_amber",
+   "synergy_boost": 10,
+   "order": "2 sprays base on chest, 1 spray topper on neck",
+   "insight": "Salty marine amber grounds the iced apple and keeps the sweetness cool."
+  },
+  {
+   "base_name": "Gentleman Reserve Privee",
+   "base_brand": "Givenchy",
+   "topper_name": "The Most Wanted Parfum",
+   "topper_brand": "Azzaro",
+   "base_archetype": "whisky_chestnut_iris",
+   "topper_archetype": "boozy_ginger_vanilla",
+   "synergy_boost": 12,
+   "order": "2 sprays base on chest, wait 60s, 1 spray topper on collar",
+   "insight": "Whisky-iris smoothness meets boozy ginger-vanilla for a rich cold-night blend."
+  },
+  {
+   "base_name": "Le Male Elixir",
+   "base_brand": "Jean Paul Gaultier",
+   "topper_name": "Tobacco Vanille",
+   "topper_brand": "Tom Ford",
+   "base_archetype": "honey_tobacco_vanilla",
+   "topper_archetype": "tobacco_vanilla_spice",
+   "synergy_boost": 13,
+   "order": "1 spray base on chest, 1 spray topper on each side of neck",
+   "insight": "Honey tobacco from both sides stacks into a dense, warm vanilla beast."
+  },
+  {
+   "base_name": "White Musk Attar",
+   "base_brand": "Al Haramain",
+   "topper_name": "Khamrah",
+   "topper_brand": "Lattafa",
+   "base_archetype": "clean_white_musk",
+   "topper_archetype": "cinnamon_date_vanilla",
+   "synergy_boost": 12,
+   "order": "1 dab attar on pulse points, 2 sprays Khamrah on clothes",
+   "insight": "Clean white musk softens the cinnamon-date sweetness into a creamy skin scent."
+  },
+  {
+   "base_name": "White Musk Attar",
+   "base_brand": "Al Haramain",
+   "topper_name": "Eclaire",
+   "topper_brand": "Lattafa",
+   "base_archetype": "clean_white_musk",
+   "topper_archetype": "caramel_milky_gourmand",
+   "synergy_boost": 11,
+   "order": "1 dab attar on wrists, 2 sprays Eclaire on chest",
+   "insight": "Milky caramel sits on a clean musk pillow and loses its sharp edges."
+  },
+  {
+   "base_name": "Musk Al Tahara",
+   "base_brand": "Surrati",
+   "topper_name": "Nebras",
+   "topper_brand": "Lattafa",
+   "base_archetype": "clean_white_musk",
+   "topper_archetype": "cacao_vanilla_amber",
+   "synergy_boost": 11,
+   "order": "1 dab attar on pulse points, 2 sprays Nebras on shirt",
+   "insight": "Clean skin musk lightens the cacao-vanilla depth for polite cold-day wear."
+  },
+  {
+   "base_name": "Oud for Greatness",
+   "base_brand": "Initio",
+   "topper_name": "Khamrah Qahwa",
+   "topper_brand": "Lattafa",
+   "base_archetype": "saffron_oud_amber",
+   "topper_archetype": "coffee_date_spiced",
+   "synergy_boost": 12,
+   "order": "1 spray each on opposite sides of chest",
+   "insight": "Saffron-oud power merges with coffee-date sweetness into a cold-weather bomb."
+  },
+  {
+   "base_name": "Oud for Greatness",
+   "base_brand": "Initio",
+   "topper_name": "Ombre Leather",
+   "topper_brand": "Tom Ford",
+   "base_archetype": "saffron_oud_amber",
+   "topper_archetype": "leather_cardamom_suede",
+   "synergy_boost": 12,
+   "order": "2 sprays base on chest, 1 spray topper on wrists",
+   "insight": "Dry saffron-oud gives the leather a dark, regal edge."
+  },
+  {
+   "base_name": "Bade'e Al Oud Amethyst",
+   "base_brand": "Lattafa",
+   "topper_name": "Khamrah",
+   "topper_brand": "Lattafa",
+   "base_archetype": "rose_saffron_oud",
+   "topper_archetype": "cinnamon_date_vanilla",
+   "synergy_boost": 11,
+   "order": "1 spray each on chest, 1 spray Khamrah on sleeves",
+   "insight": "Rose-saffron-oud meets cinnamon vanilla for a rich winter oriental."
+  },
+  {
+   "base_name": "Asad",
+   "base_brand": "Lattafa",
+   "topper_name": "Khamrah Qahwa",
+   "topper_brand": "Lattafa",
+   "base_archetype": "coffee_tobacco_vanilla",
+   "topper_archetype": "coffee_date_spiced",
+   "synergy_boost": 10,
+   "order": "2 sprays Asad on chest, 1 spray Qahwa on collar",
+   "insight": "Coffee-tobacco Asad doubles down on Qahwa's roasted notes."
+  },
+  {
+   "base_name": "Asad",
+   "base_brand": "Lattafa",
+   "topper_name": "Le Male Elixir",
+   "topper_brand": "Jean Paul Gaultier",
+   "base_archetype": "coffee_tobacco_vanilla",
+   "topper_archetype": "honey_tobacco_vanilla",
+   "synergy_boost": 11,
+   "order": "2 sprays Asad on chest, 1 spray Elixir on neck",
+   "insight": "Coffee-vanilla and honey-tobacco form a deep, sweet cold-night scent."
+  },
+  {
+   "base_name": "Hawas Ice",
+   "base_brand": "Rasasi",
+   "topper_name": "Rave Now",
+   "topper_brand": "Lattafa",
+   "base_archetype": "iced_apple_aquatic",
+   "topper_archetype": "blackcurrant_aquatic_sweet",
+   "synergy_boost": 9,
+   "order": "2 sprays each on chest and shoulders",
+   "insight": "Two loud freshies stack into a juicy iced-fruit bomb for peak heat."
+  },
+  {
+   "base_name": "Hawas Ice",
+   "base_brand": "Rasasi",
+   "topper_name": "Turathi Blue",
+   "topper_brand": "Afnan",
+   "base_archetype": "iced_apple_aquatic",
+   "topper_archetype": "grapefruit_citrus_aquatic",
+   "synergy_boost": 10,
+   "order": "2 sprays Hawas Ice on chest, 1 spray Turathi Blue on neck",
+   "insight": "Cool grapefruit sits over iced apple for a crisp, long-lasting summer freshie."
+  },
+  {
+   "base_name": "Hawas Ice",
+   "base_brand": "Rasasi",
+   "topper_name": "Explorer",
+   "topper_brand": "Montblanc",
+   "base_archetype": "iced_apple_aquatic",
+   "topper_archetype": "bergamot_vetiver_woody",
+   "synergy_boost": 8,
+   "order": "2 sprays Hawas Ice on chest, 1 spray Explorer on collar",
+   "insight": "Bergamot-vetiver adds dry woody structure under the sweet fruit."
+  },
+  {
+   "base_name": "Turathi Blue",
+   "base_brand": "Afnan",
+   "topper_name": "Dylan Blue",
+   "topper_brand": "Versace",
+   "base_archetype": "grapefruit_citrus_aquatic",
+   "topper_archetype": "fig_incense_blue",
+   "synergy_boost": 9,
+   "order": "2 sprays Turathi Blue on chest, 1 spray Dylan Blue on neck",
+   "insight": "Fig-incense depth anchors the bright grapefruit for a fuller blue scent."
+  },
+  {
+   "base_name": "Club de Nuit Intense Man",
+   "base_brand": "Armaf",
+   "topper_name": "Explorer",
+   "topper_brand": "Montblanc",
+   "base_archetype": "pineapple_birch_smoky",
+   "topper_archetype": "bergamot_vetiver_woody",
+   "synergy_boost": 10,
+   "order": "2 sprays CDNIM on chest, 1 spray Explorer on collar",
+   "insight": "Vetiver and bergamot dry out the smoky pineapple for a cleaner daytime feel."
+  },
+  {
+   "base_name": "Club de Nuit Intense Man",
+   "base_brand": "Armaf",
+   "topper_name": "Aventus",
+   "topper_brand": "Creed",
+   "base_archetype": "pineapple_birch_smoky",
+   "topper_archetype": "pineapple_birch_smoky",
+   "synergy_boost": 11,
+   "order": "1 spray each on opposite sides of the neck",
+   "insight": "Same DNA layered for deeper, longer-lasting smoky pineapple."
+  },
+  {
+   "base_name": "Club de Nuit Untold",
+   "base_brand": "Armaf",
+   "topper_name": "Baccarat Rouge 540 EDP",
+   "topper_brand": "Maison Francis Kurkdjian",
+   "base_archetype": "saffron_ambergris_sweet",
+   "topper_archetype": "saffron_ambergris_sweet",
+   "synergy_boost": 14,
+   "order": "2 sprays Untold on chest, 1 spray BR540 on collar",
+   "insight": "Same saffron-amber DNA, stacked for extra sweetness and huge projection."
+  },
+  {
+   "base_name": "Club de Nuit Untold",
+   "base_brand": "Armaf",
+   "topper_name": "Hawas Ice",
+   "topper_brand": "Rasasi",
+   "base_archetype": "saffron_ambergris_sweet",
+   "topper_archetype": "iced_apple_aquatic",
+   "synergy_boost": 9,
+   "order": "2 sprays Untold on chest, 1 spray Hawas Ice on neck",
+   "insight": "Saffron-sweet amber lifted by cool fruity freshness for warm evenings."
+  },
+  {
+   "base_name": "Liquid Brun",
+   "base_brand": "French Avenue",
+   "topper_name": "Khamrah",
+   "topper_brand": "Lattafa",
+   "base_archetype": "boozy_cinnamon_vanilla",
+   "topper_archetype": "cinnamon_date_vanilla",
+   "synergy_boost": 12,
+   "order": "1 spray each on chest, 1 spray Khamrah on sleeves",
+   "insight": "Two spicy vanillas overlap into a boozy cinnamon-date dessert."
+  },
+  {
+   "base_name": "Liquid Brun",
+   "base_brand": "French Avenue",
+   "topper_name": "Tobacco Vanille",
+   "topper_brand": "Tom Ford",
+   "base_archetype": "boozy_cinnamon_vanilla",
+   "topper_archetype": "tobacco_vanilla_spice",
+   "synergy_boost": 12,
+   "order": "2 sprays Liquid Brun on chest, 1 spray Tobacco Vanille on collar",
+   "insight": "Boozy vanilla and tobacco leaf make a smooth, rich winter blend."
+  },
+  {
+   "base_name": "Liquid Brun",
+   "base_brand": "French Avenue",
+   "topper_name": "Althair",
+   "topper_brand": "Parfums de Marly",
+   "base_archetype": "boozy_cinnamon_vanilla",
+   "topper_archetype": "creamy_cinnamon_vanilla",
+   "synergy_boost": 14,
+   "order": "2 sprays Liquid Brun on chest, 1 spray Althair on collar",
+   "insight": "Nearly identical vanilla-cinnamon DNA, layered for extra depth and longevity."
+  },
+  {
+   "base_name": "Liquid Brun",
+   "base_brand": "French Avenue",
+   "topper_name": "Eclaire",
+   "topper_brand": "Lattafa",
+   "base_archetype": "boozy_cinnamon_vanilla",
+   "topper_archetype": "caramel_milky_gourmand",
+   "synergy_boost": 11,
+   "order": "2 sprays Liquid Brun on chest, 1 spray Eclaire on neck",
+   "insight": "Creamy caramel softens the boozy vanilla into a milky gourmand."
+  },
+  {
+   "base_name": "9PM",
+   "base_brand": "Afnan",
+   "topper_name": "Le Male EDT",
+   "topper_brand": "Jean Paul Gaultier",
+   "base_archetype": "bubblegum_vanilla_amber",
+   "topper_archetype": "minty_lavender_vanilla",
+   "synergy_boost": 9,
+   "order": "2 sprays 9PM on chest, 1 spray Le Male on collar",
+   "insight": "Minty lavender keeps the bubblegum-vanilla from getting too sticky."
+  },
+  {
+   "base_name": "9PM",
+   "base_brand": "Afnan",
+   "topper_name": "Khamrah Qahwa",
+   "topper_brand": "Lattafa",
+   "base_archetype": "bubblegum_vanilla_amber",
+   "topper_archetype": "coffee_date_spiced",
+   "synergy_boost": 10,
+   "order": "2 sprays 9PM on chest, 1 spray Qahwa on collar",
+   "insight": "Coffee and cardamom turn 9PM into a warm spiced latte."
+  },
+  {
+   "base_name": "9PM Rebel",
+   "base_brand": "Afnan",
+   "topper_name": "Club de Nuit Sillage",
+   "topper_brand": "Armaf",
+   "base_archetype": "fruity_fresh_amber",
+   "topper_archetype": "metallic_woody_citrus",
+   "synergy_boost": 9,
+   "order": "2 sprays Rebel on chest, 1 spray Sillage on neck",
+   "insight": "Metallic fresh wood sharpens the fruity-sweet Rebel opening."
+  },
+  {
+   "base_name": "9PM Rebel",
+   "base_brand": "Afnan",
+   "topper_name": "Turathi Blue",
+   "topper_brand": "Afnan",
+   "base_archetype": "fruity_fresh_amber",
+   "topper_archetype": "grapefruit_citrus_aquatic",
+   "synergy_boost": 8,
+   "order": "2 sprays Rebel on chest, 1 spray Turathi Blue on neck",
+   "insight": "Grapefruit-citrus brightens Rebel into a loud summer freshie."
+  },
+  {
+   "base_name": "Rayhaan Lion",
+   "base_brand": "Rayhaan",
+   "topper_name": "Hawas Ice",
+   "topper_brand": "Rasasi",
+   "base_archetype": "pineapple_citrus_fresh",
+   "topper_archetype": "iced_apple_aquatic",
+   "synergy_boost": 9,
+   "order": "2 sprays each on chest and shoulders",
+   "insight": "Two sweet-citrus projection monsters combine for a hot-weather bomb."
+  },
+  {
+   "base_name": "Rayhaan Lion",
+   "base_brand": "Rayhaan",
+   "topper_name": "Rave Now",
+   "topper_brand": "Lattafa",
+   "base_archetype": "pineapple_citrus_fresh",
+   "topper_archetype": "blackcurrant_aquatic_sweet",
+   "synergy_boost": 9,
+   "order": "2 sprays Lion on chest, 1 spray Rave Now on neck",
+   "insight": "Pineapple and blackcurrant stack into a juicy fruit punch for summer."
+  },
+  {
+   "base_name": "Supremacy Collector's Edition",
+   "base_brand": "Afnan",
+   "topper_name": "Baccarat Rouge 540 EDP",
+   "topper_brand": "Maison Francis Kurkdjian",
+   "base_archetype": "sweet_amber_fruity",
+   "topper_archetype": "saffron_ambergris_sweet",
+   "synergy_boost": 11,
+   "order": "1 spray each on chest, 1 spray BR540 on collar",
+   "insight": "Sweet amber-fruit gets a saffron-amber halo for evening wear."
+  },
+  {
+   "base_name": "Supremacy Collector's Edition",
+   "base_brand": "Afnan",
+   "topper_name": "Liquid Brun",
+   "topper_brand": "French Avenue",
+   "base_archetype": "sweet_amber_fruity",
+   "topper_archetype": "boozy_cinnamon_vanilla",
+   "synergy_boost": 10,
+   "order": "2 sprays Collector's Edition on chest, 1 spray Liquid Brun on collar",
+   "insight": "Fruity amber and boozy vanilla make a sweet, loud cool-night scent."
+  },
+  {
+   "base_name": "Supremacy Not Only Intense",
+   "base_brand": "Afnan",
+   "topper_name": "Club de Nuit Intense Man",
+   "topper_brand": "Armaf",
+   "base_archetype": "metallic_fresh_woody",
+   "topper_archetype": "pineapple_birch_smoky",
+   "synergy_boost": 10,
+   "order": "2 sprays each, one on chest, one on shirt",
+   "insight": "Metallic freshness meets smoky pineapple for maximum projection."
+  },
+  {
+   "base_name": "Supremacy Not Only Intense",
+   "base_brand": "Afnan",
+   "topper_name": "Club de Nuit Sillage",
+   "topper_brand": "Armaf",
+   "base_archetype": "metallic_fresh_woody",
+   "topper_archetype": "metallic_woody_citrus",
+   "synergy_boost": 9,
+   "order": "2 sprays Not Only Intense on chest, 1 spray Sillage on collar",
+   "insight": "Two metallic-woody freshies push each other for all-day heat performance."
+  },
+  {
+   "base_name": "Fakhar Black",
+   "base_brand": "Lattafa",
+   "topper_name": "Y EDP",
+   "topper_brand": "Yves Saint Laurent",
+   "base_archetype": "apple_sage_fresh",
+   "topper_archetype": "apple_sage_amber",
+   "synergy_boost": 13,
+   "order": "2 sprays Fakhar Black on chest, 1 spray Y EDP on collar",
+   "insight": "Same fresh apple-sage DNA, stacked for stronger projection and longevity."
+  },
+  {
+   "base_name": "Fakhar Black",
+   "base_brand": "Lattafa",
+   "topper_name": "Bleu de Chanel EDP",
+   "topper_brand": "Chanel",
+   "base_archetype": "apple_sage_fresh",
+   "topper_archetype": "citrus_incense_woody",
+   "synergy_boost": 10,
+   "order": "2 sprays Fakhar on chest, 1 spray Bleu on collar",
+   "insight": "Incense-amber adds polish and depth to the clean apple opening."
+  },
+  {
+   "base_name": "Y EDP",
+   "base_brand": "Yves Saint Laurent",
+   "topper_name": "Bleu de Chanel EDP",
+   "topper_brand": "Chanel",
+   "base_archetype": "apple_sage_amber",
+   "topper_archetype": "citrus_incense_woody",
+   "synergy_boost": 10,
+   "order": "2 sprays Y EDP on chest, 1 spray Bleu on collar",
+   "insight": "Sweet apple-sage meets dry incense-woods for a sharp office blend."
+  },
+  {
+   "base_name": "Y EDP",
+   "base_brand": "Yves Saint Laurent",
+   "topper_name": "Dylan Blue",
+   "topper_brand": "Versace",
+   "base_archetype": "apple_sage_amber",
+   "topper_archetype": "fig_incense_blue",
+   "synergy_boost": 9,
+   "order": "2 sprays Y EDP on chest, 1 spray Dylan Blue on neck",
+   "insight": "Fig and incense ground the sweet apple into a full blue scent."
+  },
+  {
+   "base_name": "Code Parfum",
+   "base_brand": "Giorgio Armani",
+   "topper_name": "The Most Wanted Parfum",
+   "topper_brand": "Azzaro",
+   "base_archetype": "iris_tonka_clean",
+   "topper_archetype": "boozy_ginger_vanilla",
+   "synergy_boost": 11,
+   "order": "2 sprays Code Parfum on chest, 1 spray TMW on collar",
+   "insight": "Clean iris gives the boozy vanilla a tailored, powdery finish."
+  },
+  {
+   "base_name": "Code Parfum",
+   "base_brand": "Giorgio Armani",
+   "topper_name": "Gentleman Reserve Privee",
+   "topper_brand": "Givenchy",
+   "base_archetype": "iris_tonka_clean",
+   "topper_archetype": "whisky_chestnut_iris",
+   "synergy_boost": 11,
+   "order": "1 spray each on opposite sides of the chest",
+   "insight": "Iris-tonka and whisky-iris overlap for a smooth, elegant cool-weather scent."
+  },
+  {
+   "base_name": "Sauvage EDP",
+   "base_brand": "Dior",
+   "topper_name": "Bleu de Chanel EDP",
+   "topper_brand": "Chanel",
+   "base_archetype": "peppery_ambroxan_fresh",
+   "topper_archetype": "citrus_incense_woody",
+   "synergy_boost": 9,
+   "order": "2 sprays Sauvage on chest, 1 spray Bleu on collar",
+   "insight": "Peppery ambroxan meets citrus-incense for a sharper office freshie."
+  },
+  {
+   "base_name": "Sauvage Elixir",
+   "base_brand": "Dior",
+   "topper_name": "Ombre Leather",
+   "topper_brand": "Tom Ford",
+   "base_archetype": "spicy_lavender_woody",
+   "topper_archetype": "leather_cardamom_suede",
+   "synergy_boost": 12,
+   "order": "1 spray Elixir on chest, 2 sprays Ombre Leather on sleeves",
+   "insight": "Spicy lavender-licorice gives the leather a dark, smoldering edge."
+  },
+  {
+   "base_name": "Sauvage Elixir",
+   "base_brand": "Dior",
+   "topper_name": "Asad",
+   "topper_brand": "Lattafa",
+   "base_archetype": "spicy_lavender_woody",
+   "topper_archetype": "coffee_tobacco_vanilla",
+   "synergy_boost": 10,
+   "order": "2 sprays Sauvage Elixir on chest, 1 spray Asad on collar",
+   "insight": "Similar spicy-vanilla DNA, stacked for a cold-weather bomb."
+  },
+  {
+   "base_name": "Homme Intense",
+   "base_brand": "Dior",
+   "topper_name": "Baccarat Rouge 540 EDP",
+   "topper_brand": "Maison Francis Kurkdjian",
+   "base_archetype": "powdery_iris_amber",
+   "topper_archetype": "saffron_ambergris_sweet",
+   "synergy_boost": 10,
+   "order": "2 sprays Homme Intense on chest, 1 spray BR540 on collar",
+   "insight": "Powdery iris and saffron-amber make a smooth, elegant evening blend."
+  },
+  {
+   "base_name": "Homme Intense",
+   "base_brand": "Dior",
+   "topper_name": "Gentleman EDP",
+   "topper_brand": "Givenchy",
+   "base_archetype": "powdery_iris_amber",
+   "topper_archetype": "powdery_iris_vanilla",
+   "synergy_boost": 11,
+   "order": "1 spray each on chest, 1 spray Gentleman on collar",
+   "insight": "Two iris-vanilla scents overlap into a rich powdery winter scent."
+  },
+  {
+   "base_name": "L'Homme",
+   "base_brand": "Prada",
+   "topper_name": "Baccarat Rouge 540 EDP",
+   "topper_brand": "Maison Francis Kurkdjian",
+   "base_archetype": "powdery_iris_clean",
+   "topper_archetype": "saffron_ambergris_sweet",
+   "synergy_boost": 9,
+   "order": "2 sprays L'Homme on chest, 1 spray BR540 on collar",
+   "insight": "Clean iris-amber gains a sweet saffron glow."
+  },
+  {
+   "base_name": "L'Homme",
+   "base_brand": "Prada",
+   "topper_name": "Explorer",
+   "topper_brand": "Montblanc",
+   "base_archetype": "powdery_iris_clean",
+   "topper_archetype": "bergamot_vetiver_woody",
+   "synergy_boost": 8,
+   "order": "2 sprays each on chest and shirt",
+   "insight": "Powdery iris meets dry vetiver for a clean, long-lasting office blend."
+  },
+  {
+   "base_name": "Bleu de Chanel Parfum",
+   "base_brand": "Chanel",
+   "topper_name": "Explorer",
+   "topper_brand": "Montblanc",
+   "base_archetype": "sandalwood_amber_incense",
+   "topper_archetype": "bergamot_vetiver_woody",
+   "synergy_boost": 9,
+   "order": "2 sprays Bleu Parfum on chest, 1 spray Explorer on collar",
+   "insight": "Sandalwood-amber and vetiver combine into a refined woody daily scent."
+  },
+  {
+   "base_name": "Acqua di Gio Profumo",
+   "base_brand": "Giorgio Armani",
+   "topper_name": "Explorer",
+   "topper_brand": "Montblanc",
+   "base_archetype": "dark_aquatic_incense",
+   "topper_archetype": "bergamot_vetiver_woody",
+   "synergy_boost": 10,
+   "order": "2 sprays Profumo on chest, 1 spray Explorer on collar",
+   "insight": "Dark aquatic-incense gains a green vetiver lift for hot days."
+  },
+  {
+   "base_name": "Acqua di Gio EDT",
+   "base_brand": "Giorgio Armani",
+   "topper_name": "Virgin Island Water",
+   "topper_brand": "Creed",
+   "base_archetype": "marine_citrus_airy",
+   "topper_archetype": "coconut_lime_rum",
+   "synergy_boost": 10,
+   "order": "2 sprays each on chest and shoulders",
+   "insight": "Airy marine citrus and coconut-lime make a beach-ready summer blend."
+  },
+  {
+   "base_name": "Acqua di Gio EDT",
+   "base_brand": "Giorgio Armani",
+   "topper_name": "Sauvage EDP",
+   "topper_brand": "Dior",
+   "base_archetype": "marine_citrus_airy",
+   "topper_archetype": "peppery_ambroxan_fresh",
+   "synergy_boost": 9,
+   "order": "2 sprays AdG on chest, 1 spray Sauvage on collar",
+   "insight": "Adds peppery ambroxan and longevity to the light marine opening."
+  },
+  {
+   "base_name": "Layton",
+   "base_brand": "Parfums de Marly",
+   "topper_name": "Herod",
+   "topper_brand": "Parfums de Marly",
+   "base_archetype": "apple_lavender_vanilla",
+   "topper_archetype": "tobacco_cinnamon_vanilla",
+   "synergy_boost": 12,
+   "order": "2 sprays Layton on chest, 1 spray Herod on collar",
+   "insight": "Apple-lavender vanilla and tobacco-cinnamon make a rich winter gourmand."
+  },
+  {
+   "base_name": "Layton",
+   "base_brand": "Parfums de Marly",
+   "topper_name": "Althair",
+   "topper_brand": "Parfums de Marly",
+   "base_archetype": "apple_lavender_vanilla",
+   "topper_archetype": "creamy_cinnamon_vanilla",
+   "synergy_boost": 11,
+   "order": "2 sprays Layton on chest, 1 spray Althair on collar",
+   "insight": "Spicy apple-vanilla deepens into creamy cinnamon-amber."
+  },
+  {
+   "base_name": "Layton",
+   "base_brand": "Parfums de Marly",
+   "topper_name": "Gentleman Reserve Privee",
+   "topper_brand": "Givenchy",
+   "base_archetype": "apple_lavender_vanilla",
+   "topper_archetype": "whisky_chestnut_iris",
+   "synergy_boost": 11,
+   "order": "2 sprays Layton on chest, 1 spray Reserve Privee on collar",
+   "insight": "Whisky-iris adds a boozy, powdery edge to Layton's spice."
+  },
+  {
+   "base_name": "Althair",
+   "base_brand": "Parfums de Marly",
+   "topper_name": "Herod",
+   "topper_brand": "Parfums de Marly",
+   "base_archetype": "creamy_cinnamon_vanilla",
+   "topper_archetype": "tobacco_cinnamon_vanilla",
+   "synergy_boost": 11,
+   "order": "2 sprays Althair on chest, 1 spray Herod on collar",
+   "insight": "Creamy vanilla-cinnamon and tobacco make a smooth cold-night blend."
+  },
+  {
+   "base_name": "Herod",
+   "base_brand": "Parfums de Marly",
+   "topper_name": "Tobacco Vanille",
+   "topper_brand": "Tom Ford",
+   "base_archetype": "tobacco_cinnamon_vanilla",
+   "topper_archetype": "tobacco_vanilla_spice",
+   "synergy_boost": 13,
+   "order": "2 sprays Herod on chest, 1 spray Tobacco Vanille on collar",
+   "insight": "Two tobacco-vanilla giants stack into the ultimate winter beast."
+  },
+  {
+   "base_name": "Herod",
+   "base_brand": "Parfums de Marly",
+   "topper_name": "Khamrah Qahwa",
+   "topper_brand": "Lattafa",
+   "base_archetype": "tobacco_cinnamon_vanilla",
+   "topper_archetype": "coffee_date_spiced",
+   "synergy_boost": 11,
+   "order": "2 sprays Herod on chest, 1 spray Qahwa on collar",
+   "insight": "Coffee-date sweetness layers over tobacco-cinnamon."
+  },
+  {
+   "base_name": "Tobacco Vanille",
+   "base_brand": "Tom Ford",
+   "topper_name": "Angel's Share",
+   "topper_brand": "Kilian",
+   "base_archetype": "tobacco_vanilla_spice",
+   "topper_archetype": "cognac_cinnamon_boozy",
+   "synergy_boost": 13,
+   "order": "1 spray each on chest, 1 spray Angel's Share on collar",
+   "insight": "Boozy cognac-cinnamon and tobacco-vanilla make a warm holiday blend."
+  },
+  {
+   "base_name": "Tobacco Vanille",
+   "base_brand": "Tom Ford",
+   "topper_name": "Naxos",
+   "topper_brand": "Xerjoff",
+   "base_archetype": "tobacco_vanilla_spice",
+   "topper_archetype": "honey_lavender_tobacco",
+   "synergy_boost": 12,
+   "order": "1 spray Naxos on chest, 1 spray Tobacco Vanille on collar",
+   "insight": "Honey-lavender tobacco and vanilla leaf overlap into a rich sweet scent."
+  },
+  {
+   "base_name": "Tobacco Vanille",
+   "base_brand": "Tom Ford",
+   "topper_name": "Ombre Leather",
+   "topper_brand": "Tom Ford",
+   "base_archetype": "tobacco_vanilla_spice",
+   "topper_archetype": "leather_cardamom_suede",
+   "synergy_boost": 12,
+   "order": "1 spray Tobacco Vanille on chest, 2 sprays Ombre Leather on sleeves",
+   "insight": "Vanilla tobacco softens the leather into a suede-like winter scent."
+  },
+  {
+   "base_name": "Khamrah",
+   "base_brand": "Lattafa",
+   "topper_name": "Angel's Share",
+   "topper_brand": "Kilian",
+   "base_archetype": "cinnamon_date_vanilla",
+   "topper_archetype": "cognac_cinnamon_boozy",
+   "synergy_boost": 12,
+   "order": "2 sprays Khamrah on chest, 1 spray Angel's Share on collar",
+   "insight": "Cinnamon-date and cognac-vanilla combine into a boozy dessert."
+  },
+  {
+   "base_name": "Khamrah",
+   "base_brand": "Lattafa",
+   "topper_name": "Stronger With You Intensely",
+   "topper_brand": "Emporio Armani",
+   "base_archetype": "cinnamon_date_vanilla",
+   "topper_archetype": "toffee_vanilla_amber",
+   "synergy_boost": 11,
+   "order": "2 sprays Khamrah on chest, 1 spray SWY Intensely on collar",
+   "insight": "Toffee-vanilla and date sweetness stack into a rich winter gourmand."
+  },
+  {
+   "base_name": "Khamrah",
+   "base_brand": "Lattafa",
+   "topper_name": "Le Male Elixir",
+   "topper_brand": "Jean Paul Gaultier",
+   "base_archetype": "cinnamon_date_vanilla",
+   "topper_archetype": "honey_tobacco_vanilla",
+   "synergy_boost": 11,
+   "order": "1 spray each on chest, 1 spray Khamrah on sleeves",
+   "insight": "Honey-tobacco and cinnamon-date make a dense sweet cold-weather bomb."
+  },
+  {
+   "base_name": "Ombre Leather",
+   "base_brand": "Tom Ford",
+   "topper_name": "Tuscan Leather",
+   "topper_brand": "Tom Ford",
+   "base_archetype": "leather_cardamom_suede",
+   "topper_archetype": "raspberry_leather_smoky",
+   "synergy_boost": 11,
+   "order": "1 spray each on opposite sides of chest",
+   "insight": "Raspberry leather and cardamom leather stack into a bold smoky beast."
+  },
+  {
+   "base_name": "Ombre Leather",
+   "base_brand": "Tom Ford",
+   "topper_name": "Layton",
+   "topper_brand": "Parfums de Marly",
+   "base_archetype": "leather_cardamom_suede",
+   "topper_archetype": "apple_lavender_vanilla",
+   "synergy_boost": 11,
+   "order": "2 sprays Ombre Leather on sleeves, 1 spray Layton on chest",
+   "insight": "Apple-vanilla spice softens the leather for a smoother evening scent."
+  },
+  {
+   "base_name": "Ombre Leather",
+   "base_brand": "Tom Ford",
+   "topper_name": "Stronger With You Leather",
+   "topper_brand": "Emporio Armani",
+   "base_archetype": "leather_cardamom_suede",
+   "topper_archetype": "sweet_leather_vanilla",
+   "synergy_boost": 11,
+   "order": "2 sprays Ombre Leather on chest, 1 spray SWY Leather on collar",
+   "insight": "Sweet vanilla-leather deepens the dry suede for cool nights."
+  },
+  {
+   "base_name": "Ombre Leather",
+   "base_brand": "Tom Ford",
+   "topper_name": "Homme Parfum",
+   "topper_brand": "Dior",
+   "base_archetype": "leather_cardamom_suede",
+   "topper_archetype": "leathery_iris_oud",
+   "synergy_boost": 10,
+   "order": "1 spray Ombre Leather on chest, 1 spray Homme Parfum on collar",
+   "insight": "Leather-iris-oud makes a dark, formal winter blend."
+  },
+  {
+   "base_name": "Oud Wood",
+   "base_brand": "Tom Ford",
+   "topper_name": "Baccarat Rouge 540 EDP",
+   "topper_brand": "Maison Francis Kurkdjian",
+   "base_archetype": "creamy_oud_rose",
+   "topper_archetype": "saffron_ambergris_sweet",
+   "synergy_boost": 10,
+   "order": "2 sprays Oud Wood on chest, 1 spray BR540 on collar",
+   "insight": "Smooth oud-rose gets an airy saffron-amber halo."
+  },
+  {
+   "base_name": "Oud Wood",
+   "base_brand": "Tom Ford",
+   "topper_name": "Tobacco Vanille",
+   "topper_brand": "Tom Ford",
+   "base_archetype": "creamy_oud_rose",
+   "topper_archetype": "tobacco_vanilla_spice",
+   "synergy_boost": 10,
+   "order": "2 sprays Oud Wood on chest, 1 spray Tobacco Vanille on collar",
+   "insight": "Creamy oud and sweet tobacco make a refined winter scent."
+  },
+  {
+   "base_name": "Oud Wood",
+   "base_brand": "Tom Ford",
+   "topper_name": "L'Homme",
+   "topper_brand": "Prada",
+   "base_archetype": "creamy_oud_rose",
+   "topper_archetype": "powdery_iris_clean",
+   "synergy_boost": 8,
+   "order": "2 sprays each on chest and shirt",
+   "insight": "Iris-amber brightens the dry oud for a clean office blend."
+  },
+  {
+   "base_name": "Naxos",
+   "base_brand": "Xerjoff",
+   "topper_name": "Khamrah Qahwa",
+   "topper_brand": "Lattafa",
+   "base_archetype": "honey_lavender_tobacco",
+   "topper_archetype": "coffee_date_spiced",
+   "synergy_boost": 12,
+   "order": "1 spray Naxos on chest, 2 sprays Qahwa on sleeves",
+   "insight": "Honey-lavender-tobacco meets coffee-date for a rich sweet coffee scent."
+  },
+  {
+   "base_name": "Naxos",
+   "base_brand": "Xerjoff",
+   "topper_name": "Herod",
+   "topper_brand": "Parfums de Marly",
+   "base_archetype": "honey_lavender_tobacco",
+   "topper_archetype": "tobacco_cinnamon_vanilla",
+   "synergy_boost": 11,
+   "order": "1 spray each on chest, 1 spray Naxos on collar",
+   "insight": "Two tobacco-vanilla scents overlap into a honeyed, spicy winter beast."
+  },
+  {
+   "base_name": "Side Effect",
+   "base_brand": "Initio",
+   "topper_name": "Althair",
+   "topper_brand": "Parfums de Marly",
+   "base_archetype": "rum_tobacco_boozy",
+   "topper_archetype": "creamy_cinnamon_vanilla",
+   "synergy_boost": 11,
+   "order": "1 spray Side Effect on chest, 2 sprays Althair on collar",
+   "insight": "Rum-tobacco booze and creamy vanilla-cinnamon make a plush winter blend."
+  },
+  {
+   "base_name": "Side Effect",
+   "base_brand": "Initio",
+   "topper_name": "Tobacco Vanille",
+   "topper_brand": "Tom Ford",
+   "base_archetype": "rum_tobacco_boozy",
+   "topper_archetype": "tobacco_vanilla_spice",
+   "synergy_boost": 12,
+   "order": "1 spray each on chest, 1 spray Side Effect on sleeves",
+   "insight": "Boozy rum-vanilla and dense tobacco stack into a sweet cold-night bomb."
+  },
+  {
+   "base_name": "Side Effect",
+   "base_brand": "Initio",
+   "topper_name": "Baccarat Rouge 540 Extrait",
+   "topper_brand": "Maison Francis Kurkdjian",
+   "base_archetype": "rum_tobacco_boozy",
+   "topper_archetype": "saffron_almond_woody",
+   "synergy_boost": 10,
+   "order": "1 spray Side Effect on chest, 1 spray BR540 Extrait on collar",
+   "insight": "Boozy almond-amber depth makes the BR540 extract richer and warmer."
+  },
+  {
+   "base_name": "Baccarat Rouge 540 EDP",
+   "base_brand": "Maison Francis Kurkdjian",
+   "topper_name": "Erba Pura",
+   "topper_brand": "Xerjoff",
+   "base_archetype": "saffron_ambergris_sweet",
+   "topper_archetype": "fruity_citrus_musk",
+   "synergy_boost": 11,
+   "order": "2 sprays BR540 on chest, 1 spray Erba Pura on collar",
+   "insight": "Fruity citrus-musk lifts the saffron-amber into a bright sweet scent."
+  },
+  {
+   "base_name": "Baccarat Rouge 540 EDP",
+   "base_brand": "Maison Francis Kurkdjian",
+   "topper_name": "Grand Soir",
+   "topper_brand": "Maison Francis Kurkdjian",
+   "base_archetype": "saffron_ambergris_sweet",
+   "topper_archetype": "amber_labdan_vanilla",
+   "synergy_boost": 10,
+   "order": "1 spray each on chest, 1 spray Grand Soir on collar",
+   "insight": "Amber-labdan depth makes BR540 sweeter and heavier for cold nights."
+  },
+  {
+   "base_name": "Grand Soir",
+   "base_brand": "Maison Francis Kurkdjian",
+   "topper_name": "Khamrah",
+   "topper_brand": "Lattafa",
+   "base_archetype": "amber_labdan_vanilla",
+   "topper_archetype": "cinnamon_date_vanilla",
+   "synergy_boost": 11,
+   "order": "2 sprays Grand Soir on chest, 1 spray Khamrah on collar",
+   "insight": "Amber-vanilla and cinnamon-date combine into a resinous winter dessert."
+  },
+  {
+   "base_name": "Grand Soir",
+   "base_brand": "Maison Francis Kurkdjian",
+   "topper_name": "Tobacco Vanille",
+   "topper_brand": "Tom Ford",
+   "base_archetype": "amber_labdan_vanilla",
+   "topper_archetype": "tobacco_vanilla_spice",
+   "synergy_boost": 11,
+   "order": "1 spray each on chest, 1 spray Grand Soir on collar",
+   "insight": "Amber-labdan and tobacco-vanilla make a deep, sweet winter beast."
+  },
+  {
+   "base_name": "Angel's Share",
+   "base_brand": "Kilian",
+   "topper_name": "Eclaire",
+   "topper_brand": "Lattafa",
+   "base_archetype": "cognac_cinnamon_boozy",
+   "topper_archetype": "caramel_milky_gourmand",
+   "synergy_boost": 11,
+   "order": "1 spray Angel's Share on chest, 1 spray Eclaire on collar",
+   "insight": "Caramel-vanilla and cognac-cinnamon make a milky boozy gourmand."
+  },
+  {
+   "base_name": "Angel's Share",
+   "base_brand": "Kilian",
+   "topper_name": "Althair",
+   "topper_brand": "Parfums de Marly",
+   "base_archetype": "cognac_cinnamon_boozy",
+   "topper_archetype": "creamy_cinnamon_vanilla",
+   "synergy_boost": 11,
+   "order": "1 spray Angel's Share on chest, 1 spray Althair on collar",
+   "insight": "Boozy cinnamon and creamy vanilla-cinnamon overlap into a rich dessert."
+  },
+  {
+   "base_name": "Le Male Elixir",
+   "base_brand": "Jean Paul Gaultier",
+   "topper_name": "Liquid Brun",
+   "topper_brand": "French Avenue",
+   "base_archetype": "honey_tobacco_vanilla",
+   "topper_archetype": "boozy_cinnamon_vanilla",
+   "synergy_boost": 11,
+   "order": "2 sprays Le Male Elixir on chest, 1 spray Liquid Brun on collar",
+   "insight": "Honey-tobacco and boozy vanilla make a dense, smooth winter blend."
+  },
+  {
+   "base_name": "Le Male Elixir",
+   "base_brand": "Jean Paul Gaultier",
+   "topper_name": "9PM",
+   "topper_brand": "Afnan",
+   "base_archetype": "honey_tobacco_vanilla",
+   "topper_archetype": "bubblegum_vanilla_amber",
+   "synergy_boost": 10,
+   "order": "2 sprays Le Male Elixir on chest, 1 spray 9PM on collar",
+   "insight": "Bubblegum-vanilla sweetens the honey-tobacco for a loud party scent."
+  },
+  {
+   "base_name": "Le Male Le Parfum",
+   "base_brand": "Jean Paul Gaultier",
+   "topper_name": "Baccarat Rouge 540 EDP",
+   "topper_brand": "Maison Francis Kurkdjian",
+   "base_archetype": "cardamom_lavender_vanilla",
+   "topper_archetype": "saffron_ambergris_sweet",
+   "synergy_boost": 10,
+   "order": "2 sprays Le Male Le Parfum on chest, 1 spray BR540 on collar",
+   "insight": "Cardamom-vanilla and saffron-amber make a smooth evening powerhouse."
+  },
+  {
+   "base_name": "Le Beau Le Parfum",
+   "base_brand": "Jean Paul Gaultier",
+   "topper_name": "Virgin Island Water",
+   "topper_brand": "Creed",
+   "base_archetype": "coconut_woody_tropical",
+   "topper_archetype": "coconut_lime_rum",
+   "synergy_boost": 10,
+   "order": "2 sprays each on chest and shoulders",
+   "insight": "Coconut-woody and lime-rum make a tropical beach bomb."
+  },
+  {
+   "base_name": "Le Beau Le Parfum",
+   "base_brand": "Jean Paul Gaultier",
+   "topper_name": "Hawas Ice",
+   "topper_brand": "Rasasi",
+   "base_archetype": "coconut_woody_tropical",
+   "topper_archetype": "iced_apple_aquatic",
+   "synergy_boost": 9,
+   "order": "2 sprays Le Beau on chest, 1 spray Hawas Ice on neck",
+   "insight": "Coconut-wood and iced apple make a cool tropical summer freshie."
+  },
+  {
+   "base_name": "Acqua di Gio EDT",
+   "base_brand": "Giorgio Armani",
+   "topper_name": "Man Eau Fraiche",
+   "topper_brand": "Versace",
+   "base_archetype": "marine_citrus_airy",
+   "topper_archetype": "lemon_aquatic_woody",
+   "synergy_boost": 8,
+   "order": "2 sprays each on chest and neck",
+   "insight": "Two light freshies stack into a clean, airy hot-weather scent."
+  },
+  {
+   "base_name": "Pour Homme",
+   "base_brand": "Versace",
+   "topper_name": "Bleu de Chanel EDP",
+   "topper_brand": "Chanel",
+   "base_archetype": "citrus_neroli_clean",
+   "topper_archetype": "citrus_incense_woody",
+   "synergy_boost": 8,
+   "order": "2 sprays Pour Homme on chest, 1 spray Bleu on collar",
+   "insight": "Citrus-neroli gets an incense-woody backbone for longer wear."
+  },
+  {
+   "base_name": "Pour Homme",
+   "base_brand": "Versace",
+   "topper_name": "Man Eau Fraiche",
+   "topper_brand": "Versace",
+   "base_archetype": "citrus_neroli_clean",
+   "topper_archetype": "lemon_aquatic_woody",
+   "synergy_boost": 9,
+   "order": "2 sprays each on chest and neck",
+   "insight": "Lemon-neroli and bright citrus-wood make a crisp summer freshie."
+  },
+  {
+   "base_name": "Aventus",
+   "base_brand": "Creed",
+   "topper_name": "Explorer",
+   "topper_brand": "Montblanc",
+   "base_archetype": "pineapple_birch_smoky",
+   "topper_archetype": "bergamot_vetiver_woody",
+   "synergy_boost": 10,
+   "order": "2 sprays Aventus on chest, 1 spray Explorer on collar",
+   "insight": "Pineapple-birch smoke meets dry vetiver for a sharper, earthier scent."
+  },
+  {
+   "base_name": "Green Irish Tweed",
+   "base_brand": "Creed",
+   "topper_name": "Bleu de Chanel EDP",
+   "topper_brand": "Chanel",
+   "base_archetype": "green_violet_leaf",
+   "topper_archetype": "citrus_incense_woody",
+   "synergy_boost": 8,
+   "order": "2 sprays GIT on chest, 1 spray Bleu on collar",
+   "insight": "Green violet-leaf and incense-woods make a clean, refined office blend."
+  },
+  {
+   "base_name": "Silver Mountain Water",
+   "base_brand": "Creed",
+   "topper_name": "Erba Pura",
+   "topper_brand": "Xerjoff",
+   "base_archetype": "metallic_tea_citrus",
+   "topper_archetype": "fruity_citrus_musk",
+   "synergy_boost": 9,
+   "order": "2 sprays SMW on chest, 1 spray Erba Pura on collar",
+   "insight": "Cool tea-citrus gains a fruity-musk lift for hot weather."
+  },
+  {
+   "base_name": "Eros EDT",
+   "base_brand": "Versace",
+   "topper_name": "Baccarat Rouge 540 EDP",
+   "topper_brand": "Maison Francis Kurkdjian",
+   "base_archetype": "mint_vanilla_fresh",
+   "topper_archetype": "saffron_ambergris_sweet",
+   "synergy_boost": 10,
+   "order": "2 sprays Eros on chest, 1 spray BR540 on collar",
+   "insight": "Mint-vanilla and saffron-amber stack into a sweet, loud crowd-pleaser."
+  },
+  {
+   "base_name": "Eros EDT",
+   "base_brand": "Versace",
+   "topper_name": "Club de Nuit Sillage",
+   "topper_brand": "Armaf",
+   "base_archetype": "mint_vanilla_fresh",
+   "topper_archetype": "metallic_woody_citrus",
+   "synergy_boost": 9,
+   "order": "2 sprays Eros on chest, 1 spray Sillage on collar",
+   "insight": "Minty freshness sharpens the metallic woody base for long summer wear."
+  },
+  {
+   "base_name": "Eros Flame",
+   "base_brand": "Versace",
+   "topper_name": "Khamrah",
+   "topper_brand": "Lattafa",
+   "base_archetype": "spicy_citrus_woody",
+   "topper_archetype": "cinnamon_date_vanilla",
+   "synergy_boost": 10,
+   "order": "2 sprays Eros Flame on chest, 1 spray Khamrah on collar",
+   "insight": "Spicy citrus-wood meets cinnamon-date for a warm sweet autumn blend."
+  },
+  {
+   "base_name": "Dylan Blue",
+   "base_brand": "Versace",
+   "topper_name": "Club de Nuit Intense Man",
+   "topper_brand": "Armaf",
+   "base_archetype": "fig_incense_blue",
+   "topper_archetype": "pineapple_birch_smoky",
+   "synergy_boost": 10,
+   "order": "2 sprays Dylan Blue on chest, 1 spray CDNIM on collar",
+   "insight": "Incense-fig softens CDNIM's smoke into a fuller, smoother scent."
+  },
+  {
+   "base_name": "Dylan Blue",
+   "base_brand": "Versace",
+   "topper_name": "Sauvage EDP",
+   "topper_brand": "Dior",
+   "base_archetype": "fig_incense_blue",
+   "topper_archetype": "peppery_ambroxan_fresh",
+   "synergy_boost": 9,
+   "order": "2 sprays each on chest and neck",
+   "insight": "Fig-incense and peppery ambroxan make a sharp, long-lasting blue blend."
+  },
+  {
+   "base_name": "Prada Black",
+   "base_brand": "Prada",
+   "topper_name": "Baccarat Rouge 540 EDP",
+   "topper_brand": "Maison Francis Kurkdjian",
+   "base_archetype": "violet_amber_creamy",
+   "topper_archetype": "saffron_ambergris_sweet",
+   "synergy_boost": 10,
+   "order": "2 sprays Prada Black on chest, 1 spray BR540 on collar",
+   "insight": "Violet-amber creaminess and saffron-amber make a smooth evening scent."
+  },
+  {
+   "base_name": "Prada Black",
+   "base_brand": "Prada",
+   "topper_name": "Code Parfum",
+   "topper_brand": "Giorgio Armani",
+   "base_archetype": "violet_amber_creamy",
+   "topper_archetype": "iris_tonka_clean",
+   "synergy_boost": 10,
+   "order": "2 sprays Prada Black on chest, 1 spray Code Parfum on collar",
+   "insight": "Violet and iris-tonka make a soft, powdery office blend."
+  },
+  {
+   "base_name": "Luna Rossa Carbon",
+   "base_brand": "Prada",
+   "topper_name": "Sauvage EDP",
+   "topper_brand": "Dior",
+   "base_archetype": "lavender_metallic_clean",
+   "topper_archetype": "peppery_ambroxan_fresh",
+   "synergy_boost": 9,
+   "order": "2 sprays Carbon on chest, 1 spray Sauvage on collar",
+   "insight": "Lavender-metal and pepper-ambroxan stack into a clean, loud freshie."
+  },
+  {
+   "base_name": "Percival",
+   "base_brand": "Parfums de Marly",
+   "topper_name": "Explorer",
+   "topper_brand": "Montblanc",
+   "base_archetype": "citrus_aromatic_fresh",
+   "topper_archetype": "bergamot_vetiver_woody",
+   "synergy_boost": 9,
+   "order": "2 sprays Percival on chest, 1 spray Explorer on collar",
+   "insight": "Citrus-aromatic and dry vetiver make a clean, lasting daily scent."
+  },
+  {
+   "base_name": "Sedley",
+   "base_brand": "Parfums de Marly",
+   "topper_name": "Virgin Island Water",
+   "topper_brand": "Creed",
+   "base_archetype": "minty_citrus_aquatic",
+   "topper_archetype": "coconut_lime_rum",
+   "synergy_boost": 9,
+   "order": "2 sprays Sedley on chest, 1 spray VIW on collar",
+   "insight": "Minty citrus and coconut-lime make a cool tropical summer blend."
+  },
+  {
+   "base_name": "Erba Pura",
+   "base_brand": "Xerjoff",
+   "topper_name": "Hawas Ice",
+   "topper_brand": "Rasasi",
+   "base_archetype": "fruity_citrus_musk",
+   "topper_archetype": "iced_apple_aquatic",
+   "synergy_boost": 10,
+   "order": "2 sprays Erba Pura on chest, 1 spray Hawas Ice on neck",
+   "insight": "Fruity musk and iced apple stack into a sweet, loud summer freshie."
+  },
+  {
+   "base_name": "Erba Pura",
+   "base_brand": "Xerjoff",
+   "topper_name": "Turathi Blue",
+   "topper_brand": "Afnan",
+   "base_archetype": "fruity_citrus_musk",
+   "topper_archetype": "grapefruit_citrus_aquatic",
+   "synergy_boost": 9,
+   "order": "2 sprays Erba Pura on chest, 1 spray Turathi Blue on neck",
+   "insight": "Grapefruit cuts the sweet fruit for a cleaner, longer-lasting freshie."
+  },
+  {
+   "base_name": "Erba Pura",
+   "base_brand": "Xerjoff",
+   "topper_name": "Club de Nuit Sillage",
+   "topper_brand": "Armaf",
+   "base_archetype": "fruity_citrus_musk",
+   "topper_archetype": "metallic_woody_citrus",
+   "synergy_boost": 9,
+   "order": "2 sprays each on chest and shirt",
+   "insight": "Fruity musk and metallic woods make a loud, long-lasting summer blend."
+  },
+  {
+   "base_name": "Hacivat",
+   "base_brand": "Nishane",
+   "topper_name": "Club de Nuit Intense Man",
+   "topper_brand": "Armaf",
+   "base_archetype": "pineapple_moss_woody",
+   "topper_archetype": "pineapple_birch_smoky",
+   "synergy_boost": 11,
+   "order": "2 sprays Hacivat on chest, 1 spray CDNIM on collar",
+   "insight": "Pineapple-moss and smoky pineapple stack into a fresh smoky beast."
+  },
+  {
+   "base_name": "Hacivat",
+   "base_brand": "Nishane",
+   "topper_name": "Explorer",
+   "topper_brand": "Montblanc",
+   "base_archetype": "pineapple_moss_woody",
+   "topper_archetype": "bergamot_vetiver_woody",
+   "synergy_boost": 9,
+   "order": "2 sprays Hacivat on chest, 1 spray Explorer on collar",
+   "insight": "Green moss and vetiver make a dry, clean freshie for hot days."
+  },
+  {
+   "base_name": "Hacivat",
+   "base_brand": "Nishane",
+   "topper_name": "Erba Pura",
+   "topper_brand": "Xerjoff",
+   "base_archetype": "pineapple_moss_woody",
+   "topper_archetype": "fruity_citrus_musk",
+   "synergy_boost": 10,
+   "order": "2 sprays Hacivat on chest, 1 spray Erba Pura on collar",
+   "insight": "Pineapple-citrus and fruity musk make a loud sweet-fresh summer scent."
+  },
+  {
+   "base_name": "Ani",
+   "base_brand": "Nishane",
+   "topper_name": "Baccarat Rouge 540 EDP",
+   "topper_brand": "Maison Francis Kurkdjian",
+   "base_archetype": "vanilla_ginger_oud",
+   "topper_archetype": "saffron_ambergris_sweet",
+   "synergy_boost": 11,
+   "order": "1 spray Ani on chest, 1 spray BR540 on collar",
+   "insight": "Vanilla-ginger and saffron-amber make a sweet, airy cold-weather scent."
+  },
+  {
+   "base_name": "Ani",
+   "base_brand": "Nishane",
+   "topper_name": "Khamrah",
+   "topper_brand": "Lattafa",
+   "base_archetype": "vanilla_ginger_oud",
+   "topper_archetype": "cinnamon_date_vanilla",
+   "synergy_boost": 11,
+   "order": "2 sprays Ani on chest, 1 spray Khamrah on collar",
+   "insight": "Vanilla-bergamot and cinnamon-date make a rich, spicy gourmand."
+  },
+  {
+   "base_name": "Hundred Silent Ways",
+   "base_brand": "Nishane",
+   "topper_name": "Baccarat Rouge 540 EDP",
+   "topper_brand": "Maison Francis Kurkdjian",
+   "base_archetype": "tuberose_vanilla_sandal",
+   "topper_archetype": "saffron_ambergris_sweet",
+   "synergy_boost": 11,
+   "order": "1 spray each on chest, 1 spray HSW on collar",
+   "insight": "Tuberose-vanilla and saffron-amber make a sweet, creamy evening scent."
+  },
+  {
+   "base_name": "Hundred Silent Ways",
+   "base_brand": "Nishane",
+   "topper_name": "Eclaire",
+   "topper_brand": "Lattafa",
+   "base_archetype": "tuberose_vanilla_sandal",
+   "topper_archetype": "caramel_milky_gourmand",
+   "synergy_boost": 10,
+   "order": "1 spray HSW on chest, 1 spray Eclaire on collar",
+   "insight": "Creamy floral sweetness and caramel make a soft milky gourmand."
+  },
+  {
+   "base_name": "Wulong Cha",
+   "base_brand": "Nishane",
+   "topper_name": "Turathi Blue",
+   "topper_brand": "Afnan",
+   "base_archetype": "tea_citrus_musk",
+   "topper_archetype": "grapefruit_citrus_aquatic",
+   "synergy_boost": 8,
+   "order": "2 sprays Wulong Cha on chest, 1 spray Turathi Blue on neck",
+   "insight": "Tea-citrus and grapefruit make a cool, clean summer blend."
+  },
+  {
+   "base_name": "Ganymede",
+   "base_brand": "Marc-Antoine Barrois",
+   "topper_name": "Baccarat Rouge 540 EDP",
+   "topper_brand": "Maison Francis Kurkdjian",
+   "base_archetype": "suede_mandarin_immortelle",
+   "topper_archetype": "saffron_ambergris_sweet",
+   "synergy_boost": 10,
+   "order": "2 sprays Ganymede on chest, 1 spray BR540 on collar",
+   "insight": "Smooth suede-mandarin gains an airy amber halo for evening wear."
+  },
+  {
+   "base_name": "Ganymede",
+   "base_brand": "Marc-Antoine Barrois",
+   "topper_name": "Erba Pura",
+   "topper_brand": "Xerjoff",
+   "base_archetype": "suede_mandarin_immortelle",
+   "topper_archetype": "fruity_citrus_musk",
+   "synergy_boost": 10,
+   "order": "2 sprays Ganymede on chest, 1 spray Erba Pura on collar",
+   "insight": "Suede-mandarin and fruity musk make a smooth, loud fresh scent."
+  },
+  {
+   "base_name": "Bois Imperial",
+   "base_brand": "Marc-Antoine Barrois",
+   "topper_name": "Turathi Blue",
+   "topper_brand": "Afnan",
+   "base_archetype": "dry_vetiver_woody",
+   "topper_archetype": "grapefruit_citrus_aquatic",
+   "synergy_boost": 9,
+   "order": "2 sprays Bois Imperial on chest, 1 spray Turathi Blue on neck",
+   "insight": "Dry woody vetiver and grapefruit make a crisp, lasting freshie."
+  },
+  {
+   "base_name": "Another 13",
+   "base_brand": "Le Labo",
+   "topper_name": "Baccarat Rouge 540 EDP",
+   "topper_brand": "Maison Francis Kurkdjian",
+   "base_archetype": "ambroxan_skin_musk",
+   "topper_archetype": "saffron_ambergris_sweet",
+   "synergy_boost": 11,
+   "order": "2 sprays Another 13 on chest, 1 spray BR540 on collar",
+   "insight": "Skin musk and saffron-amber blend into one seamless sweet skin scent."
+  },
+  {
+   "base_name": "Another 13",
+   "base_brand": "Le Labo",
+   "topper_name": "Santal 33",
+   "topper_brand": "Le Labo",
+   "base_archetype": "ambroxan_skin_musk",
+   "topper_archetype": "sandalwood_cedar_leather",
+   "synergy_boost": 11,
+   "order": "2 sprays each on chest and neck",
+   "insight": "Ambroxan-musk and creamy sandalwood make a smooth, skin-like woody blend."
+  },
+  {
+   "base_name": "Jazz Club",
+   "base_brand": "Maison Margiela",
+   "topper_name": "Tobacco Vanille",
+   "topper_brand": "Tom Ford",
+   "base_archetype": "rum_tobacco_bar",
+   "topper_archetype": "tobacco_vanilla_spice",
+   "synergy_boost": 11,
+   "order": "2 sprays Jazz Club on chest, 1 spray Tobacco Vanille on collar",
+   "insight": "Rum-tobacco and vanilla tobacco make a rich bar-lounge scent."
+  },
+  {
+   "base_name": "By the Fireplace",
+   "base_brand": "Maison Margiela",
+   "topper_name": "Tobacco Vanille",
+   "topper_brand": "Tom Ford",
+   "base_archetype": "smoky_chestnut_vanilla",
+   "topper_archetype": "tobacco_vanilla_spice",
+   "synergy_boost": 12,
+   "order": "2 sprays By the Fireplace on chest, 1 spray Tobacco Vanille on collar",
+   "insight": "Smoky chestnut and tobacco-vanilla make a warm fireplace blend."
+  },
+  {
+   "base_name": "By the Fireplace",
+   "base_brand": "Maison Margiela",
+   "topper_name": "Khamrah",
+   "topper_brand": "Lattafa",
+   "base_archetype": "smoky_chestnut_vanilla",
+   "topper_archetype": "cinnamon_date_vanilla",
+   "synergy_boost": 11,
+   "order": "1 spray each on chest, 1 spray By the Fireplace on sleeves",
+   "insight": "Smoky chestnut and cinnamon-date make a sweet, roasted winter scent."
+  },
+  {
+   "base_name": "Black Phantom",
+   "base_brand": "Kilian",
+   "topper_name": "Khamrah",
+   "topper_brand": "Lattafa",
+   "base_archetype": "coffee_rum_chocolate",
+   "topper_archetype": "cinnamon_date_vanilla",
+   "synergy_boost": 11,
+   "order": "1 spray each on chest, 1 spray Khamrah on collar",
+   "insight": "Dark coffee-chocolate and cinnamon-date make a rich dessert bomb."
+  },
+  {
+   "base_name": "Black Phantom",
+   "base_brand": "Kilian",
+   "topper_name": "Angel's Share",
+   "topper_brand": "Kilian",
+   "base_archetype": "coffee_rum_chocolate",
+   "topper_archetype": "cognac_cinnamon_boozy",
+   "synergy_boost": 11,
+   "order": "1 spray each on chest, 1 spray Black Phantom on collar",
+   "insight": "Boozy coffee-rum and cognac-cinnamon make a warm nightcap scent."
+  },
+  {
+   "base_name": "Love Don't Be Shy",
+   "base_brand": "Kilian",
+   "topper_name": "Eclaire",
+   "topper_brand": "Lattafa",
+   "base_archetype": "marshmallow_orange_blossom",
+   "topper_archetype": "caramel_milky_gourmand",
+   "synergy_boost": 11,
+   "order": "2 sprays LDBs on chest, 1 spray Eclaire on collar",
+   "insight": "Marshmallow-orange blossom and caramel make a soft sweet gourmand."
+  },
+  {
+   "base_name": "Musk Al Tahara",
+   "base_brand": "Surrati",
+   "topper_name": "Liquid Brun",
+   "topper_brand": "French Avenue",
+   "base_archetype": "clean_white_musk",
+   "topper_archetype": "boozy_cinnamon_vanilla",
+   "synergy_boost": 11,
+   "order": "1 dab attar on pulse points, 2 sprays Liquid Brun on chest",
+   "insight": "Clean musk softens the boozy vanilla into a smooth, skin-close scent."
+  },
+  {
+   "base_name": "Ibraheem Al Qurashi Musk",
+   "base_brand": "Ibraheem Al Qurashi",
+   "topper_name": "Althair",
+   "topper_brand": "Parfums de Marly",
+   "base_archetype": "clean_white_musk",
+   "topper_archetype": "creamy_cinnamon_vanilla",
+   "synergy_boost": 11,
+   "order": "1 dab attar on wrists, 1 spray Althair on chest",
+   "insight": "White musk smooths the cinnamon-vanilla into a powdery comfort scent."
+  },
+  {
+   "base_name": "White Musk Attar",
+   "base_brand": "Al Haramain",
+   "topper_name": "9PM",
+   "topper_brand": "Afnan",
+   "base_archetype": "clean_white_musk",
+   "topper_archetype": "bubblegum_vanilla_amber",
+   "synergy_boost": 10,
+   "order": "1 dab attar on pulse points, 2 sprays 9PM on clothes",
+   "insight": "Clean musk turns the bubblegum-vanilla into a softer skin scent."
+  },
+  {
+   "base_name": "White Musk Attar",
+   "base_brand": "Al Haramain",
+   "topper_name": "Khamrah Qahwa",
+   "topper_brand": "Lattafa",
+   "base_archetype": "clean_white_musk",
+   "topper_archetype": "coffee_date_spiced",
+   "synergy_boost": 11,
+   "order": "1 dab attar on wrists, 2 sprays Qahwa on chest",
+   "insight": "Clean musk tames the coffee-date sweetness into a creamy blend."
+  },
+  {
+   "base_name": "Musk Al Aroos",
+   "base_brand": "Surrati",
+   "topper_name": "Yara",
+   "topper_brand": "Lattafa",
+   "base_archetype": "powdery_sweet_musk",
+   "topper_archetype": "creamy_vanilla_tropical",
+   "synergy_boost": 10,
+   "order": "1 dab attar on pulse points, 2 sprays Yara on clothes",
+   "insight": "Powdery musk and creamy vanilla make a soft feminine-leaning comfort scent."
+  },
+  {
+   "base_name": "Attar Al Wesal",
+   "base_brand": "Al Haramain",
+   "topper_name": "Bade'e Al Oud Amethyst",
+   "topper_brand": "Lattafa",
+   "base_archetype": "rose_oud_sweet",
+   "topper_archetype": "rose_saffron_oud",
+   "synergy_boost": 11,
+   "order": "1 dab attar on pulse points, 1 spray Amethyst on chest",
+   "insight": "Rose-oud oil boosts the rose-saffron heart for a rich winter oriental."
+  },
+  {
+   "base_name": "Attar Al Wesal",
+   "base_brand": "Al Haramain",
+   "topper_name": "Baccarat Rouge 540 EDP",
+   "topper_brand": "Maison Francis Kurkdjian",
+   "base_archetype": "rose_oud_sweet",
+   "topper_archetype": "saffron_ambergris_sweet",
+   "synergy_boost": 10,
+   "order": "1 dab attar on wrists, 1 spray BR540 on chest",
+   "insight": "Sweet rose-oud under saffron-amber makes a deep, warm evening scent."
+  },
+  {
+   "base_name": "Oud Mubakhar",
+   "base_brand": "Ibraheem Al Qurashi",
+   "topper_name": "Baccarat Rouge 540 EDP",
+   "topper_brand": "Maison Francis Kurkdjian",
+   "base_archetype": "smoky_bakhoor_oud",
+   "topper_archetype": "saffron_ambergris_sweet",
+   "synergy_boost": 11,
+   "order": "1 dab oud oil on wrists, 2 sprays BR540 on chest",
+   "insight": "Smoky bakhoor gives the sweet amber a dark, resinous finish."
+  },
+  {
+   "base_name": "Oud Mubakhar",
+   "base_brand": "Ibraheem Al Qurashi",
+   "topper_name": "Tobacco Vanille",
+   "topper_brand": "Tom Ford",
+   "base_archetype": "smoky_bakhoor_oud",
+   "topper_archetype": "tobacco_vanilla_spice",
+   "synergy_boost": 12,
+   "order": "1 dab oud oil on wrists, 1 spray Tobacco Vanille on chest",
+   "insight": "Smoky oud and tobacco-vanilla make a dense winter beast."
+  },
+  {
+   "base_name": "Oud Mubakhar",
+   "base_brand": "Ibraheem Al Qurashi",
+   "topper_name": "Khamrah",
+   "topper_brand": "Lattafa",
+   "base_archetype": "smoky_bakhoor_oud",
+   "topper_archetype": "cinnamon_date_vanilla",
+   "synergy_boost": 12,
+   "order": "1 dab oud oil on wrists, 2 sprays Khamrah on chest",
+   "insight": "Smoky bakhoor and cinnamon-date make a rich, resinous gourmand."
+  },
+  {
+   "base_name": "Oud Mubakhar",
+   "base_brand": "Ibraheem Al Qurashi",
+   "topper_name": "Ombre Leather",
+   "topper_brand": "Tom Ford",
+   "base_archetype": "smoky_bakhoor_oud",
+   "topper_archetype": "leather_cardamom_suede",
+   "synergy_boost": 11,
+   "order": "1 dab oud oil on wrists, 2 sprays Ombre Leather on clothes",
+   "insight": "Smoky oud deepens the leather into a dark, rugged winter scent."
+  },
+  {
+   "base_name": "Dehn Al Oud",
+   "base_brand": "Abdul Samad Al Qurashi",
+   "topper_name": "Portrait of a Lady",
+   "topper_brand": "Frederic Malle",
+   "base_archetype": "deep_oud_oil",
+   "topper_archetype": "rose_patchouli_incense",
+   "synergy_boost": 12,
+   "order": "1 dab oud oil on pulse points, 2 sprays Portrait on chest",
+   "insight": "Deep oud amplifies the rose-patchouli-incense into a grand winter scent."
+  },
+  {
+   "base_name": "Dehn Al Oud",
+   "base_brand": "Abdul Samad Al Qurashi",
+   "topper_name": "Baccarat Rouge 540 EDP",
+   "topper_brand": "Maison Francis Kurkdjian",
+   "base_archetype": "deep_oud_oil",
+   "topper_archetype": "saffron_ambergris_sweet",
+   "synergy_boost": 11,
+   "order": "1 dab oud oil on wrist, 2 sprays BR540 on chest",
+   "insight": "Oud oil adds dark woody depth under the sweet saffron-amber."
+  },
+  {
+   "base_name": "Shuhrah",
+   "base_brand": "Rasasi",
+   "topper_name": "Khamrah",
+   "topper_brand": "Lattafa",
+   "base_archetype": "rose_saffron_oud",
+   "topper_archetype": "cinnamon_date_vanilla",
+   "synergy_boost": 10,
+   "order": "1 spray Shuhrah on chest, 1 spray Khamrah on collar",
+   "insight": "Rose-oud-saffron and cinnamon-date make a heavy winter oriental."
+  },
+  {
+   "base_name": "Shuhrah",
+   "base_brand": "Rasasi",
+   "topper_name": "Oud for Greatness",
+   "topper_brand": "Initio",
+   "base_archetype": "rose_saffron_oud",
+   "topper_archetype": "saffron_oud_amber",
+   "synergy_boost": 10,
+   "order": "1 spray each on opposite sides of chest",
+   "insight": "Two saffron-oud scents stack into a dense, regal cold-night beast."
+  },
+  {
+   "base_name": "Asad Zanzibar",
+   "base_brand": "Lattafa",
+   "topper_name": "Hawas Ice",
+   "topper_brand": "Rasasi",
+   "base_archetype": "salty_tropical_fresh",
+   "topper_archetype": "iced_apple_aquatic",
+   "synergy_boost": 9,
+   "order": "2 sprays Asad Zanzibar on chest, 1 spray Hawas Ice on neck",
+   "insight": "Salty tropical freshness and iced apple make a loud hot-weather blend."
+  },
+  {
+   "base_name": "Asad Zanzibar",
+   "base_brand": "Lattafa",
+   "topper_name": "Turathi Blue",
+   "topper_brand": "Afnan",
+   "base_archetype": "salty_tropical_fresh",
+   "topper_archetype": "grapefruit_citrus_aquatic",
+   "synergy_boost": 9,
+   "order": "2 sprays Asad Zanzibar on chest, 1 spray Turathi Blue on neck",
+   "insight": "Tropical salt and grapefruit make a crisp summer freshie."
+  },
+  {
+   "base_name": "Amber Oud Gold Edition",
+   "base_brand": "Al Haramain",
+   "topper_name": "Erba Pura",
+   "topper_brand": "Xerjoff",
+   "base_archetype": "creamy_amber_fruity",
+   "topper_archetype": "fruity_citrus_musk",
+   "synergy_boost": 11,
+   "order": "1 spray Amber Oud Gold on chest, 1 spray Erba Pura on collar",
+   "insight": "Creamy amber and fruity musk stack for a loud, sweet summer scent."
+  },
+  {
+   "base_name": "Amber Oud Gold Edition",
+   "base_brand": "Al Haramain",
+   "topper_name": "Baccarat Rouge 540 EDP",
+   "topper_brand": "Maison Francis Kurkdjian",
+   "base_archetype": "creamy_amber_fruity",
+   "topper_archetype": "saffron_ambergris_sweet",
+   "synergy_boost": 10,
+   "order": "1 spray each on chest, 1 spray BR540 on collar",
+   "insight": "Creamy amber-oud and saffron-amber make a thick sweet evening blend."
+  },
+  {
+   "base_name": "Amber Oud Gold Edition",
+   "base_brand": "Al Haramain",
+   "topper_name": "Khamrah",
+   "topper_brand": "Lattafa",
+   "base_archetype": "creamy_amber_fruity",
+   "topper_archetype": "cinnamon_date_vanilla",
+   "synergy_boost": 10,
+   "order": "1 spray Amber Oud Gold on chest, 1 spray Khamrah on collar",
+   "insight": "Creamy amber and cinnamon-date make a plush winter gourmand."
+  },
+  {
+   "base_name": "Amber Oud Aqua Dubai",
+   "base_brand": "Al Haramain",
+   "topper_name": "Hawas Ice",
+   "topper_brand": "Rasasi",
+   "base_archetype": "fresh_aquatic_amber",
+   "topper_archetype": "iced_apple_aquatic",
+   "synergy_boost": 10,
+   "order": "2 sprays Aqua Dubai on chest, 1 spray Hawas Ice on neck",
+   "insight": "Two fresh ambers stack into a loud, long-lasting summer freshie."
+  },
+  {
+   "base_name": "Amber Oud Aqua Dubai",
+   "base_brand": "Al Haramain",
+   "topper_name": "Turathi Blue",
+   "topper_brand": "Afnan",
+   "base_archetype": "fresh_aquatic_amber",
+   "topper_archetype": "grapefruit_citrus_aquatic",
+   "synergy_boost": 9,
+   "order": "2 sprays Aqua Dubai on chest, 1 spray Turathi Blue on neck",
+   "insight": "Fresh amber-wood and grapefruit make a crisp hot-weather scent."
+  },
+  {
+   "base_name": "Amber Oud Ruby Edition",
+   "base_brand": "Al Haramain",
+   "topper_name": "Liquid Brun",
+   "topper_brand": "French Avenue",
+   "base_archetype": "raspberry_amber_oud",
+   "topper_archetype": "boozy_cinnamon_vanilla",
+   "synergy_boost": 11,
+   "order": "1 spray Amber Oud Ruby on chest, 2 sprays Liquid Brun on collar",
+   "insight": "Raspberry-oud and boozy vanilla make a rich, fruity winter blend."
+  },
+  {
+   "base_name": "Amber Oud Ruby Edition",
+   "base_brand": "Al Haramain",
+   "topper_name": "Ombre Leather",
+   "topper_brand": "Tom Ford",
+   "base_archetype": "raspberry_amber_oud",
+   "topper_archetype": "leather_cardamom_suede",
+   "synergy_boost": 11,
+   "order": "1 spray Amber Oud Ruby on chest, 1 spray Ombre Leather on sleeves",
+   "insight": "Raspberry-oud sweetens the leather for a smooth evening beast."
+  },
+  {
+   "base_name": "Amber Oud Tobacco Edition",
+   "base_brand": "Al Haramain",
+   "topper_name": "Tobacco Vanille",
+   "topper_brand": "Tom Ford",
+   "base_archetype": "tobacco_vanilla_oud",
+   "topper_archetype": "tobacco_vanilla_spice",
+   "synergy_boost": 11,
+   "order": "1 spray each on chest, 1 spray Tobacco Edition on collar",
+   "insight": "Two sweet tobacco scents stack into a dense, warm winter scent."
+  },
+  {
+   "base_name": "Amber Oud Tobacco Edition",
+   "base_brand": "Al Haramain",
+   "topper_name": "Herod",
+   "topper_brand": "Parfums de Marly",
+   "base_archetype": "tobacco_vanilla_oud",
+   "topper_archetype": "tobacco_cinnamon_vanilla",
+   "synergy_boost": 11,
+   "order": "1 spray each on chest, 1 spray Amber Oud Tobacco on collar",
+   "insight": "Tobacco-vanilla and tobacco-oud make a rich spicy winter blend."
+  },
+  {
+   "base_name": "La Yuqawam",
+   "base_brand": "Rasasi",
+   "topper_name": "Ombre Leather",
+   "topper_brand": "Tom Ford",
+   "base_archetype": "raspberry_leather_oud",
+   "topper_archetype": "leather_cardamom_suede",
+   "synergy_boost": 11,
+   "order": "2 sprays La Yuqawam on chest, 1 spray Ombre Leather on sleeves",
+   "insight": "Raspberry-leather and cardamom-leather make a bold fruity leather."
+  },
+  {
+   "base_name": "La Yuqawam",
+   "base_brand": "Rasasi",
+   "topper_name": "Tuscan Leather",
+   "topper_brand": "Tom Ford",
+   "base_archetype": "raspberry_leather_oud",
+   "topper_archetype": "raspberry_leather_smoky",
+   "synergy_boost": 11,
+   "order": "2 sprays La Yuqawam on chest, 1 spray Tuscan Leather on collar",
+   "insight": "Two raspberry-leather scents stack into a loud winter beast."
+  },
+  {
+   "base_name": "The Tux",
+   "base_brand": "Maison Alhambra",
+   "topper_name": "Tuxedo",
+   "topper_brand": "Yves Saint Laurent",
+   "base_archetype": "patchouli_vanilla_amber",
+   "topper_archetype": "patchouli_vanilla_amber",
+   "synergy_boost": 13,
+   "order": "2 sprays The Tux on chest, 1 spray Tuxedo on collar",
+   "insight": "Same patchouli-vanilla-amber DNA, stacked for extra depth and longevity."
+  },
+  {
+   "base_name": "The Tux",
+   "base_brand": "Maison Alhambra",
+   "topper_name": "Layton",
+   "topper_brand": "Parfums de Marly",
+   "base_archetype": "patchouli_vanilla_amber",
+   "topper_archetype": "apple_lavender_vanilla",
+   "synergy_boost": 10,
+   "order": "2 sprays The Tux on chest, 1 spray Layton on collar",
+   "insight": "Patchouli-vanilla and apple-spice make a classy cool-weather blend."
+  },
+  {
+   "base_name": "The Tux",
+   "base_brand": "Maison Alhambra",
+   "topper_name": "L'Homme",
+   "topper_brand": "Prada",
+   "base_archetype": "patchouli_vanilla_amber",
+   "topper_archetype": "powdery_iris_clean",
+   "synergy_boost": 9,
+   "order": "2 sprays The Tux on chest, 1 spray L'Homme on collar",
+   "insight": "Patchouli-amber and powdery iris make a clean, dressy office blend."
+  },
+  {
+   "base_name": "Kismet Angel",
+   "base_brand": "Maison Alhambra",
+   "topper_name": "Angel's Share",
+   "topper_brand": "Kilian",
+   "base_archetype": "boozy_cinnamon_vanilla",
+   "topper_archetype": "cognac_cinnamon_boozy",
+   "synergy_boost": 12,
+   "order": "2 sprays Kismet Angel on chest, 1 spray Angel's Share on collar",
+   "insight": "Same boozy cinnamon-vanilla DNA, stacked for a denser holiday beast."
+  },
+  {
+   "base_name": "Kismet Angel",
+   "base_brand": "Maison Alhambra",
+   "topper_name": "Tobacco Vanille",
+   "topper_brand": "Tom Ford",
+   "base_archetype": "boozy_cinnamon_vanilla",
+   "topper_archetype": "tobacco_vanilla_spice",
+   "synergy_boost": 11,
+   "order": "2 sprays Kismet Angel on chest, 1 spray Tobacco Vanille on collar",
+   "insight": "Boozy vanilla and tobacco leaf make a deep sweet winter blend."
+  },
+  {
+   "base_name": "Kismet for Men",
+   "base_brand": "Maison Alhambra",
+   "topper_name": "Gentleman Reserve Privee",
+   "topper_brand": "Givenchy",
+   "base_archetype": "vanilla_lavender_tobacco",
+   "topper_archetype": "whisky_chestnut_iris",
+   "synergy_boost": 11,
+   "order": "2 sprays Kismet for Men on chest, 1 spray Reserve Privee on collar",
+   "insight": "Vanilla-lavender and whisky-iris make a smooth, boozy cold-weather scent."
+  },
+  {
+   "base_name": "Kismet for Men",
+   "base_brand": "Maison Alhambra",
+   "topper_name": "Stronger With You Absolutely",
+   "topper_brand": "Emporio Armani",
+   "base_archetype": "vanilla_lavender_tobacco",
+   "topper_archetype": "boozy_chestnut_vanilla",
+   "synergy_boost": 10,
+   "order": "2 sprays Kismet on chest, 1 spray SWY Absolutely on collar",
+   "insight": "Vanilla-lavender and boozy chestnut make a warm sweet blend."
+  },
+  {
+   "base_name": "Odyssey Mandarin Sky",
+   "base_brand": "Armaf",
+   "topper_name": "Erba Pura",
+   "topper_brand": "Xerjoff",
+   "base_archetype": "mandarin_caramel_sweet",
+   "topper_archetype": "fruity_citrus_musk",
+   "synergy_boost": 10,
+   "order": "2 sprays Mandarin Sky on chest, 1 spray Erba Pura on collar",
+   "insight": "Mandarin-caramel and fruity musk make a loud, bright summer scent."
+  },
+  {
+   "base_name": "Odyssey Mandarin Sky",
+   "base_brand": "Armaf",
+   "topper_name": "Hawas Ice",
+   "topper_brand": "Rasasi",
+   "base_archetype": "mandarin_caramel_sweet",
+   "topper_archetype": "iced_apple_aquatic",
+   "synergy_boost": 9,
+   "order": "2 sprays Mandarin Sky on chest, 1 spray Hawas Ice on neck",
+   "insight": "Sweet mandarin and iced apple make a juicy, high-projection freshie."
+  },
+  {
+   "base_name": "Odyssey Homme White Edition",
+   "base_brand": "Armaf",
+   "topper_name": "Turathi Blue",
+   "topper_brand": "Afnan",
+   "base_archetype": "clean_citrus_woody",
+   "topper_archetype": "grapefruit_citrus_aquatic",
+   "synergy_boost": 8,
+   "order": "2 sprays each on chest and neck",
+   "insight": "Clean citrus-woods and grapefruit make a light hot-weather freshie."
+  },
+  {
+   "base_name": "Bint Hooran",
+   "base_brand": "Ard Al Zaafaran",
+   "topper_name": "Club de Nuit Intense Man",
+   "topper_brand": "Armaf",
+   "base_archetype": "citrus_aromatic_fresh",
+   "topper_archetype": "pineapple_birch_smoky",
+   "synergy_boost": 9,
+   "order": "2 sprays Bint Hooran on chest, 1 spray CDNIM on collar",
+   "insight": "Fresh citrus-aromatic softens the smoky pineapple for warm days."
+  },
+  {
+   "base_name": "Dirham",
+   "base_brand": "Ard Al Zaafaran",
+   "topper_name": "Explorer",
+   "topper_brand": "Montblanc",
+   "base_archetype": "woody_aquatic_clean",
+   "topper_archetype": "bergamot_vetiver_woody",
+   "synergy_boost": 9,
+   "order": "2 sprays Dirham on chest, 1 spray Explorer on collar",
+   "insight": "Clean woody-aquatic and vetiver make a fresh, lasting daily scent."
+  },
+  {
+   "base_name": "Dirham",
+   "base_brand": "Ard Al Zaafaran",
+   "topper_name": "Club de Nuit Milestone",
+   "topper_brand": "Armaf",
+   "base_archetype": "woody_aquatic_clean",
+   "topper_archetype": "salty_marine_fresh",
+   "synergy_boost": 8,
+   "order": "2 sprays each on chest and neck",
+   "insight": "Clean woods and salty marine notes make a light summer blend."
+  },
+  {
+   "base_name": "Club de Nuit Milestone",
+   "base_brand": "Armaf",
+   "topper_name": "Virgin Island Water",
+   "topper_brand": "Creed",
+   "base_archetype": "salty_marine_fresh",
+   "topper_archetype": "coconut_lime_rum",
+   "synergy_boost": 10,
+   "order": "2 sprays Milestone on chest, 1 spray VIW on collar",
+   "insight": "Salty marine and coconut-lime make a long-lasting beach scent."
+  },
+  {
+   "base_name": "Club de Nuit Milestone",
+   "base_brand": "Armaf",
+   "topper_name": "Acqua di Gio EDT",
+   "topper_brand": "Giorgio Armani",
+   "base_archetype": "salty_marine_fresh",
+   "topper_archetype": "marine_citrus_airy",
+   "synergy_boost": 10,
+   "order": "2 sprays Milestone on chest, 2 sprays AdG on neck",
+   "insight": "Two marine freshies stack for a stronger, longer hot-weather scent."
+  },
+  {
+   "base_name": "Club de Nuit Sillage",
+   "base_brand": "Armaf",
+   "topper_name": "Aventus",
+   "topper_brand": "Creed",
+   "base_archetype": "metallic_woody_citrus",
+   "topper_archetype": "pineapple_birch_smoky",
+   "synergy_boost": 10,
+   "order": "2 sprays Sillage on chest, 1 spray Aventus on collar",
+   "insight": "Smoky pineapple and metallic citrus make a sharp, lasting freshie."
+  },
+  {
+   "base_name": "Turathi Blue",
+   "base_brand": "Afnan",
+   "topper_name": "Club de Nuit Milestone",
+   "topper_brand": "Armaf",
+   "base_archetype": "grapefruit_citrus_aquatic",
+   "topper_archetype": "salty_marine_fresh",
+   "synergy_boost": 9,
+   "order": "2 sprays Turathi Blue on chest, 1 spray Milestone on neck",
+   "insight": "Grapefruit and salty marine notes make a crisp humid-day freshie."
+  },
+  {
+   "base_name": "Turathi Blue",
+   "base_brand": "Afnan",
+   "topper_name": "Pour Homme",
+   "topper_brand": "Versace",
+   "base_archetype": "grapefruit_citrus_aquatic",
+   "topper_archetype": "citrus_neroli_clean",
+   "synergy_boost": 9,
+   "order": "2 sprays each on chest and neck",
+   "insight": "Grapefruit and citrus-neroli make a clean, bright summer blend."
+  },
+  {
+   "base_name": "Rayhaan Lion",
+   "base_brand": "Rayhaan",
+   "topper_name": "Odyssey Mandarin Sky",
+   "topper_brand": "Armaf",
+   "base_archetype": "pineapple_citrus_fresh",
+   "topper_archetype": "mandarin_caramel_sweet",
+   "synergy_boost": 9,
+   "order": "2 sprays Lion on chest, 1 spray Mandarin Sky on collar",
+   "insight": "Pineapple-citrus and mandarin-caramel make a loud fruity summer bomb."
+  },
+  {
+   "base_name": "9PM Rebel",
+   "base_brand": "Afnan",
+   "topper_name": "Hawas Ice",
+   "topper_brand": "Rasasi",
+   "base_archetype": "fruity_fresh_amber",
+   "topper_archetype": "iced_apple_aquatic",
+   "synergy_boost": 9,
+   "order": "2 sprays Rebel on chest, 1 spray Hawas Ice on neck",
+   "insight": "Two fruity-fresh projection monsters stack for hot weather."
+  },
+  {
+   "base_name": "Yara",
+   "base_brand": "Lattafa",
+   "topper_name": "Eclaire",
+   "topper_brand": "Lattafa",
+   "base_archetype": "creamy_vanilla_tropical",
+   "topper_archetype": "caramel_milky_gourmand",
+   "synergy_boost": 10,
+   "order": "2 sprays Yara on chest, 1 spray Eclaire on collar",
+   "insight": "Creamy vanilla and caramel make a soft milky gourmand."
+  },
+  {
+   "base_name": "Yara",
+   "base_brand": "Lattafa",
+   "topper_name": "Musk Al Tahara",
+   "topper_brand": "Surrati",
+   "base_archetype": "creamy_vanilla_tropical",
+   "topper_archetype": "clean_white_musk",
+   "synergy_boost": 10,
+   "order": "1 dab attar on pulse points, 2 sprays Yara on clothes",
+   "insight": "Clean skin musk lightens the creamy vanilla for daily wear."
+  },
+  {
+   "base_name": "Nebras",
+   "base_brand": "Lattafa",
+   "topper_name": "Eclaire",
+   "topper_brand": "Lattafa",
+   "base_archetype": "cacao_vanilla_amber",
+   "topper_archetype": "caramel_milky_gourmand",
+   "synergy_boost": 11,
+   "order": "1 spray each on chest, 1 spray Nebras on collar",
+   "insight": "Cacao-vanilla and caramel make a rich, milky winter dessert."
+  },
+  {
+   "base_name": "Angham",
+   "base_brand": "Lattafa",
+   "topper_name": "Eclaire",
+   "topper_brand": "Lattafa",
+   "base_archetype": "lavender_vanilla_amber",
+   "topper_archetype": "caramel_milky_gourmand",
+   "synergy_boost": 11,
+   "order": "2 sprays Angham on chest, 1 spray Eclaire on collar",
+   "insight": "Lavender-vanilla and caramel make a soft, creamy comfort scent in cold weather."
+  },
+  {
+   "base_name": "Bade'e Al Oud Honor & Glory",
+   "base_brand": "Lattafa",
+   "topper_name": "Khamrah",
+   "topper_brand": "Lattafa",
+   "base_archetype": "saffron_oud_creamy",
+   "topper_archetype": "cinnamon_date_vanilla",
+   "synergy_boost": 11,
+   "order": "1 spray each on chest, 1 spray Honor & Glory on collar",
+   "insight": "Saffron-oud and cinnamon-date make a dense winter oriental."
+  },
+  {
+   "base_name": "Bade'e Al Oud Sublime",
+   "base_brand": "Lattafa",
+   "topper_name": "Rave Now",
+   "topper_brand": "Lattafa",
+   "base_archetype": "fruity_oud_fresh",
+   "topper_archetype": "blackcurrant_aquatic_sweet",
+   "synergy_boost": 9,
+   "order": "2 sprays Sublime on chest, 1 spray Rave Now on neck",
+   "insight": "Fresh fruity-oud and blackcurrant make a loud summer blend."
+  },
+  {
+   "base_name": "Bade'e Al Oud Oud for Glory",
+   "base_brand": "Lattafa",
+   "topper_name": "Baccarat Rouge 540 EDP",
+   "topper_brand": "Maison Francis Kurkdjian",
+   "base_archetype": "saffron_oud_spicy",
+   "topper_archetype": "saffron_ambergris_sweet",
+   "synergy_boost": 10,
+   "order": "1 spray Oud for Glory on chest, 1 spray BR540 on collar",
+   "insight": "Saffron-oud and saffron-amber make a sweet, dark evening scent."
+  },
+  {
+   "base_name": "Bade'e Al Oud Amethyst",
+   "base_brand": "Lattafa",
+   "topper_name": "Ombre Leather",
+   "topper_brand": "Tom Ford",
+   "base_archetype": "rose_saffron_oud",
+   "topper_archetype": "leather_cardamom_suede",
+   "synergy_boost": 11,
+   "order": "1 spray Amethyst on chest, 1 spray Ombre Leather on sleeves",
+   "insight": "Rose-saffron-oud deepens the leather into a rich dark rose-leather."
+  },
+  {
+   "base_name": "Bade'e Al Oud Amethyst",
+   "base_brand": "Lattafa",
+   "topper_name": "Tobacco Vanille",
+   "topper_brand": "Tom Ford",
+   "base_archetype": "rose_saffron_oud",
+   "topper_archetype": "tobacco_vanilla_spice",
+   "synergy_boost": 10,
+   "order": "1 spray each on chest, 1 spray Amethyst on collar",
+   "insight": "Rose-oud and vanilla tobacco make a heavy sweet winter blend."
+  },
+  {
+   "base_name": "Raghba",
+   "base_brand": "Lattafa",
+   "topper_name": "Ombre Leather",
+   "topper_brand": "Tom Ford",
+   "base_archetype": "vanilla_incense_oud",
+   "topper_archetype": "leather_cardamom_suede",
+   "synergy_boost": 11,
+   "order": "1 spray Raghba on chest, 1 spray Ombre Leather on sleeves",
+   "insight": "Sweet incense-vanilla and leather make a smoky, warm winter scent."
+  },
+  {
+   "base_name": "Raghba Wood Intense",
+   "base_brand": "Lattafa",
+   "topper_name": "Tobacco Vanille",
+   "topper_brand": "Tom Ford",
+   "base_archetype": "smoky_woody_vanilla",
+   "topper_archetype": "tobacco_vanilla_spice",
+   "synergy_boost": 12,
+   "order": "1 spray Raghba Wood on chest, 1 spray Tobacco Vanille on collar",
+   "insight": "Smoky woody vanilla and tobacco make a dense winter beast."
+  },
+  {
+   "base_name": "Ameer Al Oudh Intense Oud",
+   "base_brand": "Lattafa",
+   "topper_name": "Khamrah",
+   "topper_brand": "Lattafa",
+   "base_archetype": "smoky_sweet_oud",
+   "topper_archetype": "cinnamon_date_vanilla",
+   "synergy_boost": 11,
+   "order": "1 spray each on chest, 1 spray Ameer Al Oudh on collar",
+   "insight": "Smoky sweet oud and cinnamon-date make a rich winter bomb."
+  },
+  {
+   "base_name": "Midnight Oud",
+   "base_brand": "Ard Al Zaafaran",
+   "topper_name": "Ombre Leather",
+   "topper_brand": "Tom Ford",
+   "base_archetype": "spicy_amber_oud",
+   "topper_archetype": "leather_cardamom_suede",
+   "synergy_boost": 11,
+   "order": "1 spray Midnight Oud on chest, 1 spray Ombre Leather on sleeves",
+   "insight": "Spicy amber-oud deepens the leather for a dark, warm evening scent."
+  },
+  {
+   "base_name": "Shuhrah",
+   "base_brand": "Rasasi",
+   "topper_name": "Baccarat Rouge 540 EDP",
+   "topper_brand": "Maison Francis Kurkdjian",
+   "base_archetype": "rose_saffron_oud",
+   "topper_archetype": "saffron_ambergris_sweet",
+   "synergy_boost": 10,
+   "order": "1 spray Shuhrah on chest, 1 spray BR540 on collar",
+   "insight": "Rose-oud-saffron and saffron-amber make a dense, sweet winter scent."
+  },
+  {
+   "base_name": "Fakhar Black",
+   "base_brand": "Lattafa",
+   "topper_name": "Turathi Blue",
+   "topper_brand": "Afnan",
+   "base_archetype": "apple_sage_fresh",
+   "topper_archetype": "grapefruit_citrus_aquatic",
+   "synergy_boost": 9,
+   "order": "2 sprays Fakhar on chest, 1 spray Turathi Blue on neck",
+   "insight": "Apple-lavender and grapefruit make a crisp, long hot-weather freshie."
+  },
+  {
+   "base_name": "Hawas for Him",
+   "base_brand": "Rasasi",
+   "topper_name": "Turathi Blue",
+   "topper_brand": "Afnan",
+   "base_archetype": "apple_aquatic_fresh",
+   "topper_archetype": "grapefruit_citrus_aquatic",
+   "synergy_boost": 9,
+   "order": "2 sprays each on chest and neck",
+   "insight": "Apple-aquatic and grapefruit make a clean, fresh summer blend."
+  },
+  {
+   "base_name": "Hawas for Him",
+   "base_brand": "Rasasi",
+   "topper_name": "Club de Nuit Intense Man",
+   "topper_brand": "Armaf",
+   "base_archetype": "apple_aquatic_fresh",
+   "topper_archetype": "pineapple_birch_smoky",
+   "synergy_boost": 9,
+   "order": "2 sprays Hawas on chest, 1 spray CDNIM on collar",
+   "insight": "Fresh apple-aquatic softens the smoky pineapple for daily wear."
+  },
+  {
+   "base_name": "Hawas Elixir",
+   "base_brand": "Rasasi",
+   "topper_name": "Liquid Brun",
+   "topper_brand": "French Avenue",
+   "base_archetype": "sweet_amber_fresh",
+   "topper_archetype": "boozy_cinnamon_vanilla",
+   "synergy_boost": 10,
+   "order": "1 spray Hawas Elixir on chest, 1 spray Liquid Brun on collar",
+   "insight": "Sweet amber Hawas and boozy vanilla make a rich cool-evening blend."
+  },
+  {
+   "base_name": "Hawas Elixir",
+   "base_brand": "Rasasi",
+   "topper_name": "9PM",
+   "topper_brand": "Afnan",
+   "base_archetype": "sweet_amber_fresh",
+   "topper_archetype": "bubblegum_vanilla_amber",
+   "synergy_boost": 10,
+   "order": "2 sprays Hawas Elixir on chest, 1 spray 9PM on collar",
+   "insight": "Amber-fresh and bubblegum-vanilla stack into a loud sweet-night scent."
+  },
+  {
+   "base_name": "Hawas Black",
+   "base_brand": "Rasasi",
+   "topper_name": "Club de Nuit Sillage",
+   "topper_brand": "Armaf",
+   "base_archetype": "smoky_fresh_woody",
+   "topper_archetype": "metallic_woody_citrus",
+   "synergy_boost": 9,
+   "order": "2 sprays Hawas Black on chest, 1 spray Sillage on neck",
+   "insight": "Smoky freshness and metallic citrus make a sharp, lasting blend."
+  },
+  {
+   "base_name": "Hawas Fire",
+   "base_brand": "Rasasi",
+   "topper_name": "Khamrah",
+   "topper_brand": "Lattafa",
+   "base_archetype": "sweet_spicy_amber",
+   "topper_archetype": "cinnamon_date_vanilla",
+   "synergy_boost": 10,
+   "order": "1 spray Hawas Fire on chest, 1 spray Khamrah on collar",
+   "insight": "Sweet spicy amber and cinnamon-date make a warm sweet winter blend."
+  },
+  {
+   "base_name": "Hawas Fire",
+   "base_brand": "Rasasi",
+   "topper_name": "Ombre Leather",
+   "topper_brand": "Tom Ford",
+   "base_archetype": "sweet_spicy_amber",
+   "topper_archetype": "leather_cardamom_suede",
+   "synergy_boost": 10,
+   "order": "1 spray Hawas Fire on chest, 1 spray Ombre Leather on sleeves",
+   "insight": "Spicy amber warms the leather for a smooth cool-weather scent."
+  },
+  {
+   "base_name": "Supremacy Silver",
+   "base_brand": "Afnan",
+   "topper_name": "Club de Nuit Intense Man",
+   "topper_brand": "Armaf",
+   "base_archetype": "smoky_fruity_fresh",
+   "topper_archetype": "pineapple_birch_smoky",
+   "synergy_boost": 10,
+   "order": "2 sprays Supremacy Silver on chest, 1 spray CDNIM on collar",
+   "insight": "Smoky pineapple and metallic fresh wood make a sharp fruity beast."
+  },
+  {
+   "base_name": "Supremacy Silver",
+   "base_brand": "Afnan",
+   "topper_name": "Explorer",
+   "topper_brand": "Montblanc",
+   "base_archetype": "smoky_fruity_fresh",
+   "topper_archetype": "bergamot_vetiver_woody",
+   "synergy_boost": 9,
+   "order": "2 sprays each on chest and shirt",
+   "insight": "Fruity-smoky freshness and vetiver make a dry, lasting daily scent."
+  },
+  {
+   "base_name": "Odyssey Aqua",
+   "base_brand": "Armaf",
+   "topper_name": "Turathi Blue",
+   "topper_brand": "Afnan",
+   "base_archetype": "light_aquatic_fresh",
+   "topper_archetype": "grapefruit_citrus_aquatic",
+   "synergy_boost": 8,
+   "order": "2 sprays each on chest and neck",
+   "insight": "Two light aquatics stack for a clean hot-day scent."
+  },
+  {
+   "base_name": "L'Aventure",
+   "base_brand": "Al Haramain",
+   "topper_name": "Club de Nuit Intense Man",
+   "topper_brand": "Armaf",
+   "base_archetype": "fruity_citrus_fresh",
+   "topper_archetype": "pineapple_birch_smoky",
+   "synergy_boost": 10,
+   "order": "2 sprays L'Aventure on chest, 1 spray CDNIM on collar",
+   "insight": "Fruity citrus and smoky pineapple make a bright, long-lasting freshie."
+  },
+  {
+   "base_name": "L'Aventure",
+   "base_brand": "Al Haramain",
+   "topper_name": "Erba Pura",
+   "topper_brand": "Xerjoff",
+   "base_archetype": "fruity_citrus_fresh",
+   "topper_archetype": "fruity_citrus_musk",
+   "synergy_boost": 10,
+   "order": "2 sprays L'Aventure on chest, 1 spray Erba Pura on collar",
+   "insight": "Citrus and fruity musk stack into a loud sweet summer scent."
+  },
+  {
+   "base_name": "L'Aventure Knight",
+   "base_brand": "Al Haramain",
+   "topper_name": "Bleu de Chanel EDP",
+   "topper_brand": "Chanel",
+   "base_archetype": "green_citrus_aromatic",
+   "topper_archetype": "citrus_incense_woody",
+   "synergy_boost": 9,
+   "order": "2 sprays L'Aventure Knight on chest, 1 spray Bleu on collar",
+   "insight": "Green citrus and incense-woods make a clean, refined daily blend."
+  },
+  {
+   "base_name": "Detour Noir",
+   "base_brand": "Al Haramain",
+   "topper_name": "Layton",
+   "topper_brand": "Parfums de Marly",
+   "base_archetype": "apple_spicy_vanilla",
+   "topper_archetype": "apple_lavender_vanilla",
+   "synergy_boost": 13,
+   "order": "2 sprays Detour Noir on chest, 1 spray Layton on collar",
+   "insight": "Same apple-lavender-vanilla-spice DNA, stacked for extra depth and longevity."
+  },
+  {
+   "base_name": "Detour Noir",
+   "base_brand": "Al Haramain",
+   "topper_name": "Herod",
+   "topper_brand": "Parfums de Marly",
+   "base_archetype": "apple_spicy_vanilla",
+   "topper_archetype": "tobacco_cinnamon_vanilla",
+   "synergy_boost": 11,
+   "order": "2 sprays Detour Noir on chest, 1 spray Herod on collar",
+   "insight": "Vanilla-apple spice and tobacco-cinnamon make a rich winter blend."
+  },
+  {
+   "base_name": "Detour Noir",
+   "base_brand": "Al Haramain",
+   "topper_name": "Ombre Leather",
+   "topper_brand": "Tom Ford",
+   "base_archetype": "apple_spicy_vanilla",
+   "topper_archetype": "leather_cardamom_suede",
+   "synergy_boost": 10,
+   "order": "2 sprays Detour Noir on chest, 1 spray Ombre Leather on sleeves",
+   "insight": "Vanilla-spice softens the leather for a smooth evening scent."
+  },
+  {
+   "base_name": "Individuel",
+   "base_brand": "Montblanc",
+   "topper_name": "Baccarat Rouge 540 EDP",
+   "topper_brand": "Maison Francis Kurkdjian",
+   "base_archetype": "raspberry_lavender_clean",
+   "topper_archetype": "saffron_ambergris_sweet",
+   "synergy_boost": 10,
+   "order": "2 sprays Individuel on chest, 1 spray BR540 on collar",
+   "insight": "Clean raspberry-lavender and saffron-amber make a bright sweet blend."
+  },
+  {
+   "base_name": "Le Male EDT",
+   "base_brand": "Jean Paul Gaultier",
+   "topper_name": "Baccarat Rouge 540 EDP",
+   "topper_brand": "Maison Francis Kurkdjian",
+   "base_archetype": "minty_lavender_vanilla",
+   "topper_archetype": "saffron_ambergris_sweet",
+   "synergy_boost": 10,
+   "order": "2 sprays Le Male on chest, 1 spray BR540 on collar",
+   "insight": "Minty lavender-vanilla and saffron-amber make a sweet, airy blend."
+  },
+  {
+   "base_name": "Le Male EDT",
+   "base_brand": "Jean Paul Gaultier",
+   "topper_name": "Turathi Blue",
+   "topper_brand": "Afnan",
+   "base_archetype": "minty_lavender_vanilla",
+   "topper_archetype": "grapefruit_citrus_aquatic",
+   "synergy_boost": 8,
+   "order": "2 sprays Le Male on chest, 1 spray Turathi Blue on neck",
+   "insight": "Minty lavender and grapefruit make a crisp summer freshie."
+  },
+  {
+   "base_name": "Eros Flame",
+   "base_brand": "Versace",
+   "topper_name": "Herod",
+   "topper_brand": "Parfums de Marly",
+   "base_archetype": "spicy_citrus_woody",
+   "topper_archetype": "tobacco_cinnamon_vanilla",
+   "synergy_boost": 11,
+   "order": "1 spray Eros Flame on chest, 1 spray Herod on collar",
+   "insight": "Spicy citrus-wood and tobacco-cinnamon make a rich cool-evening blend."
+  },
+  {
+   "base_name": "Stronger With You Absolutely",
+   "base_brand": "Emporio Armani",
+   "topper_name": "Khamrah",
+   "topper_brand": "Lattafa",
+   "base_archetype": "boozy_chestnut_vanilla",
+   "topper_archetype": "cinnamon_date_vanilla",
+   "synergy_boost": 12,
+   "order": "1 spray each on chest, 1 spray SWY Absolutely on collar",
+   "insight": "Boozy vanilla-chestnut and cinnamon-date make a dense winter gourmand."
+  },
+  {
+   "base_name": "Stronger With You Intensely",
+   "base_brand": "Emporio Armani",
+   "topper_name": "Herod",
+   "topper_brand": "Parfums de Marly",
+   "base_archetype": "toffee_vanilla_amber",
+   "topper_archetype": "tobacco_cinnamon_vanilla",
+   "synergy_boost": 12,
+   "order": "1 spray SWY Intensely on chest, 1 spray Herod on collar",
+   "insight": "Toffee-vanilla and tobacco-cinnamon make a rich cold-night beast."
+  },
+  {
+   "base_name": "Stronger With You Intensely",
+   "base_brand": "Emporio Armani",
+   "topper_name": "Liquid Brun",
+   "topper_brand": "French Avenue",
+   "base_archetype": "toffee_vanilla_amber",
+   "topper_archetype": "boozy_cinnamon_vanilla",
+   "synergy_boost": 11,
+   "order": "2 sprays SWY Intensely on chest, 1 spray Liquid Brun on collar",
+   "insight": "Toffee-vanilla and boozy vanilla stack into a smooth winter dessert."
+  },
+  {
+   "base_name": "Stronger With You EDT",
+   "base_brand": "Emporio Armani",
+   "topper_name": "Explorer",
+   "topper_brand": "Montblanc",
+   "base_archetype": "sage_cardamom_vanilla",
+   "topper_archetype": "bergamot_vetiver_woody",
+   "synergy_boost": 9,
+   "order": "2 sprays SWY EDT on chest, 1 spray Explorer on collar",
+   "insight": "Sage-cardamom and vetiver make a clean, dry daily blend."
+  },
+  {
+   "base_name": "Man in Black",
+   "base_brand": "Bvlgari",
+   "topper_name": "Herod",
+   "topper_brand": "Parfums de Marly",
+   "base_archetype": "rum_tobacco_leather",
+   "topper_archetype": "tobacco_cinnamon_vanilla",
+   "synergy_boost": 11,
+   "order": "1 spray each on chest, 1 spray Man in Black on collar",
+   "insight": "Rum-tobacco-leather and tobacco-vanilla make a rich evening beast."
+  },
+  {
+   "base_name": "Man in Black",
+   "base_brand": "Bvlgari",
+   "topper_name": "Tobacco Vanille",
+   "topper_brand": "Tom Ford",
+   "base_archetype": "rum_tobacco_leather",
+   "topper_archetype": "tobacco_vanilla_spice",
+   "synergy_boost": 11,
+   "order": "1 spray Man in Black on chest, 1 spray Tobacco Vanille on collar",
+   "insight": "Spicy rum-leather and vanilla tobacco make a dense winter scent."
+  },
+  {
+   "base_name": "Bottled Elixir",
+   "base_brand": "Hugo Boss",
+   "topper_name": "Layton",
+   "topper_brand": "Parfums de Marly",
+   "base_archetype": "incense_woody_sweet",
+   "topper_archetype": "apple_lavender_vanilla",
+   "synergy_boost": 10,
+   "order": "2 sprays Bottled Elixir on chest, 1 spray Layton on collar",
+   "insight": "Incense-woody depth and apple-vanilla spice make a rich cool-weather blend."
+  },
+  {
+   "base_name": "Bottled EDP",
+   "base_brand": "Hugo Boss",
+   "topper_name": "Explorer",
+   "topper_brand": "Montblanc",
+   "base_archetype": "apple_vanilla_woods",
+   "topper_archetype": "bergamot_vetiver_woody",
+   "synergy_boost": 8,
+   "order": "2 sprays Bottled EDP on chest, 1 spray Explorer on collar",
+   "insight": "Apple-vanilla and dry vetiver make a smooth, clean daily blend."
+  },
+  {
+   "base_name": "Spicebomb Extreme",
+   "base_brand": "Viktor&Rolf",
+   "topper_name": "Tobacco Vanille",
+   "topper_brand": "Tom Ford",
+   "base_archetype": "tobacco_cumin_vanilla",
+   "topper_archetype": "tobacco_vanilla_spice",
+   "synergy_boost": 13,
+   "order": "1 spray each on chest, 1 spray Spicebomb Extreme on collar",
+   "insight": "Two tobacco-vanilla beasts stack into the strongest winter blend on the list."
+  },
+  {
+   "base_name": "Spicebomb Extreme",
+   "base_brand": "Viktor&Rolf",
+   "topper_name": "Herod",
+   "topper_brand": "Parfums de Marly",
+   "base_archetype": "tobacco_cumin_vanilla",
+   "topper_archetype": "tobacco_cinnamon_vanilla",
+   "synergy_boost": 12,
+   "order": "1 spray Spicebomb Extreme on chest, 1 spray Herod on collar",
+   "insight": "Spicy tobacco-cumin and sweet tobacco-vanilla make a dense winter bomb."
+  },
+  {
+   "base_name": "Spicebomb Extreme",
+   "base_brand": "Viktor&Rolf",
+   "topper_name": "Khamrah Qahwa",
+   "topper_brand": "Lattafa",
+   "base_archetype": "tobacco_cumin_vanilla",
+   "topper_archetype": "coffee_date_spiced",
+   "synergy_boost": 11,
+   "order": "1 spray each on chest, 1 spray Khamrah Qahwa on collar",
+   "insight": "Spicy tobacco and coffee-date make a warm, dark winter blend."
+  },
+  {
+   "base_name": "Spicebomb Extreme",
+   "base_brand": "Viktor&Rolf",
+   "topper_name": "Ombre Leather",
+   "topper_brand": "Tom Ford",
+   "base_archetype": "tobacco_cumin_vanilla",
+   "topper_archetype": "leather_cardamom_suede",
+   "synergy_boost": 11,
+   "order": "1 spray Spicebomb Extreme on chest, 1 spray Ombre Leather on sleeves",
+   "insight": "Spicy tobacco warms the leather into a rugged cold-night scent."
+  },
+  {
+   "base_name": "Terre d'Hermes EDT",
+   "base_brand": "Hermes",
+   "topper_name": "Explorer",
+   "topper_brand": "Montblanc",
+   "base_archetype": "orange_flint_vetiver",
+   "topper_archetype": "bergamot_vetiver_woody",
+   "synergy_boost": 9,
+   "order": "2 sprays Terre d'Hermes on chest, 1 spray Explorer on collar",
+   "insight": "Orange-flint-vetiver and bergamot-vetiver make a crisp, earthy freshie."
+  },
+  {
+   "base_name": "Terre d'Hermes EDT",
+   "base_brand": "Hermes",
+   "topper_name": "Baccarat Rouge 540 EDP",
+   "topper_brand": "Maison Francis Kurkdjian",
+   "base_archetype": "orange_flint_vetiver",
+   "topper_archetype": "saffron_ambergris_sweet",
+   "synergy_boost": 9,
+   "order": "2 sprays Terre d'Hermes on chest, 1 spray BR540 on collar",
+   "insight": "Mineral citrus and saffron-amber make a bright, airy warm-weather blend."
+  },
+  {
+   "base_name": "Encre Noire",
+   "base_brand": "Lalique",
+   "topper_name": "Turathi Blue",
+   "topper_brand": "Afnan",
+   "base_archetype": "dark_vetiver_cypress",
+   "topper_archetype": "grapefruit_citrus_aquatic",
+   "synergy_boost": 8,
+   "order": "2 sprays Encre Noire on chest, 1 spray Turathi Blue on neck",
+   "insight": "Dark vetiver and grapefruit make a dry, sharp freshie for warm days."
+  },
+  {
+   "base_name": "Light Blue Pour Homme",
+   "base_brand": "Dolce & Gabbana",
+   "topper_name": "Club de Nuit Milestone",
+   "topper_brand": "Armaf",
+   "base_archetype": "lemon_apple_cedar",
+   "topper_archetype": "salty_marine_fresh",
+   "synergy_boost": 9,
+   "order": "2 sprays Light Blue on chest, 1 spray Milestone on neck",
+   "insight": "Lemon-apple and salty marine notes make a bright summer blend."
+  },
+  {
+   "base_name": "Light Blue Pour Homme",
+   "base_brand": "Dolce & Gabbana",
+   "topper_name": "Turathi Blue",
+   "topper_brand": "Afnan",
+   "base_archetype": "lemon_apple_cedar",
+   "topper_archetype": "grapefruit_citrus_aquatic",
+   "synergy_boost": 9,
+   "order": "2 sprays Light Blue on chest, 1 spray Turathi Blue on neck",
+   "insight": "Two citrus freshies stack for a crisp hot-weather scent."
+  },
+  {
+   "base_name": "Invictus",
+   "base_brand": "Paco Rabanne",
+   "topper_name": "Hawas Ice",
+   "topper_brand": "Rasasi",
+   "base_archetype": "salty_grapefruit_aquatic",
+   "topper_archetype": "iced_apple_aquatic",
+   "synergy_boost": 9,
+   "order": "2 sprays Invictus on chest, 1 spray Hawas Ice on neck",
+   "insight": "Salty grapefruit and iced apple make a loud summer freshie."
+  },
+  {
+   "base_name": "Invictus",
+   "base_brand": "Paco Rabanne",
+   "topper_name": "Club de Nuit Intense Man",
+   "topper_brand": "Armaf",
+   "base_archetype": "salty_grapefruit_aquatic",
+   "topper_archetype": "pineapple_birch_smoky",
+   "synergy_boost": 8,
+   "order": "2 sprays Invictus on chest, 1 spray CDNIM on collar",
+   "insight": "Salty fresh wood and smoky pineapple make a sharper, longer-lasting scent."
+  },
+  {
+   "base_name": "212 VIP Men",
+   "base_brand": "Carolina Herrera",
+   "topper_name": "Y EDP",
+   "topper_brand": "Yves Saint Laurent",
+   "base_archetype": "sweet_spicy_fruity",
+   "topper_archetype": "apple_sage_amber",
+   "synergy_boost": 10,
+   "order": "2 sprays 212 VIP on chest, 1 spray Y EDP on collar",
+   "insight": "Sweet spicy-fruit and apple-sage make a loud, fresh evening blend."
+  },
+  {
+   "base_name": "Cedrat Boise",
+   "base_brand": "Mancera",
+   "topper_name": "Club de Nuit Intense Man",
+   "topper_brand": "Armaf",
+   "base_archetype": "citrus_leather_woody",
+   "topper_archetype": "pineapple_birch_smoky",
+   "synergy_boost": 10,
+   "order": "2 sprays Cedrat Boise on chest, 1 spray CDNIM on collar",
+   "insight": "Citrus-leather and smoky pineapple make a bold, lasting freshie."
+  },
+  {
+   "base_name": "Red Tobacco",
+   "base_brand": "Mancera",
+   "topper_name": "Tobacco Vanille",
+   "topper_brand": "Tom Ford",
+   "base_archetype": "tobacco_cinnamon_oud",
+   "topper_archetype": "tobacco_vanilla_spice",
+   "synergy_boost": 12,
+   "order": "1 spray each on chest, 1 spray Red Tobacco on collar",
+   "insight": "Spicy tobacco-cinnamon and vanilla tobacco make a dense winter bomb."
+  },
+  {
+   "base_name": "Red Tobacco",
+   "base_brand": "Mancera",
+   "topper_name": "Herod",
+   "topper_brand": "Parfums de Marly",
+   "base_archetype": "tobacco_cinnamon_oud",
+   "topper_archetype": "tobacco_cinnamon_vanilla",
+   "synergy_boost": 11,
+   "order": "1 spray Red Tobacco on chest, 1 spray Herod on collar",
+   "insight": "Two tobacco beasts overlap into a spicy, sweet winter blend."
+  },
+  {
+   "base_name": "Roses Vanille",
+   "base_brand": "Mancera",
+   "topper_name": "Baccarat Rouge 540 EDP",
+   "topper_brand": "Maison Francis Kurkdjian",
+   "base_archetype": "rose_vanilla_musk",
+   "topper_archetype": "saffron_ambergris_sweet",
+   "synergy_boost": 11,
+   "order": "1 spray Roses Vanille on chest, 1 spray BR540 on collar",
+   "insight": "Sweet rose-vanilla and saffron-amber make a rich, jammy evening blend."
+  },
+  {
+   "base_name": "Intense Cafe",
+   "base_brand": "Montale",
+   "topper_name": "Baccarat Rouge 540 EDP",
+   "topper_brand": "Maison Francis Kurkdjian",
+   "base_archetype": "coffee_rose_vanilla",
+   "topper_archetype": "saffron_ambergris_sweet",
+   "synergy_boost": 11,
+   "order": "1 spray Intense Cafe on chest, 1 spray BR540 on collar",
+   "insight": "Coffee-rose-vanilla and saffron-amber make a warm, sweet cafe blend."
+  },
+  {
+   "base_name": "Intense Cafe",
+   "base_brand": "Montale",
+   "topper_name": "Khamrah",
+   "topper_brand": "Lattafa",
+   "base_archetype": "coffee_rose_vanilla",
+   "topper_archetype": "cinnamon_date_vanilla",
+   "synergy_boost": 11,
+   "order": "1 spray each on chest, 1 spray Intense Cafe on collar",
+   "insight": "Coffee-rose and cinnamon-date make a rich, spiced gourmand."
+  },
+  {
+   "base_name": "Arabians Tonka",
+   "base_brand": "Montale",
+   "topper_name": "Tobacco Vanille",
+   "topper_brand": "Tom Ford",
+   "base_archetype": "oud_tonka_vanilla",
+   "topper_archetype": "tobacco_vanilla_spice",
+   "synergy_boost": 12,
+   "order": "1 spray each on chest, 1 spray Arabians Tonka on collar",
+   "insight": "Oud-tonka-vanilla and tobacco-vanilla make a dense middle-eastern winter beast."
+  },
+  {
+   "base_name": "Arabians Tonka",
+   "base_brand": "Montale",
+   "topper_name": "Khamrah",
+   "topper_brand": "Lattafa",
+   "base_archetype": "oud_tonka_vanilla",
+   "topper_archetype": "cinnamon_date_vanilla",
+   "synergy_boost": 11,
+   "order": "1 spray Arabians Tonka on chest, 1 spray Khamrah on collar",
+   "insight": "Oud-tonka and cinnamon-date make a deep, sweet oriental."
+  },
+  {
+   "base_name": "Chocolate Greedy",
+   "base_brand": "Montale",
+   "topper_name": "Khamrah",
+   "topper_brand": "Lattafa",
+   "base_archetype": "chocolate_coffee_vanilla",
+   "topper_archetype": "cinnamon_date_vanilla",
+   "synergy_boost": 11,
+   "order": "1 spray each on chest, 1 spray Khamrah on collar",
+   "insight": "Coffee-chocolate and cinnamon-date make a rich dessert scent."
+  },
+  {
+   "base_name": "Chocolate Greedy",
+   "base_brand": "Montale",
+   "topper_name": "Eclaire",
+   "topper_brand": "Lattafa",
+   "base_archetype": "chocolate_coffee_vanilla",
+   "topper_archetype": "caramel_milky_gourmand",
+   "synergy_boost": 11,
+   "order": "1 spray each on chest, 1 spray Chocolate Greedy on collar",
+   "insight": "Chocolate-coffee and caramel make a sweet milky gourmand."
+  },
+  {
+   "base_name": "Gentleman Reserve Privee",
+   "base_brand": "Givenchy",
+   "topper_name": "Baccarat Rouge 540 EDP",
+   "topper_brand": "Maison Francis Kurkdjian",
+   "base_archetype": "whisky_chestnut_iris",
+   "topper_archetype": "saffron_ambergris_sweet",
+   "synergy_boost": 10,
+   "order": "2 sprays Reserve Privee on chest, 1 spray BR540 on collar",
+   "insight": "Whisky-iris and saffron-amber make a smooth, sweet evening blend."
+  },
+  {
+   "base_name": "Gentleman Reserve Privee",
+   "base_brand": "Givenchy",
+   "topper_name": "Liquid Brun",
+   "topper_brand": "French Avenue",
+   "base_archetype": "whisky_chestnut_iris",
+   "topper_archetype": "boozy_cinnamon_vanilla",
+   "synergy_boost": 12,
+   "order": "2 sprays Reserve Privee on chest, 1 spray Liquid Brun on collar",
+   "insight": "Whisky-iris and boozy vanilla-cinnamon make a rich, plush winter blend."
+  },
+  {
+   "base_name": "The Most Wanted Parfum",
+   "base_brand": "Azzaro",
+   "topper_name": "Le Male Elixir",
+   "topper_brand": "Jean Paul Gaultier",
+   "base_archetype": "boozy_ginger_vanilla",
+   "topper_archetype": "honey_tobacco_vanilla",
+   "synergy_boost": 12,
+   "order": "1 spray TMW Parfum on chest, 1 spray Le Male Elixir on collar",
+   "insight": "Boozy ginger-vanilla and honey-tobacco make a dense sweet winter beast."
+  },
+  {
+   "base_name": "The Most Wanted Parfum",
+   "base_brand": "Azzaro",
+   "topper_name": "Khamrah",
+   "topper_brand": "Lattafa",
+   "base_archetype": "boozy_ginger_vanilla",
+   "topper_archetype": "cinnamon_date_vanilla",
+   "synergy_boost": 11,
+   "order": "2 sprays TMW Parfum on chest, 1 spray Khamrah on collar",
+   "insight": "Boozy vanilla-wood and cinnamon-date make a warm winter gourmand."
+  },
+  {
+   "base_name": "The Most Wanted Parfum",
+   "base_brand": "Azzaro",
+   "topper_name": "Tobacco Vanille",
+   "topper_brand": "Tom Ford",
+   "base_archetype": "boozy_ginger_vanilla",
+   "topper_archetype": "tobacco_vanilla_spice",
+   "synergy_boost": 11,
+   "order": "1 spray each on chest, 1 spray TMW Parfum on collar",
+   "insight": "Boozy vanilla and tobacco-vanilla make a smooth, rich evening blend."
+  },
+  {
+   "base_name": "Wanted by Night",
+   "base_brand": "Azzaro",
+   "topper_name": "Spicebomb Extreme",
+   "topper_brand": "Viktor&Rolf",
+   "base_archetype": "cinnamon_tobacco_sweet",
+   "topper_archetype": "tobacco_cumin_vanilla",
+   "synergy_boost": 11,
+   "order": "1 spray each on chest, 1 spray Wanted by Night on collar",
+   "insight": "Cinnamon-tobacco and spicy tobacco-vanilla make a rich winter blend."
+  },
+  {
+   "base_name": "Eros EDT",
+   "base_brand": "Versace",
+   "topper_name": "Dylan Blue",
+   "topper_brand": "Versace",
+   "base_archetype": "mint_vanilla_fresh",
+   "topper_archetype": "fig_incense_blue",
+   "synergy_boost": 9,
+   "order": "2 sprays Eros on chest, 1 spray Dylan Blue on neck",
+   "insight": "Mint-vanilla and fig-incense make a fresh, loud blue blend."
+  },
+  {
+   "base_name": "Y Le Parfum",
+   "base_brand": "Yves Saint Laurent",
+   "topper_name": "Sauvage EDP",
+   "topper_brand": "Dior",
+   "base_archetype": "lavender_amber_dark",
+   "topper_archetype": "peppery_ambroxan_fresh",
+   "synergy_boost": 9,
+   "order": "2 sprays Y Le Parfum on chest, 1 spray Sauvage on collar",
+   "insight": "Lavender-amber depth and peppery ambroxan make a sharp, lasting blend."
+  },
+  {
+   "base_name": "MYSLF EDP",
+   "base_brand": "Yves Saint Laurent",
+   "topper_name": "Bleu de Chanel EDP",
+   "topper_brand": "Chanel",
+   "base_archetype": "floral_woody_clean",
+   "topper_archetype": "citrus_incense_woody",
+   "synergy_boost": 9,
+   "order": "2 sprays MYSLF on chest, 1 spray Bleu on collar",
+   "insight": "Clean floral-wood and citrus-incense make a polished office blend."
+  },
+  {
+   "base_name": "MYSLF EDP",
+   "base_brand": "Yves Saint Laurent",
+   "topper_name": "Explorer",
+   "topper_brand": "Montblanc",
+   "base_archetype": "floral_woody_clean",
+   "topper_archetype": "bergamot_vetiver_woody",
+   "synergy_boost": 9,
+   "order": "2 sprays MYSLF on chest, 1 spray Explorer on collar",
+   "insight": "Fresh floral-wood and dry vetiver make a clean, lasting daily scent."
+  },
+  {
+   "base_name": "MYSLF EDP",
+   "base_brand": "Yves Saint Laurent",
+   "topper_name": "Baccarat Rouge 540 EDP",
+   "topper_brand": "Maison Francis Kurkdjian",
+   "base_archetype": "floral_woody_clean",
+   "topper_archetype": "saffron_ambergris_sweet",
+   "synergy_boost": 10,
+   "order": "2 sprays MYSLF on chest, 1 spray BR540 on collar",
+   "insight": "Clean florals and saffron-amber make an airy sweet evening blend."
+  },
+  {
+   "base_name": "Reflection Man",
+   "base_brand": "Amouage",
+   "topper_name": "Baccarat Rouge 540 EDP",
+   "topper_brand": "Maison Francis Kurkdjian",
+   "base_archetype": "creamy_floral_woody",
+   "topper_archetype": "saffron_ambergris_sweet",
+   "synergy_boost": 10,
+   "order": "2 sprays Reflection Man on chest, 1 spray BR540 on collar",
+   "insight": "Creamy white florals and saffron-amber make a smooth, elegant blend."
+  },
+  {
+   "base_name": "Reflection Man",
+   "base_brand": "Amouage",
+   "topper_name": "Erba Pura",
+   "topper_brand": "Xerjoff",
+   "base_archetype": "creamy_floral_woody",
+   "topper_archetype": "fruity_citrus_musk",
+   "synergy_boost": 9,
+   "order": "2 sprays Reflection Man on chest, 1 spray Erba Pura on collar",
+   "insight": "Creamy florals and fruity musk make a bright, long-lasting fresh scent."
+  },
+  {
+   "base_name": "Viking",
+   "base_brand": "Creed",
+   "topper_name": "Explorer",
+   "topper_brand": "Montblanc",
+   "base_archetype": "peppery_mint_citrus",
+   "topper_archetype": "bergamot_vetiver_woody",
+   "synergy_boost": 9,
+   "order": "2 sprays Viking on chest, 1 spray Explorer on collar",
+   "insight": "Peppery mint-citrus and dry vetiver make a crisp, clean freshie."
+  }
+ ]
+}

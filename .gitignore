@@ -1,0 +1,7 @@
+node_modules/
+dist/
+dev-dist/
+public/data/perfumes.db
+public/data/perfumes.db.gz
+*.local
+.DS_Store

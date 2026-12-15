@@ -1,0 +1,272 @@
+/// <reference lib="webworker" />
+/**
+ * Catalogue Web Worker: owns sql.js (WASM at /wasm/sql-wasm.wasm), the
+ * decompressed DB bytes, the terms vocabulary, and an in-memory FTS4
+ * index built on first boot. The main thread talks via typed RPC
+ * (see src/lib/catalogue.ts) so search/decode never block the UI.
+ *
+ * Startup: decompressed bytes are cached in IndexedDB (`binaryCache`,
+ * Dexie v2) keyed by web-DB schema version — repeat visits skip the
+ * fetch + gunzip entirely and open offline.
+ *
+ * Search note: the installed sql.js build DOES include FTS4
+ * (SQLite 3.54.1, verified) and handles unquoted `token* AND token*`
+ * prefix queries across columns — unlike the Android Porter quirk.
+ * Queries are still strictly sanitized to [a-z0-9 ] tokens (operators
+ * ", -, *, OR, AND, NOT, NEAR stripped), so MATCH input can never
+ * throw or inject. Any residual SQLite error falls back to LIKE.
+ */
+import initSqlJs, { type SqlValue } from 'sql.js';
+import { db as idb } from '../lib/dexieDb';
+import {
+  decodeAccords,
+  rowToPerfume,
+  type SearchHit,
+  type WebPerfume,
+} from '../lib/catalogueDecode';
+
+const WEB_DB_SCHEMA_VERSION = 1; // must match prepare_web_db.py user_version
+const CACHE_KEY = 'perfumes.db';
+
+export type WorkerRequest =
+  | { id: number; type: 'init' }
+  | { id: number; type: 'search'; query: string; limit?: number }
+  | { id: number; type: 'page'; offset: number; limit?: number }
+  | { id: number; type: 'getById'; perfumeId: number };
+
+export type WorkerResponse =
+  | { id: number; ok: true; payload: unknown }
+  | { id: number; ok: false; error: string };
+
+export interface InitPayload {
+  rowCount: number;
+  fromCache: boolean;
+  ftsReady: boolean;
+  initMs: number;
+}
+
+let sqlDb: SqlValue | null = null;
+let terms: Map<number, string> | null = null;
+let brands: Map<number, string> | null = null;
+let ftsReady = false;
+
+async function loadDbBytes(): Promise<{ bytes: Uint8Array; fromCache: boolean }> {
+  try {
+    const cached = await idb.binaryCache.get(CACHE_KEY);
+    if (cached && cached.schemaVersion === WEB_DB_SCHEMA_VERSION && cached.bytes?.length) {
+      return { bytes: cached.bytes, fromCache: true };
+    }
+  } catch {
+    /* IndexedDB unavailable (private mode etc.) — fall through to fetch. */
+  }
+  let bytes: Uint8Array;
+  const gz = await fetch('/data/perfumes.db.gz');
+  if (gz.ok && 'DecompressionStream' in self) {
+    const stream = gz.body!.pipeThrough(new DecompressionStream('gzip'));
+    bytes = new Uint8Array(await new Response(stream).arrayBuffer());
+  } else {
+    const raw = await fetch('/data/perfumes.db');
+    if (!raw.ok) throw new Error(`catalogue fetch failed: ${raw.status}`);
+    bytes = new Uint8Array(await raw.arrayBuffer());
+  }
+  try {
+    await idb.binaryCache.put({
+      key: CACHE_KEY,
+      bytes,
+      schemaVersion: WEB_DB_SCHEMA_VERSION,
+      savedAt: Date.now(),
+    });
+  } catch {
+    /* cache write is best-effort */
+  }
+  return { bytes, fromCache: false };
+}
+
+function loadDict(sql: SqlValue, table: string): Map<number, string> {
+  const map = new Map<number, string>();
+  for (const r of sql.exec(`SELECT id, name FROM ${table}`)[0]?.values ?? []) {
+    map.set(r[0] as number, r[1] as string);
+  }
+  return map;
+}
+
+/** Build perfumes_fts(name, brand, accords) in memory. Idempotent. */
+function buildFts(sql: SqlValue, termsMap: Map<number, string>, brandMap: Map<number, string>): boolean {
+  try {
+    sql.run('DROP TABLE IF EXISTS perfumes_fts');
+    sql.run('CREATE VIRTUAL TABLE perfumes_fts USING fts4(name, brand, accords)');
+    const rows = sql.exec('SELECT id, name, brand_id, accords FROM perfumes')[0]?.values ?? [];
+    const stmt = sql.prepare('INSERT INTO perfumes_fts(rowid, name, brand, accords) VALUES (?, ?, ?, ?)');
+    sql.run('BEGIN');
+    for (const r of rows) {
+      const accordText = decodeAccords((r[3] as string) ?? '', termsMap)
+        .map((a) => a.name)
+        .join(' ');
+      stmt.bind([r[0] as number, r[1] as string, brandMap.get(r[2] as number) ?? '', accordText]);
+      stmt.step();
+      stmt.reset();
+    }
+    sql.run('COMMIT');
+    stmt.free();
+    return true;
+  } catch {
+    try { sql.run('ROLLBACK'); } catch { /* noop */ }
+    return false;
+  }
+}
+
+async function handleInit(): Promise<InitPayload> {
+  const started = Date.now();
+  const { bytes, fromCache } = await loadDbBytes();
+  const SQL = await initSqlJs({ locateFile: () => '/wasm/sql-wasm.wasm' });
+  sqlDb = new SQL.Database(bytes);
+  terms = loadDict(sqlDb, 'terms');
+  brands = loadDict(sqlDb, 'brands');
+  ftsReady = buildFts(sqlDb, terms, brands);
+  const rowCount = (sqlDb.exec('SELECT COUNT(*) FROM perfumes')[0]?.values[0]?.[0] as number) ?? 0;
+  return { rowCount, fromCache, ftsReady, initMs: Date.now() - started };
+}
+
+/** Strip FTS operators/quotes; keep only safe [a-z0-9] tokens. */
+export function sanitizeQuery(query: string): string[] {
+  const stop = new Set(['or', 'and', 'not', 'near']);
+  return query
+    .toLowerCase()
+    .replace(/[^a-z0-9\s]/g, ' ')
+    .split(/\s+/)
+    .filter((t) => t.length > 0 && !stop.has(t))
+    .slice(0, 8);
+}
+
+function toHit(row: Record<string, unknown>, termsMap: Map<number, string>): SearchHit {
+  return {
+    id: row.id as number,
+    name: row.name as string,
+    brand: row.brand as string,
+    year: (row.year as number | null) ?? null,
+    rating: (row.rating_x100 as number) / 100,
+    voteCount: row.vote_count as number,
+    accords: decodeAccords(row.accords as string, termsMap).slice(0, 3),
+    winter: row.winter as number,
+    spring: row.spring as number,
+    summer: row.summer as number,
+    autumn: row.autumn as number,
+    people: row.people as number,
+  };
+}
+
+const HIT_COLS =
+  'p.id, p.name, b.name AS brand, p.year, p.rating_x100, p.vote_count, p.accords, p.winter, p.spring, p.summer, p.autumn, p.people';
+const HIT_SQL = `SELECT ${HIT_COLS} FROM perfumes p JOIN brands b ON b.id = p.brand_id`;
+
+function handleSearch(query: string, limit = 50): SearchHit[] {
+  if (!sqlDb || !terms) throw new Error('catalogue not initialized');
+  const lim = Math.max(1, Math.min(200, Math.floor(limit) || 50));
+  const tokens = sanitizeQuery(query ?? '');
+
+  const popular = (): SearchHit[] => {
+    const stmt = sqlDb!.prepare(`${HIT_SQL} ORDER BY p.vote_count DESC LIMIT ?`);
+    stmt.bind([lim]);
+    const out: SearchHit[] = [];
+    while (stmt.step()) out.push(toHit(stmt.getAsObject(), terms!));
+    stmt.free();
+    return out;
+  };
+
+  if (tokens.length === 0) return popular();
+
+  if (ftsReady) {
+    try {
+      // Tokens are validated [a-z0-9]+ above, so interpolation is safe.
+      const match = tokens.map((t) => `${t}*`).join(' AND ');
+      const stmt = sqlDb.prepare(
+        `SELECT ${HIT_COLS}
+         FROM perfumes_fts f JOIN perfumes p ON p.id = f.rowid
+         JOIN brands b ON b.id = p.brand_id
+         WHERE f.perfumes_fts MATCH '${match}'
+         ORDER BY p.vote_count DESC LIMIT ?`,
+      );
+      stmt.bind([lim]);
+      const out: SearchHit[] = [];
+      while (stmt.step()) out.push(toHit(stmt.getAsObject(), terms));
+      stmt.free();
+      return out;
+    } catch {
+      /* fall through to LIKE */
+    }
+  }
+
+  // LIKE fallback: every token must appear in name or brand or encoded accords
+  // (accords are term ids here, so name/brand only — good enough fallback).
+  const like = tokens.map(() => `(p.name LIKE ? OR b.name LIKE ?)`);
+  const stmt = sqlDb.prepare(
+    `${HIT_SQL} WHERE ${like.join(' AND ')} ORDER BY p.vote_count DESC LIMIT ?`,
+  );
+  const params: unknown[] = [];
+  for (const t of tokens) params.push(`%${t}%`, `%${t}%`);
+  params.push(lim);
+  stmt.bind(params);
+  const out: SearchHit[] = [];
+  while (stmt.step()) out.push(toHit(stmt.getAsObject(), terms));
+  stmt.free();
+  return out;
+}
+
+function handlePage(offset: number, limit = 50): SearchHit[] {
+  if (!sqlDb || !terms) throw new Error('catalogue not initialized');
+  const lim = Math.max(1, Math.min(500, Math.floor(limit) || 50));
+  const off = Math.max(0, Math.floor(offset) || 0);
+  const stmt = sqlDb.prepare(`${HIT_SQL} ORDER BY p.vote_count DESC LIMIT ? OFFSET ?`);
+  stmt.bind([lim, off]);
+  const out: SearchHit[] = [];
+  while (stmt.step()) out.push(toHit(stmt.getAsObject(), terms));
+  stmt.free();
+  return out;
+}
+
+const DETAIL_SQL = `
+  SELECT p.id, p.name, b.name AS brand, g.name AS gender, p.year,
+         p.rating_x100, p.vote_count, p.longevity_x10, p.sillage_x10,
+         p.price_value_x10, p.winter, p.spring, p.summer, p.autumn,
+         p.people, p.accords, p.notes_top, p.notes_middle, p.notes_base, p.perfumers
+  FROM perfumes p
+  JOIN brands b ON b.id = p.brand_id
+  JOIN genders g ON g.id = p.gender_id`;
+
+function handleGetById(perfumeId: number): WebPerfume | null {
+  if (!sqlDb || !terms) throw new Error('catalogue not initialized');
+  const stmt = sqlDb.prepare(`${DETAIL_SQL} WHERE p.id = ?`);
+  stmt.bind([perfumeId]);
+  const has = stmt.step();
+  const row = has ? stmt.getAsObject() : null;
+  stmt.free();
+  return row ? rowToPerfume(row, terms) : null;
+}
+
+self.onmessage = async (e: MessageEvent<WorkerRequest>) => {
+  const req = e.data;
+  try {
+    let payload: unknown;
+    switch (req.type) {
+      case 'init':
+        payload = await handleInit();
+        break;
+      case 'search':
+        payload = handleSearch(req.query, req.limit);
+        break;
+      case 'page':
+        payload = handlePage(req.offset, req.limit);
+        break;
+      case 'getById':
+        payload = handleGetById(req.perfumeId);
+        break;
+    }
+    (self as unknown as Worker).postMessage({ id: req.id, ok: true, payload } satisfies WorkerResponse);
+  } catch (err) {
+    (self as unknown as Worker).postMessage({
+      id: req?.id ?? -1,
+      ok: false,
+      error: err instanceof Error ? err.message : String(err),
+    } satisfies WorkerResponse);
+  }
+};
