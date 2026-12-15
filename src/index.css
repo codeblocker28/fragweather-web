@@ -24,12 +24,12 @@
   --active: #313131;
   --line: rgba(255, 255, 255, 0.1);
   --ink: #ffffff;
-  --sub: #9b9b9b;
+  --sub: #a1a1aa;
   --accent: #9eb4e8;
   --accent-deep: #3b5284;
   --mist: #dce3f5;
   --grad-from: #ffffff;
-  --grad-to: #9b9b9b;
+  --grad-to: #a1a1aa;
   --glass: rgba(24, 24, 24, 0.72);
   --shadow: 0 24px 64px rgba(0, 0, 0, 0.5);
 }

@@ -124,14 +124,14 @@ describe('alias + concentration resolution', () => {
     expect(swapped?.synergyBoost).toBe(12);
   });
 
-  it('comboFor archetype overlap needs >=2 tokens per side', () => {
+  it('comboFor archetype overlap no longer matches (exact pair only, no foreign leakage)', () => {
     const hit = cal.comboFor(
       { brand: 'Z', name: 'Z1', accords: [{ name: 'pineapple', score: 100 }, { name: 'birch', score: 90 }] },
       { brand: 'Z', name: 'Z2', accords: [{ name: 'saffron', score: 100 }, { name: 'ambergris', score: 80 }] },
     );
-    // ambergris -> amber token; base {pineapple,birch} vs {pineapple,birch,smoky}=2 OK;
-    // top {saffron,amber} vs {saffron,amber,sweet}=2 OK
-    expect(hit?.synergyBoost).toBe(12);
+    // Archetype tokens overlap the curated combo, but without an exact
+    // bottle pair there is no boost/badge/insight — by design.
+    expect(hit).toBeNull();
 
     const miss = cal.comboFor(
       { brand: 'Z', name: 'Z1', accords: [{ name: 'citrus', score: 100 }] },

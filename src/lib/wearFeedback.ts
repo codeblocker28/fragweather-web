@@ -5,7 +5,7 @@ import type { WeightedTerm } from './scoring';
 /**
  * Port of Android `WearFeedback.kt`: stable bottle/family/pair keys and the
  * bounded personal skin/climate bias in [-15, +15], computed purely from
- * local Dexie history (zero network). Exact bottle/pair matches weigh most;
+ * local Dexie history (local only). Exact bottle/pair matches weigh most;
  * the recorded accord family adds a lighter signal; feedback recorded far
  * from today's temperature/humidity band is dampened. Deterministic.
  */

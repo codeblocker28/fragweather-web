@@ -42,4 +42,23 @@ describe('build and PWA artifact hygiene', () => {
       expect(block.startsWith('  Cache-Control: no-cache, no-store, must-revalidate')).toBe(true);
     }
   });
+
+  it('public copy has no offline-process claims, internal hashes, social leftovers, or local paths', () => {
+    const files = ['src/App.tsx', 'src/main.tsx', 'src/index.css', 'index.html', 'src/lib/wearFeedback.ts'];
+    const forbidden: RegExp[] = [
+      /zero[- ]network/i,
+      /100%\s*offline/i,
+      /offline blending/i,
+      /calibration sha-256/i,
+      /linkedin/i,
+      /[Cc]:\\Users/,
+      /[Cc]:\/Users/,
+    ];
+    for (const f of files) {
+      const text = read(f);
+      for (const re of forbidden) {
+        expect(text, `${f} must not match ${re}`).not.toMatch(re);
+      }
+    }
+  });
 });

@@ -131,6 +131,47 @@ describe('community combo synergy in layering', () => {
   });
 });
 
+describe('Liquid Brun + Manta regression (archetype leakage bug)', () => {
+  const liquidBrun = P({
+    name: 'Liquid Brun', brand: 'French Avenue',
+    accords: [A('sweet', 100), A('warm spicy', 97), A('vanilla', 95), A('cinnamon', 70), A('white floral', 44), A('powdery', 44)],
+    notesTop: ['Cinnamon', 'Orange Blossom', 'Cardamom', 'Bergamot'],
+    notesBase: ['Praline', 'Ambroxan', 'Musk', 'Guaiac Wood'],
+    longevity: 3.86, sillage: 2.69,
+  });
+  const manta = P({
+    name: 'Manta', brand: 'Ibraheem AlQurashi',
+    accords: [A('fruity', 100), A('warm spicy', 64), A('leather', 63), A('oud', 59), A('amber', 59), A('tropical', 51)],
+    notesTop: ['Tropical Fruits', 'Saffron', 'Blackcurrant'],
+    notesBase: ['Leather', 'Amber', 'Patchouli', 'Vanilla'],
+    longevity: 4.68, sillage: 3.56,
+  });
+
+  it('Liquid Brun base + Manta topper: physics-only score, both Android warnings, no proven badge or leakage', () => {
+    const r = analyzeLayering(layeringScentFromPerfume(liquidBrun), layeringScentFromPerfume(manta), null, null, 0);
+    // Web slim DB has no note weights (nominal 20): 62 +4 anchor +4 heavy-on-top -10 two-heavy = 60.
+    // Android (real note weights) computes 56 physics +10 synergy on device; slim DB cannot
+    // reproduce that boost without the archetype fallback that caused the leakage bug.
+    expect(r.compatibilityScore).toBe(60);
+    expect(r.verdict).toBe('Experimental');
+    expect(r.warnings).toContain('Heavy-on-top layering can smother the base — try swapping the order.');
+    expect(r.warnings).toContain('Two heavy bases compete instead of blending.');
+    expect(r.communityBadge).toBeNull();
+    expect(r.communityInsight).toBeNull();
+    const allText = JSON.stringify(r);
+    expect(allText).not.toContain('Yara');
+    expect(allText).not.toContain('Powdery musk');
+  });
+
+  it('swapped order (Manta base + Liquid Brun topper) recalculates to Balanced Blend', () => {
+    const r = analyzeLayering(layeringScentFromPerfume(manta), layeringScentFromPerfume(liquidBrun), null, null, 0);
+    expect(r.verdict).toBe('Balanced Blend');
+    expect(r.compatibilityScore).toBeGreaterThanOrEqual(62);
+    expect(r.compatibilityScore).toBeLessThan(80);
+    expect(r.communityBadge).toBeNull();
+  });
+});
+
 describe('layeringScentFromPerfume defaults', () => {
   it('attar-looking catalogue rows default to ATTAR + concentration label', () => {
     const s = layeringScentFromPerfume(P({ name: 'Dehn Oud', brand: 'X', accords: [] }));

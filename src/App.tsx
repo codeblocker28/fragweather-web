@@ -179,6 +179,7 @@ function layeringPerfumeOf(p: WebPerfume): LayeringPerfume {
     name: p.name, brand: p.brand, accords: p.accords,
     notesTop: p.notesTop, notesMiddle: p.notesMiddle, notesBase: p.notesBase,
     longevity: p.longevity, sillage: p.sillage,
+    winter: p.winter, spring: p.spring, summer: p.summer, autumn: p.autumn,
   };
 }
 
@@ -1344,6 +1345,15 @@ function StudioView(props: {
   return (
     <div>
       <section className="relative">
+        {/* Readability scrim: keeps hero copy crisp over the bright mist video. */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background:
+              'radial-gradient(ellipse 92% 98% at 18% 45%, rgba(0,0,0,0.74) 0%, rgba(0,0,0,0.54) 52%, rgba(0,0,0,0.18) 72%, rgba(0,0,0,0) 88%), linear-gradient(to right, rgba(0,0,0,0.45) 0%, rgba(0,0,0,0) 62%)',
+          }}
+        />
         <div className="relative z-10 grid items-start gap-8 lg:grid-cols-2">
         <div className="pt-2 lg:pt-10">
           <p className="tnum text-[11px] font-semibold uppercase tracking-[0.22em] text-accent">
@@ -2152,6 +2162,7 @@ function LabSlot(props: {
   wardrobe: WardrobeRecord[];
   cache: Record<number, WebPerfume>;
   ready: boolean;
+  calibration: CommunityCalibration | null;
   onPick: (s: LayeringScent) => void;
   onClear: () => void;
   onChange: (s: LayeringScent) => void;
@@ -2196,6 +2207,7 @@ function LabSlot(props: {
 
   if (props.scent) {
     const s = props.scent;
+    const badge = props.calibration?.badgeFor(s.perfume) ?? null;
     return (
       <section className="lift-card glow-card rounded-card border border-line bg-panel p-4" onPointerMove={trackGlow}>
         <div className="flex items-start justify-between gap-2">
@@ -2203,6 +2215,11 @@ function LabSlot(props: {
             <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-sub">{props.label}</p>
             <h3 className="truncate text-[16px] font-semibold">{scentDisplayName(s)}</h3>
             <p className="truncate text-[12px] text-sub">{s.perfume.brand || '—'}</p>
+            {badge && (
+              <span className="mt-1.5 inline-block rounded-full border border-accent/40 bg-accent/10 px-2.5 py-1 text-[11px] font-semibold text-accent">
+                {badge}
+              </span>
+            )}
           </div>
           <button onClick={props.onClear} aria-label="Clear selection" className="rounded-full border border-line bg-overlay p-1.5 text-sub transition hover:text-ink active:scale-[0.98]">
             <IconX />
@@ -2390,16 +2407,32 @@ function LabTab(props: {
 
   return (
     <div>
-      <p className="tnum text-[11px] font-semibold uppercase tracking-[0.18em] text-accent">Offline blending studio</p>
+      <p className="tnum text-[11px] font-semibold uppercase tracking-[0.18em] text-accent">Weather-tuned Layering Lab</p>
       <h1 className="mt-1.5 text-[30px] font-semibold tracking-tight">Layering Lab</h1>
       <p className="mt-1 max-w-[680px] text-[14px] leading-relaxed text-sub">
-        Pair a base with a topper. Deterministic, zero network, tuned by community calibration
-        {props.calibration ? ` (${props.calibration.bottles.length} bottles · ${props.calibration.combos.length} proven pairs)` : ''}.
+        Pair a base with a topper. Deterministic blends tuned by live weather and community calibration.
       </p>
 
       <div className="mt-5 grid gap-3 lg:grid-cols-2">
-        <LabSlot label="Base · worn first" scent={base} wardrobe={props.wardrobe} cache={props.perfumeCache} ready={props.ready} onPick={setBase} onClear={() => setBase(null)} onChange={setBase} />
-        <LabSlot label="Topper · layered on top" scent={topper} wardrobe={props.wardrobe} cache={props.perfumeCache} ready={props.ready} onPick={setTopper} onClear={() => setTopper(null)} onChange={setTopper} />
+        <LabSlot label="Base · worn first" scent={base} wardrobe={props.wardrobe} cache={props.perfumeCache} ready={props.ready} calibration={props.calibration} onPick={setBase} onClear={() => setBase(null)} onChange={setBase} />
+        <LabSlot label="Topper · layered on top" scent={topper} wardrobe={props.wardrobe} cache={props.perfumeCache} ready={props.ready} calibration={props.calibration} onPick={setTopper} onClear={() => setTopper(null)} onChange={setTopper} />
+      </div>
+
+      <div className="mt-3 flex justify-center">
+        <button
+          disabled={!base || !topper}
+          onClick={() => {
+            if (base && topper) {
+              setBase(topper);
+              setTopper(base);
+              analyze(topper, base);
+            }
+          }}
+          aria-label="Swap base and topper"
+          className="flex items-center gap-1.5 rounded-full border border-line bg-panel px-4 py-2 text-[13px] font-semibold text-sub transition hover:text-ink active:scale-[0.98] disabled:opacity-40"
+        >
+          <span aria-hidden="true">⇅</span> Swap
+        </button>
       </div>
 
       <button
@@ -2684,9 +2717,6 @@ function AboutView(props: {
             <a href="https://github.com/codeblocker28" target="_blank" rel="noreferrer" className="font-medium text-accent hover:underline">
               GitHub · @codeblocker28
             </a>
-            <a href="https://www.linkedin.com/in/md-nazmul-hossain-arnob" target="_blank" rel="noreferrer" className="font-medium text-accent hover:underline">
-              LinkedIn
-            </a>
             <a href="mailto:codeblocker28@gmail.com" className="font-medium text-accent hover:underline">
               codeblocker28@gmail.com
             </a>
@@ -2695,10 +2725,7 @@ function AboutView(props: {
             </a>
           </div>
           <p className="tnum mt-5 text-[11px] leading-relaxed text-sub">
-            Version 1.1.0 · Offline catalogue: 140,228 fragrances · Weather: Open-Meteo
-          </p>
-          <p className="tnum mt-2 text-[11px] leading-relaxed text-sub">
-            Calibration SHA-256 · 202f8cac…0211 · 233 bottles · 253 proven pairs
+            Version 1.1.0 · Browser-cached catalogue: 140,228 fragrances · Weather: Open-Meteo
           </p>
         </aside>
       </div>

@@ -3,15 +3,17 @@ import type { CommunityCalibration } from './communityCalibration';
 
 /**
  * TypeScript port of Android `LayeringEngine.kt` (v1.1.0) — deterministic,
- * zero-network pairing analysis. Same constants, same warning copy, same
+ * local-only pairing analysis. Same constants, same warning copy, same
  * verdict thresholds: the same pair + weather yields the same result.
  *
  * Convention: `base` is worn first (heavier/longer-lasting or attar/oil),
  * `top` is layered on top (brighter/lighter spray).
  *
  * Web adaptation: catalogue note weights were dropped in the slim web DB,
- * so note names carry a nominal score of 100 in term maps (Android uses
- * real note scores). Accords keep real weights.
+ * so note names carry a nominal score of 20 in term maps (Android uses
+ * real note scores; 20 keeps fresh/deep strengths in Android-realistic
+ * ranges instead of saturating the 35/60 thresholds at 100). Accords
+ * keep real weights.
  */
 export interface LayeringPerfume {
   name: string;
@@ -22,6 +24,11 @@ export interface LayeringPerfume {
   notesBase: Array<WeightedTerm | string>;
   longevity: number; // 0..5 avg (0 = unknown -> effective defaults apply)
   sillage: number;
+  // Season votes when sourced from the catalogue (community badge pill).
+  winter?: number;
+  spring?: number;
+  summer?: number;
+  autumn?: number;
 }
 
 export type WardrobeFormatName = 'SPRAY' | 'ATTAR';
@@ -118,7 +125,7 @@ const MIN_TERM_SCORE = 8;
 
 type TermMap = Map<string, number>;
 
-const toTerm = (t: WeightedTerm | string): WeightedTerm => (typeof t === 'string' ? { name: t, score: 100 } : t);
+const toTerm = (t: WeightedTerm | string): WeightedTerm => (typeof t === 'string' ? { name: t, score: 20 } : t);
 
 function norm(name: string): string {
   return name.replace(/^[\s\u00A0\u200B\uFEFF]+|[\s\u00A0\u200B\uFEFF]+$/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
