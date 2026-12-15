@@ -1,7 +1,9 @@
 node_modules/
 dist/
 dev-dist/
+# Raw catalogue DB is a local build artifact; the compressed build is tracked
+# (8.5 MB, well under Cloudflare Pages' 25 MiB limit) so Pages builds from a
+# fresh clone include the catalogue with zero extra steps.
 public/data/perfumes.db
-public/data/perfumes.db.gz
 *.local
 .DS_Store

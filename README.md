@@ -51,9 +51,11 @@ the Android catalogue:
 npm run prepare-db   # reads C:\Projects\FragWeather\app\src\main\assets\perfumes.db
 ```
 
-`public/data/perfumes.db(.gz)` are git-ignored build artifacts — regenerate
-them with the script above (pass a different source path as an argument if
-needed). `public/data/community_calibration.json` is tracked and precached by
+`public/data/perfumes.db` is a git-ignored local build artifact, while the
+compressed `public/data/perfumes.db.gz` (8.5 MB) is tracked so Cloudflare
+Pages builds from a fresh clone include the catalogue with zero extra steps.
+Regenerate both with the script above whenever the source catalogue changes.
+`public/data/community_calibration.json` is tracked and precached by
 the service worker.
 
 ## Develop
