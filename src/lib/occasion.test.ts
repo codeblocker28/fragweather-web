@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { blendedTotal, formatDelta, occasionFit, occasionSubtitle, subLabelForCard } from './occasion';
+import { blendedTotal, formatDelta, occasionFit, occasionSubtitle, subLabelForCard, suitabilityBarLabel } from './occasion';
 import type { WeightedTerm } from './scoring';
 
 const acc = (...pairs: [string, number][]): WeightedTerm[] => pairs.map(([name, score]) => ({ name, score }));
@@ -133,5 +133,11 @@ describe('occasion delta subtitle (Android format)', () => {
     expect(subLabelForCard(null, 0, 'fruity')).toBe('Top accord · Fruity');
     expect(subLabelForCard(null, 0, 'musky')).toBe('Top accord · Musky');
     expect(subLabelForCard(null, 0, '')).toBe('');
+  });
+
+  it('runner-up bar right label mirrors suitability, never accord weight 100', () => {
+    expect(suitabilityBarLabel(67)).toBe('67%');
+    expect(suitabilityBarLabel(42)).toBe('42%');
+    expect(suitabilityBarLabel(null)).toBe('—');
   });
 });

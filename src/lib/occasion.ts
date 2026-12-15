@@ -71,6 +71,15 @@ export function subLabelForCard(occasionLabel: string | null, occasionDelta: num
   return cap ? `Top accord · ${cap}` : '';
 }
 
+/**
+ * Right-end label above the runner-up suitability bar: the same
+ * occasion-adjusted percentage the bar itself renders (never the top
+ * accord's raw weight, which read as a misleading "100").
+ */
+export function suitabilityBarLabel(displayTotal: number | null): string {
+  return displayTotal !== null ? `${displayTotal}%` : '—';
+}
+
 export function occasionFit(
   occasion: OccasionId,
   perfume: OccasionPerfume | null,

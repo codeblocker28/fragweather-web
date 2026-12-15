@@ -93,6 +93,7 @@ import {
   occasionFit,
   occasionSubtitle,
   subLabelForCard,
+  suitabilityBarLabel,
   type OccasionFitResult,
   type OccasionId,
 } from './lib/occasion';
@@ -1649,20 +1650,20 @@ function RankedCard({
         <div className="mt-3 pl-10 pr-1">
           <div className="flex items-baseline justify-between text-[11px] text-sub">
             <span>{subLabelForCard(item.occasionLabel, item.occasionDelta, top.name)}</span>
-            <span className="tnum">{top.score}</span>
+            <span className="tnum">{suitabilityBarLabel(displayTotal)}</span>
           </div>
           <div
             role="progressbar"
             aria-label="Suitability"
             aria-valuemin={0}
             aria-valuemax={100}
-            aria-valuenow={displayTotal ?? top.score}
+            aria-valuenow={displayTotal ?? 0}
             className="mt-1 h-1.5 overflow-hidden rounded-full bg-overlay"
           >
             <div
               className="h-full rounded-full bg-accent"
               style={{
-                width: `${displayTotal ?? top.score}%`,
+                width: `${displayTotal ?? 0}%`,
                 transition: 'width 280ms cubic-bezier(0.22, 1, 0.36, 1)',
               }}
             />
