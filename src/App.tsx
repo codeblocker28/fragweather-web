@@ -77,10 +77,12 @@ import {
 import {
   bottleBias,
   getAllWearFeedback,
+  latestBottleRating,
+  latestPairRating,
   pairBias,
-  recordBottleFeedback,
-  recordPairFeedback,
   resetWearFeedback,
+  toggleBottleFeedback,
+  togglePairFeedback,
   type FeedbackPerfume,
   type WearFeedbackRecord,
 } from './lib/wearFeedback';
@@ -88,7 +90,10 @@ import { atomizer, paletteForAccords } from './lib/atomizer';
 import {
   OCCASIONS,
   blendedTotal,
+  formatDelta,
   occasionFit,
+  occasionSubtitle,
+  subLabelForCard,
   type OccasionFitResult,
   type OccasionId,
 } from './lib/occasion';
@@ -113,6 +118,8 @@ interface Scored {
   displayTotal: number | null;
   occasionFit: OccasionFitResult | null;
   occasionLabel: string | null;
+  occasionDelta: number;
+  wearRating: 1 | -1 | 0;
 }
 
 const DHAKA = { latitude: 23.81, longitude: 90.41 };
@@ -243,11 +250,18 @@ function SectionTitle({ children }: { children: ReactNode }) {
   );
 }
 
-/** "How did it wear?" thumbs row (local only feedback). */
-export function WearFeedbackPills({ onFeedback }: { onFeedback: (rating: 1 | -1) => void }) {
+/** "How did it wear?" thumbs row (local only feedback, toggleable). */
+export function WearFeedbackPills({
+  onFeedback,
+  selected,
+}: {
+  onFeedback: (rating: 1 | -1) => void;
+  selected?: 1 | -1 | 0;
+}) {
   const [given, setGiven] = useState<0 | 1 | -1>(0);
+  const active = selected !== undefined ? selected : given;
   const pick = (r: 1 | -1) => {
-    setGiven(r);
+    if (selected === undefined) setGiven(given === r ? 0 : r);
     onFeedback(r);
   };
   return (
@@ -256,8 +270,9 @@ export function WearFeedbackPills({ onFeedback }: { onFeedback: (rating: 1 | -1)
       <button
         onClick={() => pick(1)}
         aria-label="Worked well"
+        aria-pressed={active === 1}
         className={`rounded-full border px-3 py-1.5 text-[12px] font-semibold transition active:scale-[0.98] ${
-          given === 1 ? 'border-accent bg-accent text-canvas' : 'border-line bg-panel text-ink/75 hover:border-accent/50'
+          active === 1 ? 'border-accent bg-accent text-canvas' : 'border-line bg-panel text-ink/75 hover:border-accent/50'
         }`}
       >
         👍 Worked
@@ -265,8 +280,9 @@ export function WearFeedbackPills({ onFeedback }: { onFeedback: (rating: 1 | -1)
       <button
         onClick={() => pick(-1)}
         aria-label="Too heavy"
+        aria-pressed={active === -1}
         className={`rounded-full border px-3 py-1.5 text-[12px] font-semibold transition active:scale-[0.98] ${
-          given === -1 ? 'border-accent bg-accent text-canvas' : 'border-line bg-panel text-ink/75 hover:border-accent/50'
+          active === -1 ? 'border-accent bg-accent text-canvas' : 'border-line bg-panel text-ink/75 hover:border-accent/50'
         }`}
       >
         👎 Too heavy
@@ -644,8 +660,9 @@ export default function App() {
       const terms = (perfume ? perfume.accords : parseWeighted(record.customAccords))
         .slice(0, 4)
         .map((a) => a.name.toLowerCase());
+      const like = feedbackLikeOf(record, perfume);
       const bias = effectiveWeather
-        ? bottleBias(wearFeedback, feedbackLikeOf(record, perfume), effectiveWeather.apparentTemperatureC, effectiveWeather.humidityPercent)
+        ? bottleBias(wearFeedback, like, effectiveWeather.apparentTemperatureC, effectiveWeather.humidityPercent)
         : 0;
       const breakdown = effectiveWeather
         ? scoreWardrobe(record, perfume, effectiveWeather, new Date(), calibration, bias)
@@ -662,7 +679,9 @@ export default function App() {
           : null;
       const displayTotal = breakdown ? (fit ? blendedTotal(breakdown.total, fit.fit) : breakdown.total) : null;
       const occasionLabel = fit ? (OCCASIONS.find((o) => o.id === occasion)?.label ?? null) : null;
-      return { record, perfume, breakdown, terms, displayTotal, occasionFit: fit, occasionLabel };
+      const occasionDelta = fit && breakdown && displayTotal !== null ? displayTotal - breakdown.total : 0;
+      const wearRating = latestBottleRating(wearFeedback, like);
+      return { record, perfume, breakdown, terms, displayTotal, occasionFit: fit, occasionLabel, occasionDelta, wearRating };
     });
     items.sort((a, b) => {
       const ta = a.displayTotal ?? -1;
@@ -782,9 +801,15 @@ export default function App() {
 
   const onBottleFeedback = useCallback(
     async (s: Scored, rating: 1 | -1) => {
-      await recordBottleFeedback(feedbackLikeOf(s.record, s.perfume), rating, effectiveWeather);
+      const action = await toggleBottleFeedback(feedbackLikeOf(s.record, s.perfume), rating, effectiveWeather);
       await reloadWearFeedback();
-      showToast(rating > 0 ? 'Noted. Your scores will adapt. 👍' : 'Noted. We will go lighter next time.');
+      showToast(
+        action === 'removed'
+          ? 'Feedback cleared.'
+          : rating > 0
+            ? 'Logged. Similar weather gets a boost.'
+            : 'Logged. Similar weather gets tempered.',
+      );
     },
     [effectiveWeather, reloadWearFeedback, showToast],
   );
@@ -912,7 +937,7 @@ export default function App() {
       </header>
 
       <main className="relative z-[1] mx-auto w-full max-w-6xl px-4 pb-16 pt-24 sm:px-6 sm:pt-28">
-        <div key={`${view}|${occasion}|${mood}`} className="view-slide" style={{ '--dir-x': dirX } as React.CSSProperties}>
+        <div key={view} className="view-slide" style={{ '--dir-x': dirX } as React.CSSProperties}>
         {view === 'studio' && (
           <StudioView
             weather={effectiveWeather}
@@ -1478,9 +1503,18 @@ function FeaturedCard({
           <p className="truncate text-[14px] text-sub">
             {record.brand || 'Custom scent'} · {record.format === 'ATTAR' ? 'Attar / Oil' : 'Spray'} · {record.concentration}
           </p>
-          {badge && (
-            <span className="mt-3 inline-block rounded-full bg-accent px-2.5 py-1 text-[11px] font-semibold text-canvas">
-              {badge}
+          {(badge || item.occasionLabel) && (
+            <span className="mt-3 flex flex-wrap gap-1.5">
+              {badge && (
+                <span className="inline-block rounded-full bg-accent px-2.5 py-1 text-[11px] font-semibold text-canvas">
+                  {badge}
+                </span>
+              )}
+              {item.occasionLabel && (
+                <span className="tnum inline-block rounded-full border border-line bg-panel px-2.5 py-1 text-[11px] font-semibold text-sub">
+                  {item.occasionLabel} {formatDelta(item.occasionDelta)}
+                </span>
+              )}
             </span>
           )}
           {weather && (
@@ -1501,7 +1535,7 @@ function FeaturedCard({
         </div>
         <ScoreRing value={displayTotal} size={112} />
       </div>
-      <WearFeedbackPills key={record.id ?? record.name} onFeedback={onFeedback} />
+      <WearFeedbackPills key={record.id ?? record.name} selected={item.wearRating} onFeedback={onFeedback} />
     </article>
   );
 }
@@ -1543,8 +1577,8 @@ function RankedCard({
           </span>
         )}
         {occasionLabel && (
-          <span className="shrink-0 rounded-full border border-line bg-panel px-2 py-1 text-[10px] font-semibold text-sub">
-            {occasionLabel}
+          <span className="tnum shrink-0 rounded-full border border-line bg-panel px-2 py-1 text-[10px] font-semibold text-sub">
+            {occasionLabel} {formatDelta(item.occasionDelta)}
           </span>
         )}
         {onDelete && (
@@ -1563,7 +1597,7 @@ function RankedCard({
       {top && (
         <div className="mt-3 pl-10 pr-1">
           <div className="flex items-baseline justify-between text-[11px] text-sub">
-            <span>{cap(top.name)}</span>
+            <span>{subLabelForCard(item.occasionLabel, item.occasionDelta, top.name)}</span>
             <span className="tnum">{top.score}</span>
           </div>
           <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-overlay">
@@ -1704,6 +1738,10 @@ function HitCard(props: {
 }) {
   const { hit } = props;
   const pct = todayScore(hit, props.weather, props.calibration, props.occasion);
+  const delta =
+    pct !== null && props.occasion !== 'ALL' && props.weather
+      ? pct - score(hit, props.weather, new Date(), props.calibration).total
+      : 0;
   return (
     <article
       onClick={props.onOpen}
@@ -1717,7 +1755,7 @@ function HitCard(props: {
             <h3 className="min-w-0 truncate text-[16px] font-semibold">{hit.name}</h3>
             {pct !== null && (
               <span className="tnum shrink-0 rounded-full bg-accent px-2.5 py-1 text-[11px] font-semibold text-canvas">
-                {pct}% today{props.occasion !== 'ALL' ? ` · ${OCCASIONS.find((o) => o.id === props.occasion)?.label ?? ''}` : ''}
+                {pct}% today{props.occasion !== 'ALL' ? ` · ${OCCASIONS.find((o) => o.id === props.occasion)?.label ?? ''} ${formatDelta(delta)}` : ''}
               </span>
             )}
           </div>
@@ -2340,16 +2378,27 @@ function LabTab(props: {
           <div className="mt-5 flex flex-wrap items-center gap-2">
             <WearFeedbackPills
               key={`${result.base.perfume.name}|${result.top.perfume.name}`}
+              selected={latestPairRating(
+                props.wearFeedback,
+                { name: result.base.perfume.name, brand: result.base.perfume.brand, accords: result.base.perfume.accords },
+                { name: result.top.perfume.name, brand: result.top.perfume.brand, accords: result.top.perfume.accords },
+              )}
               onFeedback={(rating) => {
                 void (async () => {
-                  await recordPairFeedback(
+                  const action = await togglePairFeedback(
                     { name: result.base.perfume.name, brand: result.base.perfume.brand, accords: result.base.perfume.accords },
                     { name: result.top.perfume.name, brand: result.top.perfume.brand, accords: result.top.perfume.accords },
                     rating,
                     props.weather,
                   );
                   await props.onWearFeedbackChange();
-                  props.notify(rating > 0 ? 'Noted. This pairing gets a personal boost. 👍' : 'Noted. We will temper this pairing.');
+                  props.notify(
+                    action === 'removed'
+                      ? 'Pair feedback cleared.'
+                      : rating > 0
+                        ? 'Pair logged. Similar weather gets a boost.'
+                        : 'Pair logged. Similar weather gets tempered.',
+                  );
                 })();
               }}
             />
@@ -2563,6 +2612,7 @@ function BreakdownBlock({
   onOccasionChange,
   mood,
   onMoodChange,
+  moodLine,
 }: {
   breakdown: ScoreBreakdown;
   weather: Weather | null;
@@ -2572,6 +2622,7 @@ function BreakdownBlock({
   onOccasionChange?: (o: OccasionId) => void;
   mood?: MoodFilterId;
   onMoodChange?: (m: MoodFilterId) => void;
+  moodLine?: string | null;
 }) {
   return (
     <section className="mt-4 rounded-card border border-line bg-panel p-5">
@@ -2586,9 +2637,16 @@ function BreakdownBlock({
           </p>
           {occasion && (
             <p className="mt-1 text-[12px] font-medium text-accent">
-              {occasion === 'ALL' ? 'Balanced across occasions' : (occasionFitResult?.reason ?? '')}
+              {occasion === 'ALL'
+                ? 'Balanced across occasions'
+                : occasionSubtitle(
+                    OCCASIONS.find((o) => o.id === occasion)?.label ?? occasion,
+                    (displayTotal ?? breakdown.total) - breakdown.total,
+                    occasionFitResult?.reason ?? '',
+                  )}
             </p>
           )}
+          {moodLine && <p className="mt-0.5 text-[12px] text-sub">{moodLine}</p>}
           <div className="mt-3 space-y-2.5">
             <Bar label="Seasonal votes (40%)" value={breakdown.seasonal} />
             <Bar label="Accord physics (35%)" value={breakdown.accordPhysics} />
@@ -2795,6 +2853,25 @@ function DetailSheet(props: {
       : null;
   const detailDisplayTotal =
     breakdown && detailFit ? blendedTotal(breakdown.total, detailFit.fit) : (breakdown?.total ?? null);
+  const moodLine = (() => {
+    if (mood === 'ALL' || !weather) return null;
+    const termsNow = (
+      detail.kind === 'custom' ? parseWeighted(detail.record.customAccords) : (perfume?.accords ?? [])
+    )
+      .slice(0, 4)
+      .map((a) => a.name.toLowerCase());
+    const matches = moodMatches(
+      mood,
+      {
+        accordTerms: termsNow,
+        accordPhysics: breakdown?.accordPhysics ?? 0,
+        format: detail.kind === 'custom' ? detail.record.format : format,
+      },
+      weather,
+    );
+    const label = MOOD_FILTERS.find((m) => m.id === mood)?.label ?? mood;
+    return matches ? `Matches ${label} mood today` : `Outside ${label} mood today`;
+  })();
   const title = detail.kind === 'custom' ? detail.record.name : (perfume?.name ?? 'Fragrance');
   const badge = perfume ? (calibration?.badgeFor(perfume) ?? null) : null;
   const dayNightTotal = perfume ? perfume.day + perfume.night : 0;
@@ -2831,6 +2908,7 @@ function DetailSheet(props: {
               onOccasionChange={onOccasionChange}
               mood={mood}
               onMoodChange={onMoodChange}
+              moodLine={moodLine}
             />
           )}
           {detailFit && (
@@ -2904,6 +2982,7 @@ function DetailSheet(props: {
               onOccasionChange={onOccasionChange}
               mood={mood}
               onMoodChange={onMoodChange}
+              moodLine={moodLine}
             />
           )}
           {detailFit && (

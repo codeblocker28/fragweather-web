@@ -9,7 +9,9 @@ import {
   bottleBias,
   bottleKey,
   familyKey,
+  latestBottleRating,
   pairBias,
+  planBottleToggle,
   type WearFeedbackRecord,
 } from './wearFeedback';
 
@@ -105,5 +107,49 @@ describe('pairBias', () => {
     ];
     // primaryKey == topKey -> single-bottle weight 1.0 (not exact-pair 3.0)
     expect(pairBias(feedback, base, top, 24, 60)).toBe(1);
+  });
+});
+
+describe('wear feedback toggle (persist, shift, clear)', () => {
+  const brun = {
+    name: 'Liquid Brun',
+    brand: 'French Avenue',
+    accords: [{ name: 'sweet', score: 100 }],
+  };
+  const wx = { apparentTemperatureC: 24, humidityPercent: 60 };
+
+  it('Worked adds an in-band record and shifts bias by +2 (bottle weight)', () => {
+    const plan = planBottleToggle([], brun, 1, wx, 1000);
+    expect(plan.action).toBe('added');
+    expect(plan.records).toHaveLength(1);
+    expect(plan.records[0].realFeelC).toBe(24);
+    expect(plan.records[0].humidity).toBe(60);
+    expect(bottleBias(plan.records, brun, 24, 60)).toBe(2);
+    expect(latestBottleRating(plan.records, brun)).toBe(1);
+  });
+
+  it('tapping Worked again toggles it off and bias returns to 0', () => {
+    const first = planBottleToggle([], brun, 1, wx, 1000);
+    const second = planBottleToggle(first.records, brun, 1, wx, 2000);
+    expect(second.action).toBe('removed');
+    expect(second.records).toHaveLength(0);
+    expect(bottleBias(second.records, brun, 24, 60)).toBe(0);
+    expect(latestBottleRating(second.records, brun)).toBe(0);
+  });
+
+  it('Too heavy after Worked stacks to net 0, then toggles off alone', () => {
+    const worked = planBottleToggle([], brun, 1, wx, 1000);
+    const heavy = planBottleToggle(worked.records, brun, -1, wx, 2000);
+    expect(heavy.action).toBe('added');
+    expect(bottleBias(heavy.records, brun, 24, 60)).toBe(0); // +2 and -2
+    expect(latestBottleRating(heavy.records, brun)).toBe(-1);
+    const cleared = planBottleToggle(heavy.records, brun, -1, wx, 3000);
+    expect(cleared.action).toBe('removed');
+    expect(bottleBias(cleared.records, brun, 24, 60)).toBe(2); // worked remains
+  });
+
+  it('out-of-band weather dampens the same tap to +1 (0.5 band)', () => {
+    const plan = planBottleToggle([], brun, 1, { apparentTemperatureC: 34, humidityPercent: 60 }, 1000);
+    expect(bottleBias(plan.records, brun, 24, 60)).toBe(1); // 2.0 * 0.5
   });
 });

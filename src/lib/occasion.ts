@@ -44,6 +44,33 @@ export function blendedTotal(weatherTotal: number, fit: number): number {
   return Math.max(0, Math.min(100, Math.round(0.7 * weatherTotal + 0.3 * fit)));
 }
 
+/** Android delta sign format: +7 / −7 (U+2212) / ±0. */
+export function formatDelta(delta: number): string {
+  if (delta > 0) return `+${delta}`;
+  if (delta < 0) return `−${-delta}`;
+  return '±0';
+}
+
+/**
+ * Detail subtitle, Android format:
+ * "Office fit −7 pts · soft 2.7/5 sillage keeps it office-close"
+ * (ALL is handled by callers showing "Balanced across occasions").
+ */
+export function occasionSubtitle(label: string, delta: number, reason: string): string {
+  const base = `${label} fit ${formatDelta(delta)} pts`;
+  return reason ? `${base} · ${reason}` : base;
+}
+
+/**
+ * Runner-up shelf sub-label: live occasion delta when an occasion is
+ * active, otherwise the bottle's real top accord (never a hardcoded term).
+ */
+export function subLabelForCard(occasionLabel: string | null, occasionDelta: number, topAccord: string): string {
+  if (occasionLabel) return `${occasionLabel} ${formatDelta(occasionDelta)}`;
+  const cap = topAccord ? topAccord.charAt(0).toUpperCase() + topAccord.slice(1) : '';
+  return cap ? `Top accord · ${cap}` : '';
+}
+
 export function occasionFit(
   occasion: OccasionId,
   perfume: OccasionPerfume | null,

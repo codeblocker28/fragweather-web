@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { blendedTotal, occasionFit } from './occasion';
+import { blendedTotal, formatDelta, occasionFit, occasionSubtitle, subLabelForCard } from './occasion';
 import type { WeightedTerm } from './scoring';
 
 const acc = (...pairs: [string, number][]): WeightedTerm[] => pairs.map(([name, score]) => ({ name, score }));
@@ -93,5 +93,45 @@ describe('occasionFit PARTY', () => {
       calm,
     );
     expect(f.fit).toBe(92); // 50 +16 sillage +6 longevity +10 bold accords +10 night
+  });
+});
+
+describe('occasion delta subtitle (Android format)', () => {
+  const liquidBrun = {
+    sillage: 2.6896,
+    longevity: 3.8602,
+    day: 4124,
+    night: 8917,
+  };
+  const brunAccords = [
+    { name: 'sweet', score: 100 },
+    { name: 'warm spicy', score: 97 },
+    { name: 'vanilla', score: 95 },
+    { name: 'cinnamon', score: 70 },
+  ];
+
+  it('Liquid Brun Office: fit 54, blended 72 from weather 80, delta −8 with Android reason', () => {
+    const f = occasionFit('OFFICE', liquidBrun, brunAccords, false, calm);
+    expect(f.fit).toBe(54); // 50 +12 sillage<=2.8 -8 night-leaning dayShare
+    expect(f.reason).toBe('soft 2.7/5 sillage keeps it office-close');
+    const blended = blendedTotal(80, f.fit);
+    expect(blended).toBe(72);
+    expect(occasionSubtitle('Office', blended - 80, f.reason)).toBe(
+      'Office fit −8 pts · soft 2.7/5 sillage keeps it office-close',
+    );
+  });
+
+  it('formats delta signs like Android (+7 / −7 / ±0)', () => {
+    expect(formatDelta(7)).toBe('+7');
+    expect(formatDelta(-7)).toBe('−7');
+    expect(formatDelta(0)).toBe('±0');
+    expect(occasionSubtitle('Party', 3, '')).toBe('Party fit +3 pts');
+  });
+
+  it('runner-up sub-label: occasion delta wins, else real top accord', () => {
+    expect(subLabelForCard('Office', -8, 'fruity')).toBe('Office −8');
+    expect(subLabelForCard(null, 0, 'fruity')).toBe('Top accord · Fruity');
+    expect(subLabelForCard(null, 0, 'musky')).toBe('Top accord · Musky');
+    expect(subLabelForCard(null, 0, '')).toBe('');
   });
 });

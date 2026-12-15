@@ -150,3 +150,133 @@ export async function recordPairFeedback(
 export async function resetWearFeedback(): Promise<void> {
   await db.wearFeedback.clear();
 }
+
+// ---------------------------------------------------------------------------
+// Toggle semantics: tapping the same rating again clears that feedback.
+// ---------------------------------------------------------------------------
+
+/** Latest bottle rating in history (by timestamp), or 0 when none. */
+export function latestBottleRating(records: WearFeedbackRecord[], perfume: FeedbackPerfume): 1 | -1 | 0 {
+  const key = bottleKeyOf(perfume);
+  let best: WearFeedbackRecord | null = null;
+  for (const r of records) {
+    if (r.primaryKey !== key) continue;
+    if (!best || r.createdAt >= best.createdAt) best = r;
+  }
+  return best ? best.rating : 0;
+}
+
+/** Latest pair rating in history (either order), or 0 when none. */
+export function latestPairRating(
+  records: WearFeedbackRecord[],
+  base: FeedbackPerfume,
+  top: FeedbackPerfume,
+): 1 | -1 | 0 {
+  const bk = bottleKeyOf(base);
+  const tk = bottleKeyOf(top);
+  let best: WearFeedbackRecord | null = null;
+  for (const r of records) {
+    const fwd = r.primaryKey === bk && r.secondaryKey === tk;
+    const rev = r.primaryKey === tk && r.secondaryKey === bk;
+    if (!fwd && !rev) continue;
+    if (!best || r.createdAt >= best.createdAt) best = r;
+  }
+  return best ? best.rating : 0;
+}
+
+export interface TogglePlan {
+  records: WearFeedbackRecord[];
+  action: 'added' | 'removed';
+  added?: WearFeedbackRecord;
+  removedId?: number;
+}
+
+/**
+ * Pure toggle planner (unit-testable without IndexedDB): if the latest
+ * matching record already carries the clicked rating, remove it;
+ * otherwise append a new record stamped with the current weather bucket.
+ */
+export function planBottleToggle(
+  records: WearFeedbackRecord[],
+  perfume: FeedbackPerfume,
+  rating: 1 | -1,
+  weather: FeedbackWeather | null,
+  now: number,
+): TogglePlan {
+  const key = bottleKeyOf(perfume);
+  let latest: WearFeedbackRecord | null = null;
+  for (const r of records) {
+    if (r.primaryKey !== key) continue;
+    if (!latest || r.createdAt >= latest.createdAt) latest = r;
+  }
+  if (latest && latest.rating === rating) {
+    return {
+      records: records.filter((r) => r !== latest),
+      action: 'removed',
+      removedId: latest.id,
+    };
+  }
+  const maxId = records.reduce((m, r) => Math.max(m, r.id ?? 0), 0);
+  const added: WearFeedbackRecord = {
+    id: maxId + 1,
+    primaryKey: key,
+    secondaryKey: familyKey(familyOf(perfume)),
+    realFeelC: weather?.apparentTemperatureC ?? 24,
+    humidity: weather?.humidityPercent ?? 65,
+    isDay: weather?.isDay ?? true,
+    rating,
+    createdAt: now,
+  };
+  return { records: [...records, added], action: 'added', added };
+}
+
+/** Toggle bottle feedback in Dexie; returns what happened for UI messaging. */
+export async function toggleBottleFeedback(
+  perfume: FeedbackPerfume,
+  rating: 1 | -1,
+  weather: FeedbackWeather | null,
+): Promise<'added' | 'removed'> {
+  const all = await getAllWearFeedback();
+  const plan = planBottleToggle(all, perfume, rating, weather, Date.now());
+  if (plan.action === 'removed') {
+    if (plan.removedId != null) await db.wearFeedback.delete(plan.removedId);
+    return 'removed';
+  }
+  if (plan.added) {
+    const { id: _ignored, ...rest } = plan.added;
+    await db.wearFeedback.add(rest);
+  }
+  return 'added';
+}
+
+/** Toggle pair feedback in Dexie (latest pair record compared either order). */
+export async function togglePairFeedback(
+  base: FeedbackPerfume,
+  top: FeedbackPerfume,
+  rating: 1 | -1,
+  weather: FeedbackWeather | null,
+): Promise<'added' | 'removed'> {
+  const all = await getAllWearFeedback();
+  const bk = bottleKeyOf(base);
+  const tk = bottleKeyOf(top);
+  let latest: WearFeedbackRecord | null = null;
+  for (const r of all) {
+    const fwd = r.primaryKey === bk && r.secondaryKey === tk;
+    const rev = r.primaryKey === tk && r.secondaryKey === bk;
+    if (!fwd && !rev) continue;
+    if (!latest || r.createdAt >= latest.createdAt) latest = r;
+  }
+  if (latest && latest.rating === rating) {
+    if (latest.id != null) await db.wearFeedback.delete(latest.id);
+    return 'removed';
+  }
+  await addWearFeedback({
+    primaryKey: bk,
+    secondaryKey: tk,
+    realFeelC: weather?.apparentTemperatureC ?? 24,
+    humidity: weather?.humidityPercent ?? 65,
+    isDay: weather?.isDay ?? true,
+    rating,
+  });
+  return 'added';
+}
