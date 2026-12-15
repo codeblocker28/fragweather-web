@@ -112,6 +112,7 @@ interface Scored {
   terms: string[];
   displayTotal: number | null;
   occasionFit: OccasionFitResult | null;
+  occasionLabel: string | null;
 }
 
 const DHAKA = { latitude: 23.81, longitude: 90.41 };
@@ -660,7 +661,8 @@ export default function App() {
             )
           : null;
       const displayTotal = breakdown ? (fit ? blendedTotal(breakdown.total, fit.fit) : breakdown.total) : null;
-      return { record, perfume, breakdown, terms, displayTotal, occasionFit: fit };
+      const occasionLabel = fit ? (OCCASIONS.find((o) => o.id === occasion)?.label ?? null) : null;
+      return { record, perfume, breakdown, terms, displayTotal, occasionFit: fit, occasionLabel };
     });
     items.sort((a, b) => {
       const ta = a.displayTotal ?? -1;
@@ -1029,6 +1031,8 @@ export default function App() {
           calibration={calibration}
           occasion={occasion}
           onOccasionChange={setOccasion}
+          mood={mood}
+          onMoodChange={setMood}
           wearFeedback={wearFeedback}
           onClose={() => setDetail(null)}
           onWardrobeChanged={async () => {
@@ -1515,7 +1519,7 @@ function RankedCard({
   onDelete?: () => void;
   wide?: boolean;
 }) {
-  const { record, breakdown, perfume, displayTotal } = item;
+  const { record, breakdown, perfume, displayTotal, occasionLabel } = item;
   const accords = perfume ? perfume.accords : parseWeighted(record.customAccords);
   const top = accords[0];
   return (
@@ -1536,6 +1540,11 @@ function RankedCard({
         {displayTotal !== null && (
           <span className="tnum shrink-0 rounded-full bg-accent px-2.5 py-1 text-[12px] font-semibold text-canvas">
             {displayTotal}%
+          </span>
+        )}
+        {occasionLabel && (
+          <span className="shrink-0 rounded-full border border-line bg-panel px-2 py-1 text-[10px] font-semibold text-sub">
+            {occasionLabel}
           </span>
         )}
         {onDelete && (
@@ -1708,7 +1717,7 @@ function HitCard(props: {
             <h3 className="min-w-0 truncate text-[16px] font-semibold">{hit.name}</h3>
             {pct !== null && (
               <span className="tnum shrink-0 rounded-full bg-accent px-2.5 py-1 text-[11px] font-semibold text-canvas">
-                {pct}% today
+                {pct}% today{props.occasion !== 'ALL' ? ` · ${OCCASIONS.find((o) => o.id === props.occasion)?.label ?? ''}` : ''}
               </span>
             )}
           </div>
@@ -2552,6 +2561,8 @@ function BreakdownBlock({
   occasion,
   occasionFitResult,
   onOccasionChange,
+  mood,
+  onMoodChange,
 }: {
   breakdown: ScoreBreakdown;
   weather: Weather | null;
@@ -2559,6 +2570,8 @@ function BreakdownBlock({
   occasion?: OccasionId;
   occasionFitResult?: OccasionFitResult | null;
   onOccasionChange?: (o: OccasionId) => void;
+  mood?: MoodFilterId;
+  onMoodChange?: (m: MoodFilterId) => void;
 }) {
   return (
     <section className="mt-4 rounded-card border border-line bg-panel p-5">
@@ -2610,6 +2623,27 @@ function BreakdownBlock({
               </button>
             ))}
           </div>
+          {mood && onMoodChange && (
+            <>
+              <p className="mt-4 text-[11px] font-semibold uppercase tracking-[0.14em] text-sub">Mood</p>
+              <div className="mt-2 flex flex-wrap gap-1.5" role="group" aria-label="Mood for this fragrance">
+                {MOOD_FILTERS.map((m) => (
+                  <button
+                    key={m.id}
+                    onClick={() => onMoodChange(m.id)}
+                    aria-pressed={mood === m.id}
+                    className={`rounded-full border px-2.5 py-1 text-[11px] font-semibold transition duration-300 ease-studio active:scale-[0.98] ${
+                      mood === m.id
+                        ? 'border-accent bg-accent text-canvas'
+                        : 'border-line bg-panel text-sub hover:text-ink'
+                    }`}
+                  >
+                    {m.label}
+                  </button>
+                ))}
+              </div>
+            </>
+          )}
         </div>
       )}
     </section>
@@ -2624,11 +2658,13 @@ function DetailSheet(props: {
   wearFeedback: WearFeedbackRecord[];
   occasion: OccasionId;
   onOccasionChange: (o: OccasionId) => void;
+  mood: MoodFilterId;
+  onMoodChange: (m: MoodFilterId) => void;
   onClose: () => void;
   onWardrobeChanged: () => Promise<void>;
   notify: (msg: string) => void;
 }) {
-  const { detail, weather, wardrobe, calibration, wearFeedback, occasion, onOccasionChange } = props;
+  const { detail, weather, wardrobe, calibration, wearFeedback, occasion, onOccasionChange, mood, onMoodChange } = props;
   const [perfume, setPerfume] = useState<WebPerfume | null>(null);
   const [loading, setLoading] = useState(detail.kind === 'catalogue');
   const [currentId, setCurrentId] = useState(detail.kind === 'catalogue' ? detail.id : 0);
@@ -2793,6 +2829,8 @@ function DetailSheet(props: {
               occasion={occasion}
               occasionFitResult={detailFit}
               onOccasionChange={onOccasionChange}
+              mood={mood}
+              onMoodChange={onMoodChange}
             />
           )}
           {detailFit && (
@@ -2826,7 +2864,12 @@ function DetailSheet(props: {
       {!loading && detail.kind === 'catalogue' && perfume && (
         <div>
           <div className="rounded-outer border border-line bg-raised p-5">
-            <p className="tnum text-[11px] font-semibold uppercase tracking-[0.16em] text-accent">{perfume.brand}</p>
+            <div className="flex items-center gap-2">
+              <p className="tnum text-[11px] font-semibold uppercase tracking-[0.16em] text-accent">{perfume.brand}</p>
+              <span className="tnum rounded-full border border-line bg-panel px-2 py-0.5 text-[10px] font-semibold text-sub">
+                {concentration}
+              </span>
+            </div>
             <h3 className="mt-1 text-[26px] font-semibold leading-tight tracking-tight">{perfume.name}</h3>
             <p className="tnum mt-1.5 flex flex-wrap items-center gap-x-1.5 text-[13px] text-sub">
               <IconStar /> {perfume.rating.toFixed(2)} <span>·</span> {fmt(perfume.voteCount)} votes
@@ -2859,6 +2902,8 @@ function DetailSheet(props: {
               occasion={occasion}
               occasionFitResult={detailFit}
               onOccasionChange={onOccasionChange}
+              mood={mood}
+              onMoodChange={onMoodChange}
             />
           )}
           {detailFit && (
