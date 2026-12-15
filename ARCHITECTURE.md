@@ -117,8 +117,8 @@ Operates on the bottle's top accord terms (lowercase substrings) + today's score
 | | Android source | Web build |
 | --- | --- | --- |
 | File | `app/src/main/assets/perfumes.db` | `public/data/perfumes.db` (+ `.gz`) |
-| Size | **114,696,192 bytes** (109.4 MiB) | **17,968,640 bytes** (17.1 MiB) · gz **8,544,363 bytes** (8.1 MiB) |
-| SHA-256 | `b31c0f29…01d9` | `68c2194dac0dcf651e69b375f45523419fc040c97a785a82df4706e66ac80a39` |
+| Size | **114,696,192 bytes** (109.4 MiB) | **18,617,344 bytes** (17.8 MiB) · gz **8,798,992 bytes** (8.4 MiB) |
+| SHA-256 | `b31c0f29…01d9` | `61ebb5735a9f55849a00939503df5a660de1445896b4df0a13f5f881f7698fc8` |
 | Rows | 140,228 perfumes + 140,228 FTS | 140,228 perfumes (no FTS) |
 | `user_version` | 2 | 1 (web schema) |
 | Page size | 4096 | 512, VACUUM, no secondary indexes |

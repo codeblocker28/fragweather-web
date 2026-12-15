@@ -152,11 +152,15 @@ function toHit(row: Record<string, unknown>, termsMap: Map<number, string>): Sea
     summer: row.summer as number,
     autumn: row.autumn as number,
     people: row.people as number,
+    longevity: (row.longevity_x10 as number) / 10,
+    sillage: (row.sillage_x10 as number) / 10,
+    day: (row.day as number) ?? 0,
+    night: (row.night as number) ?? 0,
   };
 }
 
 const HIT_COLS =
-  'p.id, p.name, b.name AS brand, p.year, p.rating_x100, p.vote_count, p.accords, p.winter, p.spring, p.summer, p.autumn, p.people';
+  'p.id, p.name, b.name AS brand, p.year, p.rating_x100, p.vote_count, p.accords, p.winter, p.spring, p.summer, p.autumn, p.people, p.longevity_x10, p.sillage_x10, p.day, p.night';
 const HIT_SQL = `SELECT ${HIT_COLS} FROM perfumes p JOIN brands b ON b.id = p.brand_id`;
 
 function handleSearch(query: string, limit = 50): SearchHit[] {
@@ -227,7 +231,7 @@ function handlePage(offset: number, limit = 50): SearchHit[] {
 const DETAIL_SQL = `
   SELECT p.id, p.name, b.name AS brand, g.name AS gender, p.year,
          p.rating_x100, p.vote_count, p.longevity_x10, p.sillage_x10,
-         p.price_value_x10, p.winter, p.spring, p.summer, p.autumn,
+         p.price_value_x10, p.winter, p.spring, p.summer, p.autumn, p.day, p.night,
          p.people, p.accords, p.notes_top, p.notes_middle, p.notes_base, p.perfumers
   FROM perfumes p
   JOIN brands b ON b.id = p.brand_id

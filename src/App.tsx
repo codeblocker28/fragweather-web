@@ -84,6 +84,13 @@ import {
   type WearFeedbackRecord,
 } from './lib/wearFeedback';
 import { atomizer, paletteForAccords } from './lib/atomizer';
+import {
+  OCCASIONS,
+  blendedTotal,
+  occasionFit,
+  type OccasionFitResult,
+  type OccasionId,
+} from './lib/occasion';
 
 type View = 'studio' | 'catalogue' | 'wardrobe' | 'lab' | 'about';
 type DetailState =
@@ -96,6 +103,8 @@ interface Scored {
   perfume: WebPerfume | null;
   breakdown: ScoreBreakdown | null;
   terms: string[];
+  displayTotal: number | null;
+  occasionFit: OccasionFitResult | null;
 }
 
 const DHAKA = { latitude: 23.81, longitude: 90.41 };
@@ -111,23 +120,6 @@ const SEASON_OPTIONS: { id: string; label: string }[] = [
   { id: 'SPRING', label: 'Spring' },
   { id: 'SUMMER', label: 'Summer' },
   { id: 'FALL', label: 'Autumn' },
-];
-
-interface SandboxPreset {
-  id: string;
-  label: string;
-  condition: string;
-  temperatureC: number;
-  apparent: number;
-  humidity: number;
-  wind: number;
-  isDay: boolean;
-  code: number;
-}
-const PRESETS: SandboxPreset[] = [
-  { id: 'humid-heat', label: 'Humid Heat 35°', condition: 'Humid heat', temperatureC: 33, apparent: 35, humidity: 86, wind: 8, isDay: true, code: 1 },
-  { id: 'winter-night', label: 'Crisp Winter Night 15°', condition: 'Crisp winter night', temperatureC: 13, apparent: 15, humidity: 58, wind: 12, isDay: false, code: 0 },
-  { id: 'rainy-evening', label: 'Rainy Evening', condition: 'Rainy evening', temperatureC: 17, apparent: 18, humidity: 92, wind: 22, isDay: false, code: 61 },
 ];
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -336,7 +328,7 @@ function TestSprayButton({ accordNames, label = 'Test Spray' }: { accordNames: s
  * mist for humid heat and winter crisp, warm amber for rainy evening).
  * Pauses when the tab is hidden; static single frame under reduced motion.
  */
-function VaporCanvas({ presetId }: { presetId: string }) {
+function VaporCanvas({ theme, weather }: { theme: Theme; weather: Weather | null }) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const canvas = ref.current;
@@ -344,13 +336,26 @@ function VaporCanvas({ presetId }: { presetId: string }) {
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const isLight = theme === 'light';
+    const apparent = weather?.apparentTemperatureC ?? 24;
+    const paletteKey = isLight
+      ? 'light'
+      : apparent >= 27
+        ? 'hot'
+        : apparent <= 12
+          ? 'cold'
+          : weather && weather.humidityPercent >= 80
+            ? 'evening'
+            : 'amber';
     const palettes: Record<string, string[]> = {
-      live: ['199,168,106', '138,122,92', '158,180,232'],
-      'humid-heat': ['127,196,201', '158,180,232', '148,210,220'],
-      'winter-night': ['168,196,232', '201,214,232', '158,180,232'],
-      'rainy-evening': ['201,138,75', '232,184,75', '180,120,70'],
+      light: ['232,184,120', '170,205,235', '240,215,170'],
+      hot: ['127,196,201', '158,180,232', '148,210,220'],
+      cold: ['168,196,232', '201,214,232', '158,180,232'],
+      evening: ['201,138,75', '232,184,75', '180,120,70'],
+      amber: ['199,168,106', '138,122,92', '158,180,232'],
     };
-    const colors = palettes[presetId] ?? palettes.live;
+    const colors = palettes[paletteKey];
+    const alphaBase = isLight ? 0.16 : 0.1;
     let w = 0;
     let h = 0;
     const resize = () => {
@@ -377,6 +382,17 @@ function VaporCanvas({ presetId }: { presetId: string }) {
       ci: i % colors.length,
       phase: Math.random() * Math.PI * 2,
     }));
+    // Sunlit glass caustic shimmer (light mode only): small bright glints
+    // that breathe in and out like light refracting through misted glass.
+    const shimmers = isLight
+      ? Array.from({ length: 7 }, () => ({
+          x: Math.random(),
+          y: Math.random() * 0.75,
+          r: 24 + Math.random() * 44,
+          phase: Math.random() * Math.PI * 2,
+          vx: (Math.random() - 0.5) * 0.00008,
+        }))
+      : [];
     let px = 0;
     let py = 0;
     let tx = 0;
@@ -406,11 +422,26 @@ function VaporCanvas({ presetId }: { presetId: string }) {
         const cy = b.y * h + py * b.depth;
         const pulse = 1 + 0.08 * Math.sin(ts / 2600 + b.phase);
         const grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, b.r * pulse);
-        grad.addColorStop(0, `rgba(${colors[b.ci]},0.10)`);
+        grad.addColorStop(0, `rgba(${colors[b.ci]},${alphaBase})`);
         grad.addColorStop(1, `rgba(${colors[b.ci]},0)`);
         ctx.fillStyle = grad;
         ctx.beginPath();
         ctx.arc(cx, cy, b.r * pulse, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      for (const s of shimmers) {
+        s.x += s.vx * dt;
+        if (s.x < -0.1) s.x = 1.1;
+        if (s.x > 1.1) s.x = -0.1;
+        const sx = s.x * w + px * 14;
+        const sy = s.y * h + py * 14;
+        const a = 0.05 + 0.09 * (0.5 + 0.5 * Math.sin(ts / 750 + s.phase));
+        const grad = ctx.createRadialGradient(sx, sy, 0, sx, sy, s.r);
+        grad.addColorStop(0, `rgba(255,244,214,${a})`);
+        grad.addColorStop(1, 'rgba(255,244,214,0)');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(sx, sy, s.r, 0, Math.PI * 2);
         ctx.fill();
       }
     };
@@ -429,7 +460,7 @@ function VaporCanvas({ presetId }: { presetId: string }) {
       window.removeEventListener('resize', resize);
       window.removeEventListener('pointermove', onPointer);
     };
-  }, [presetId]);
+  }, [theme, weather]);
   return <canvas ref={ref} className="pointer-events-none fixed inset-0 z-0" aria-hidden="true" />;
 }
 
@@ -470,7 +501,7 @@ export default function App() {
   const [gpsError, setGpsError] = useState<'denied' | 'unavailable' | 'timeout' | null>(null);
   const [noticeDismissed, setNoticeDismissed] = useState(false);
   const [weatherBusy, setWeatherBusy] = useState(false);
-  const [presetId, setPresetId] = useState<string>('live');
+  const [occasion, setOccasion] = useState<OccasionId>('ALL');
 
   const [wardrobe, setWardrobe] = useState<WardrobeRecord[]>([]);
   const [perfumeCache, setPerfumeCache] = useState<Record<number, WebPerfume>>({});
@@ -613,38 +644,9 @@ export default function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [wardrobe, catalogueReady]);
 
-  /** Sandbox climate overrides displayed weather for scoring only. Real weather is untouched. */
-  const effectiveWeather: Weather | null = useMemo(() => {
-    if (presetId === 'live') return weather;
-    const p = PRESETS.find((x) => x.id === presetId);
-    if (!p) return weather;
-    const base: Weather = weather ?? {
-      temperatureC: p.temperatureC,
-      apparentTemperatureC: p.apparent,
-      humidityPercent: p.humidity,
-      windSpeedKmh: p.wind,
-      isDay: p.isDay,
-      weatherCode: p.code,
-      latitude: coords.latitude,
-      longitude: coords.longitude,
-      fetchedAtMillis: Date.now(),
-      fromCache: false,
-      estimated: false,
-    };
-    return {
-      ...base,
-      temperatureC: p.temperatureC,
-      apparentTemperatureC: p.apparent,
-      humidityPercent: p.humidity,
-      windSpeedKmh: p.wind,
-      isDay: p.isDay,
-      weatherCode: p.code,
-    };
-  }, [presetId, weather, coords]);
-
-  const effectiveCondition = presetId === 'live'
-    ? (effectiveWeather ? weatherCodeLabel(effectiveWeather.weatherCode) : '')
-    : (PRESETS.find((x) => x.id === presetId)?.condition ?? '');
+  // The weather card always reflects real live weather (no synthetic climates).
+  const effectiveWeather = weather;
+  const effectiveCondition = effectiveWeather ? weatherCodeLabel(effectiveWeather.weatherCode) : '';
 
   const scored: Scored[] = useMemo(() => {
     const items = wardrobe.map((record) => {
@@ -658,16 +660,27 @@ export default function App() {
       const breakdown = effectiveWeather
         ? scoreWardrobe(record, perfume, effectiveWeather, new Date(), calibration, bias)
         : null;
-      return { record, perfume, breakdown, terms };
+      const fit =
+        effectiveWeather && breakdown && occasion !== 'ALL'
+          ? occasionFit(
+              occasion,
+              perfume,
+              perfume ? perfume.accords : parseWeighted(record.customAccords),
+              record.format === 'ATTAR',
+              effectiveWeather,
+            )
+          : null;
+      const displayTotal = breakdown ? (fit ? blendedTotal(breakdown.total, fit.fit) : breakdown.total) : null;
+      return { record, perfume, breakdown, terms, displayTotal, occasionFit: fit };
     });
     items.sort((a, b) => {
-      const ta = a.breakdown?.total ?? -1;
-      const tb = b.breakdown?.total ?? -1;
+      const ta = a.displayTotal ?? -1;
+      const tb = b.displayTotal ?? -1;
       if (tb !== ta) return tb - ta;
       return b.record.addedAt - a.record.addedAt;
     });
     return items;
-  }, [wardrobe, perfumeCache, effectiveWeather, calibration, wearFeedback]);
+  }, [wardrobe, perfumeCache, effectiveWeather, calibration, wearFeedback, occasion]);
 
   const filtered = useMemo(
     () =>
@@ -842,13 +855,32 @@ export default function App() {
   return (
     <div className="min-h-screen bg-canvas text-ink">
       <canvas ref={canvasRef} className="pointer-events-none fixed inset-0 z-[70]" aria-hidden="true" />
-      <VaporCanvas presetId={presetId} />
+      <VaporCanvas theme={theme} weather={weather} />
+      {showHeroVideo && view === 'studio' && (
+        <>
+          <video
+            src="/media/hero-perfume.mp4"
+            autoPlay
+            loop
+            muted
+            playsInline
+            preload="metadata"
+            onError={() => setVideoOk(false)}
+            aria-hidden="true"
+            className="hero-video-mask pointer-events-none fixed inset-0 z-0 h-full w-full object-cover opacity-70 mix-blend-screen"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none fixed inset-x-0 bottom-0 z-0 h-80 bg-gradient-to-t from-black/70 to-transparent"
+          />
+        </>
+      )}
 
       {/* floating translucent pill header */}
       <header className="fixed inset-x-0 top-3 z-40 mx-auto w-full max-w-5xl px-3 sm:top-4">
-        <div className="flex min-w-0 items-center gap-1 rounded-full border border-line bg-[var(--glass)] p-1.5 shadow-[var(--shadow)] backdrop-blur-xl">
-          <span className="hidden shrink-0 pl-3 text-[14px] font-semibold tracking-tight md:block">FragWeather</span>
-          <nav ref={navBoxRef} className="relative mx-auto flex min-w-0 items-center gap-0.5" aria-label="Primary">
+        <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-1 rounded-full border border-line bg-[var(--glass)] p-1.5 shadow-[var(--shadow)] backdrop-blur-xl">
+          <span className="col-start-1 hidden shrink-0 justify-self-start pl-3 text-[14px] font-semibold tracking-tight md:block">FragWeather</span>
+          <nav ref={navBoxRef} className="relative col-start-2 mx-auto flex w-max min-w-0 items-center justify-self-center gap-0.5" aria-label="Primary">
             {pillGeom.w > 0 && (
               <span
                 aria-hidden="true"
@@ -877,10 +909,10 @@ export default function App() {
               </button>
             ))}
           </nav>
+          <div className="col-start-3 flex items-center justify-self-end gap-1.5">
           {effectiveWeather && (
             <span className="tnum hidden shrink-0 items-center gap-1.5 rounded-full border border-line bg-panel px-3 py-1.5 text-[12px] font-medium text-ink md:flex">
               {Math.round(effectiveWeather.apparentTemperatureC)}° · {effectiveWeather.humidityPercent}%
-              {presetId !== 'live' && <span className="rounded-full bg-accent px-1.5 py-px text-[9px] font-bold text-canvas">SANDBOX</span>}
             </span>
           )}
           <button
@@ -890,18 +922,21 @@ export default function App() {
           >
             {theme === 'dark' ? <IconSun /> : <IconMoon />}
           </button>
+          </div>
         </div>
       </header>
 
-      <main className="relative z-[1] mx-auto w-full max-w-6xl px-4 pb-32 pt-24 sm:px-6 sm:pt-28">
-        <div key={view} className="view-slide" style={{ '--dir-x': dirX } as React.CSSProperties}>
+      <main className="relative z-[1] mx-auto w-full max-w-6xl px-4 pb-16 pt-24 sm:px-6 sm:pt-28">
+        <div key={`${view}|${occasion}|${mood}`} className="view-slide" style={{ '--dir-x': dirX } as React.CSSProperties}>
         {view === 'studio' && (
           <StudioView
             weather={effectiveWeather}
             condition={effectiveCondition}
             cityLabel={cityLabel}
-            presetId={presetId}
-            setPresetId={setPresetId}
+            occasion={occasion}
+            setOccasion={setOccasion}
+            mood={mood}
+            setMood={setMood}
             featured={filtered[0] ?? null}
             preview={filtered.slice(1, 4)}
             wardrobeEmpty={wardrobe.length === 0}
@@ -918,8 +953,6 @@ export default function App() {
             onUseGps={() => void useMyLocation()}
             onGoWardrobe={() => goView('wardrobe')}
             onGoCatalogue={() => goView('catalogue')}
-            showHeroVideo={showHeroVideo}
-            onHeroVideoError={() => setVideoOk(false)}
             onRibbonPick={async (name: string, x: number, y: number) => {
               atomizer.spray({ x, y, angle: -Math.PI / 2, count: 70, colors: paletteForAccords([name]) });
               const hits = await searchCatalogue(name.split(' ')[0] ?? name, 8).catch(() => []);
@@ -936,6 +969,7 @@ export default function App() {
             rowCount={rowCount}
             weather={effectiveWeather}
             calibration={calibration}
+            occasion={occasion}
             wardrobe={wardrobe}
             onOpenPerfume={(id) => setDetail({ kind: 'catalogue', id })}
             onToggleWardrobe={(hit) => void toggleHit(hit)}
@@ -993,35 +1027,6 @@ export default function App() {
         </div>
       </main>
 
-      {/* floating weather pill */}
-      <div className="pointer-events-none fixed inset-x-0 bottom-3 z-40 mx-auto w-full max-w-md px-4 sm:bottom-5">
-        <div className="pointer-events-auto flex items-center gap-3 rounded-full border border-line bg-[var(--glass)] py-2 pl-4 pr-2 shadow-[var(--shadow)] backdrop-blur-xl">
-          {effectiveWeather ? (
-            <>
-              <span className="tnum shrink-0 whitespace-nowrap text-[13.5px] font-semibold sm:text-[15px]">
-                {Math.round(effectiveWeather.temperatureC)}° {effectiveCondition}
-              </span>
-              <span className="tnum min-w-0 flex-1 truncate text-[11.5px] text-sub sm:text-[12px]">
-                RealFeel {Math.round(effectiveWeather.apparentTemperatureC)}° · {effectiveWeather.humidityPercent}%
-              </span>
-              {presetId !== 'live' && (
-                <span className="shrink-0 rounded-full bg-accent px-2 py-0.5 text-[9px] font-bold text-canvas">SANDBOX</span>
-              )}
-            </>
-          ) : (
-            <span className="text-[13px] text-sub">Fetching weather…</span>
-          )}
-          <button
-            onClick={() => void refreshWeather()}
-            disabled={weatherBusy}
-            aria-label="Refresh weather"
-            className="ml-auto shrink-0 rounded-full border border-line bg-panel p-2 text-accent transition hover:text-ink active:scale-[0.98] disabled:opacity-50"
-          >
-            <IconRefresh spinning={weatherBusy} />
-          </button>
-        </div>
-      </div>
-
       {toast && (
         <div
           key={toast.key}
@@ -1037,6 +1042,7 @@ export default function App() {
           weather={effectiveWeather}
           wardrobe={wardrobe}
           calibration={calibration}
+          occasion={occasion}
           wearFeedback={wearFeedback}
           onClose={() => setDetail(null)}
           onWardrobeChanged={async () => {
@@ -1094,8 +1100,10 @@ function RevealTagline() {
 }
 
 function SandboxCard(props: {
-  presetId: string;
-  setPresetId: (id: string) => void;
+  occasion: OccasionId;
+  setOccasion: (o: OccasionId) => void;
+  mood: MoodFilterId;
+  setMood: (m: MoodFilterId) => void;
   weather: Weather | null;
   condition: string;
   cityLabel: string;
@@ -1109,16 +1117,11 @@ function SandboxCard(props: {
   weatherBusy: boolean;
 }) {
   const w = props.weather;
-  const isLive = props.presetId === 'live';
   return (
-    <section className="rounded-outer border border-line bg-panel p-5 shadow-[var(--shadow)]" aria-label="Weather and scent sandbox">
+    <section className="rounded-outer border border-line bg-panel p-5 shadow-[var(--shadow)]" aria-label="Weather, occasion and mood">
       <div className="flex items-center justify-between gap-2">
         <p className="tnum text-[11px] font-semibold uppercase tracking-[0.18em] text-sub">
-          {isLive
-            ? props.locSource === 'fallback'
-              ? 'Default city · Dhaka'
-              : `Live · ${props.cityLabel}`
-            : 'Sandbox preview · rankings update instantly'}
+          {props.locSource === 'fallback' ? 'Default city · Dhaka' : `Live · ${props.cityLabel}`}
         </p>
         <button
           onClick={props.onOpenLocation}
@@ -1129,7 +1132,7 @@ function SandboxCard(props: {
       </div>
 
       {w ? (
-        <div key={props.presetId} className="view-slide">
+        <div className="view-slide">
           <div className="mt-4 flex items-end gap-3">
             <span className="tnum text-[64px] font-light leading-none tracking-[-3px]">
               {Math.round(w.apparentTemperatureC)}°
@@ -1170,7 +1173,7 @@ function SandboxCard(props: {
           role="status"
           className="view-slide mt-4 flex flex-wrap items-center gap-2 rounded-card border border-line bg-raised px-3.5 py-3"
         >
-          <span className="tnum min-w-0 flex-1 text-[12px] font-medium text-sub">
+          <span className="tnum min-w-0 basis-full text-[12px] font-medium text-sub sm:basis-auto sm:flex-1">
             Showing default Dhaka weather
           </span>
           <button
@@ -1201,7 +1204,7 @@ function SandboxCard(props: {
           role="alert"
           className="view-slide mt-4 flex flex-wrap items-center gap-2 rounded-card border border-line bg-raised px-3.5 py-3"
         >
-          <span className="min-w-0 flex-1 text-[12px] leading-relaxed text-sub">
+          <span className="min-w-0 basis-full text-[12px] leading-relaxed text-sub sm:basis-auto sm:flex-1">
             {props.gpsError === 'timeout'
               ? 'Location timed out. Tap Retry or pick your city manually.'
               : 'Device or browser location is off. Turn on Location in your browser address bar or device settings and tap Retry, or pick your city manually.'}
@@ -1222,40 +1225,55 @@ function SandboxCard(props: {
         </div>
       )}
 
-      <div className="mt-5 flex flex-wrap gap-2" role="group" aria-label="Climate presets">
-        <button
-          onClick={() => props.setPresetId('live')}
-          className={`rounded-full border px-3.5 py-2 text-[12px] font-semibold transition duration-300 ease-studio active:scale-[0.98] ${
-            isLive ? 'border-accent bg-accent text-canvas' : 'border-line bg-overlay text-sub hover:text-ink'
-          }`}
-        >
-          Live weather
-        </button>
-        {PRESETS.map((p) => (
+      <div className="mt-5">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-sub">Occasion</p>
+        <div className="mt-2 flex flex-wrap gap-1.5" role="group" aria-label="Occasion">
+          {OCCASIONS.map((o) => (
+            <button
+              key={o.id}
+              onClick={() => props.setOccasion(o.id)}
+              aria-pressed={props.occasion === o.id}
+              className={`rounded-full border px-3.5 py-2 text-[12px] font-semibold transition duration-300 ease-studio active:scale-[0.98] ${
+                props.occasion === o.id
+                  ? 'border-accent bg-accent text-canvas'
+                  : 'border-line bg-overlay text-sub hover:text-ink'
+              }`}
+            >
+              {o.label}
+            </button>
+          ))}
+        </div>
+        <p className="mt-4 text-[11px] font-semibold uppercase tracking-[0.14em] text-sub">Mood</p>
+        <div className="mt-2 flex flex-wrap gap-1.5" role="group" aria-label="Mood">
+          {MOOD_FILTERS.map((m) => (
+            <button
+              key={m.id}
+              onClick={() => props.setMood(m.id)}
+              aria-pressed={props.mood === m.id}
+              className={`rounded-full border px-3.5 py-2 text-[12px] font-semibold transition duration-300 ease-studio active:scale-[0.98] ${
+                props.mood === m.id
+                  ? 'border-accent bg-accent text-canvas'
+                  : 'border-line bg-overlay text-sub hover:text-ink'
+              }`}
+            >
+              {m.label}
+            </button>
+          ))}
           <button
-            key={p.id}
-            onClick={() => props.setPresetId(p.id)}
-            className={`rounded-full border px-3.5 py-2 text-[12px] font-semibold transition duration-300 ease-studio active:scale-[0.98] ${
-              props.presetId === p.id ? 'border-accent bg-accent text-canvas' : 'border-line bg-overlay text-sub hover:text-ink'
-            }`}
+            onClick={props.onRefresh}
+            disabled={props.weatherBusy}
+            aria-label="Refresh live weather"
+            className="ml-auto flex items-center gap-1.5 rounded-full border border-line bg-overlay px-3 py-2 text-[12px] font-semibold text-sub transition hover:text-ink active:scale-[0.98] disabled:opacity-50"
           >
-            {p.label}
+            <IconRefresh spinning={props.weatherBusy} /> Refresh
           </button>
-        ))}
-        <button
-          onClick={props.onRefresh}
-          disabled={props.weatherBusy}
-          aria-label="Refresh live weather"
-          className="ml-auto flex items-center gap-1.5 rounded-full border border-line bg-overlay px-3 py-2 text-[12px] font-semibold text-sub transition hover:text-ink active:scale-[0.98] disabled:opacity-50"
-        >
-          <IconRefresh spinning={props.weatherBusy} /> Refresh
-        </button>
+        </div>
+        {props.occasion !== 'ALL' && (
+          <p className="mt-3 text-[11px] leading-relaxed text-sub">
+            Occasion fit blends with weather suitability (70 / 30) and re-ranks your shelf instantly.
+          </p>
+        )}
       </div>
-      {!isLive && (
-        <p className="mt-3 text-[11px] leading-relaxed text-sub">
-          Sandbox climates preview rankings only. Your saved location and cache stay untouched.
-        </p>
-      )}
     </section>
   );
 }
@@ -1307,8 +1325,10 @@ function StudioView(props: {
   noticeDismissed: boolean;
   onDismissNotice: () => void;
   onUseGps: () => void;
-  presetId: string;
-  setPresetId: (id: string) => void;
+  occasion: OccasionId;
+  setOccasion: (o: OccasionId) => void;
+  mood: MoodFilterId;
+  setMood: (m: MoodFilterId) => void;
   featured: Scored | null;
   preview: Scored[];
   wardrobeEmpty: boolean;
@@ -1320,27 +1340,12 @@ function StudioView(props: {
   weatherBusy: boolean;
   onGoWardrobe: () => void;
   onGoCatalogue: () => void;
-  showHeroVideo: boolean;
-  onHeroVideoError: () => void;
   onRibbonPick: (name: string, x: number, y: number) => void;
 }) {
   const notes = props.weather ? recommendedNotes(props.weather) : [];
   return (
     <div>
       <section className="relative">
-        {props.showHeroVideo && (
-          <video
-            src="/media/hero-perfume.mp4"
-            autoPlay
-            loop
-            muted
-            playsInline
-            preload="metadata"
-            onError={props.onHeroVideoError}
-            aria-hidden="true"
-            className="hero-video-mask pointer-events-none absolute inset-0 h-full w-full object-cover opacity-70 mix-blend-screen"
-          />
-        )}
         <div className="relative z-10 grid items-start gap-8 lg:grid-cols-2">
         <div className="pt-2 lg:pt-10">
           <p className="tnum text-[11px] font-semibold uppercase tracking-[0.22em] text-accent">
@@ -1379,8 +1384,10 @@ function StudioView(props: {
           )}
         </div>
         <SandboxCard
-          presetId={props.presetId}
-          setPresetId={props.setPresetId}
+          occasion={props.occasion}
+          setOccasion={props.setOccasion}
+          mood={props.mood}
+          setMood={props.setMood}
           weather={props.weather}
           condition={props.condition}
           cityLabel={props.cityLabel}
@@ -1467,7 +1474,7 @@ function FeaturedCard({
   onOpen: () => void;
   onFeedback: (rating: 1 | -1) => void;
 }) {
-  const { record, breakdown, perfume } = item;
+  const { record, breakdown, perfume, displayTotal } = item;
   const badge = calibration?.badgeFor(identityOf(record, perfume)) ?? null;
   const accordNames = (perfume ? perfume.accords : parseWeighted(record.customAccords)).map((a) => a.name);
   return (
@@ -1475,7 +1482,7 @@ function FeaturedCard({
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0">
           <p className="tnum text-[11px] font-semibold uppercase tracking-[0.16em] text-accent">
-            Best Match · {breakdown ? `${breakdown.total}%` : '—'}
+            Best Match · {displayTotal !== null ? `${displayTotal}%` : '—'}
           </p>
           <h3 className="mt-2 truncate text-[28px] font-semibold leading-tight tracking-tight">{record.name}</h3>
           <p className="truncate text-[14px] text-sub">
@@ -1502,7 +1509,7 @@ function FeaturedCard({
             <TestSprayButton accordNames={accordNames} />
           </div>
         </div>
-        <ScoreRing value={breakdown?.total ?? null} size={112} />
+        <ScoreRing value={displayTotal} size={112} />
       </div>
       <WearFeedbackPills key={record.id ?? record.name} onFeedback={onFeedback} />
     </article>
@@ -1522,7 +1529,7 @@ function RankedCard({
   onDelete?: () => void;
   wide?: boolean;
 }) {
-  const { record, breakdown, perfume } = item;
+  const { record, breakdown, perfume, displayTotal } = item;
   const accords = perfume ? perfume.accords : parseWeighted(record.customAccords);
   const top = accords[0];
   return (
@@ -1540,9 +1547,9 @@ function RankedCard({
             {record.brand || 'Custom'} · {record.format === 'ATTAR' ? 'Attar/Oil' : 'Spray'} · {record.concentration}
           </div>
         </div>
-        {breakdown && (
+        {displayTotal !== null && (
           <span className="tnum shrink-0 rounded-full bg-accent px-2.5 py-1 text-[12px] font-semibold text-canvas">
-            {breakdown.total}%
+            {displayTotal}%
           </span>
         )}
         {onDelete && (
@@ -1679,21 +1686,29 @@ function WardrobeView(props: {
 // CATALOGUE (search + all)
 // ---------------------------------------------------------------------------
 
-function todayScore(hit: SearchHit, weather: Weather | null, calibration: CommunityCalibration | null): number | null {
+function todayScore(
+  hit: SearchHit,
+  weather: Weather | null,
+  calibration: CommunityCalibration | null,
+  occasion: OccasionId,
+): number | null {
   if (!weather) return null;
-  return score(hit, weather, new Date(), calibration).total;
+  const w = score(hit, weather, new Date(), calibration).total;
+  if (occasion === 'ALL') return w;
+  return blendedTotal(w, occasionFit(occasion, hit, hit.accords, false, weather).fit);
 }
 
 function HitCard(props: {
   hit: SearchHit;
   weather: Weather | null;
   calibration: CommunityCalibration | null;
+  occasion: OccasionId;
   inWardrobe: boolean;
   onOpen: () => void;
   onToggle: () => void;
 }) {
   const { hit } = props;
-  const pct = todayScore(hit, props.weather, props.calibration);
+  const pct = todayScore(hit, props.weather, props.calibration, props.occasion);
   return (
     <article
       onClick={props.onOpen}
@@ -1784,6 +1799,7 @@ function CatalogueView(props: {
   rowCount: number;
   weather: Weather | null;
   calibration: CommunityCalibration | null;
+  occasion: OccasionId;
   wardrobe: WardrobeRecord[];
   onOpenPerfume: (id: number) => void;
   onToggleWardrobe: (hit: SearchHit) => void;
@@ -1892,6 +1908,7 @@ function CatalogueView(props: {
                     hit={hit}
                     weather={props.weather}
                     calibration={props.calibration}
+                    occasion={props.occasion}
                     inWardrobe={inWardrobeIds.has(hit.id)}
                     onOpen={() => props.onOpenPerfume(hit.id)}
                     onToggle={() => props.onToggleWardrobe(hit)}
@@ -2471,11 +2488,19 @@ function AboutView(props: {
 // DETAIL SHEET
 // ---------------------------------------------------------------------------
 
-function BreakdownBlock({ breakdown, weather }: { breakdown: ScoreBreakdown; weather: Weather | null }) {
+function BreakdownBlock({
+  breakdown,
+  weather,
+  displayTotal,
+}: {
+  breakdown: ScoreBreakdown;
+  weather: Weather | null;
+  displayTotal?: number | null;
+}) {
   return (
     <section className="mt-4 rounded-card border border-line bg-panel p-5">
       <div className="flex items-center gap-4">
-        <ScoreRing value={breakdown.total} size={116} />
+        <ScoreRing value={displayTotal ?? breakdown.total} size={116} />
         <div className="min-w-0 flex-1">
           <h3 className="text-[16px] font-semibold">Today’s suitability</h3>
           <p className="tnum text-[12px] text-sub">
@@ -2508,11 +2533,12 @@ function DetailSheet(props: {
   wardrobe: WardrobeRecord[];
   calibration: CommunityCalibration | null;
   wearFeedback: WearFeedbackRecord[];
+  occasion: OccasionId;
   onClose: () => void;
   onWardrobeChanged: () => Promise<void>;
   notify: (msg: string) => void;
 }) {
-  const { detail, weather, wardrobe, calibration, wearFeedback } = props;
+  const { detail, weather, wardrobe, calibration, wearFeedback, occasion } = props;
   const [perfume, setPerfume] = useState<WebPerfume | null>(null);
   const [loading, setLoading] = useState(detail.kind === 'catalogue');
   const [format, setFormat] = useState<'SPRAY' | 'ATTAR'>('SPRAY');
@@ -2594,6 +2620,16 @@ function DetailSheet(props: {
         )
       : null;
   const breakdown = detail.kind === 'custom' ? customBreakdown : catalogueBreakdown;
+  const detailFit =
+    weather && occasion !== 'ALL'
+      ? detail.kind === 'custom'
+        ? occasionFit(occasion, null, parseWeighted(detail.record.customAccords), detail.record.format === 'ATTAR', weather)
+        : perfume
+          ? occasionFit(occasion, perfume, perfume.accords, (existing?.format ?? format) === 'ATTAR', weather)
+          : null
+      : null;
+  const detailDisplayTotal =
+    breakdown && detailFit ? blendedTotal(breakdown.total, detailFit.fit) : (breakdown?.total ?? null);
   const title = detail.kind === 'custom' ? detail.record.name : (perfume?.name ?? 'Fragrance');
   const badge = perfume ? (calibration?.badgeFor(perfume) ?? null) : null;
 
@@ -2615,7 +2651,12 @@ function DetailSheet(props: {
           <div className="mt-3">
             <TestSprayButton accordNames={parseWeighted(detail.record.customAccords).map((a) => a.name)} />
           </div>
-          {breakdown && <BreakdownBlock breakdown={breakdown} weather={weather} />}
+          {breakdown && <BreakdownBlock breakdown={breakdown} weather={weather} displayTotal={detailDisplayTotal} />}
+          {detailFit && (
+            <p className="mt-3 rounded-card border border-line bg-raised px-4 py-3 text-[13px] leading-relaxed text-ink/85">
+              <span className="font-semibold text-accent">{detailFit.reason}</span> {detailFit.tip}
+            </p>
+          )}
           <SectionTitle>Main accords</SectionTitle>
           <div className="mt-2 space-y-2.5 rounded-card border border-line bg-panel p-4">
             {parseWeighted(detail.record.customAccords).map((a) => (
@@ -2667,7 +2708,12 @@ function DetailSheet(props: {
             </div>
           </div>
 
-          {breakdown && <BreakdownBlock breakdown={breakdown} weather={weather} />}
+          {breakdown && <BreakdownBlock breakdown={breakdown} weather={weather} displayTotal={detailDisplayTotal} />}
+          {detailFit && (
+            <p className="mt-3 rounded-card border border-line bg-raised px-4 py-3 text-[13px] leading-relaxed text-ink/85">
+              <span className="font-semibold text-accent">{detailFit.reason}</span> {detailFit.tip}
+            </p>
+          )}
 
           <SectionTitle>Add to my wardrobe</SectionTitle>
           <div className="mt-2 rounded-card border border-line bg-panel p-4">

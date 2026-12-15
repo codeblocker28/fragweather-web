@@ -9,7 +9,7 @@ people/vote_count and the TOP-3 accords, so these trims are scoring-neutral):
   * drop FTS4 shadow tables (browser: indexed scan or in-memory FTS4
     built from name/brand/accords at runtime)
   * drop columns not needed on web v1: slug, url, description, notes_flat,
-    have, want, collection, day, night
+    have, want, collection
   * accords: keep top-6 WITH weights, dictionary-encoded (see below)
   * notes: keep all names per layer, weights dropped, dictionary-encoded
   * perfumers: pipe-separated names, dictionary-encoded (kept for Detail)
@@ -103,6 +103,7 @@ def main() -> None:
             price_value_x10 INTEGER NOT NULL,
             winter INTEGER NOT NULL, spring INTEGER NOT NULL,
             summer INTEGER NOT NULL, autumn INTEGER NOT NULL,
+            day INTEGER NOT NULL, night INTEGER NOT NULL,
             people INTEGER NOT NULL,
             accords TEXT NOT NULL,
             notes_top TEXT NOT NULL,
@@ -132,7 +133,7 @@ def main() -> None:
     rows = src.execute(
         """SELECT id,name,brand,gender,year,rating_avg,vote_count,
                   longevity_avg,sillage_avg,price_value_avg,
-                  winter,spring,summer,autumn,people,
+                  winter,spring,summer,autumn,day,night,people,
                   accords,notes_top,notes_middle,notes_base,perfumers
            FROM perfumes ORDER BY id"""
     )
@@ -143,19 +144,20 @@ def main() -> None:
             r["year"], round(r["rating_avg"] * 100), r["vote_count"],
             round(r["longevity_avg"] * 10), round(r["sillage_avg"] * 10),
             round(r["price_value_avg"] * 10),
-            r["winter"], r["spring"], r["summer"], r["autumn"], r["people"],
+            r["winter"], r["spring"], r["summer"], r["autumn"],
+            r["day"], r["night"], r["people"],
             enc_accords(r["accords"]),
             enc_notes(r["notes_top"]), enc_notes(r["notes_middle"]),
             enc_notes(r["notes_base"]), enc_notes(r["perfumers"]),
         ))
         if len(batch) >= 5000:
             dst.executemany(
-                "INSERT INTO perfumes VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                "INSERT INTO perfumes VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                 batch)
             batch = []
     if batch:
         dst.executemany(
-            "INSERT INTO perfumes VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            "INSERT INTO perfumes VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
             batch)
 
     count = dst.execute("SELECT COUNT(*) FROM perfumes").fetchone()[0]
@@ -167,6 +169,7 @@ def main() -> None:
             ("accords_format", f"termId:weight pipe-joined, top{ACCORDS_KEEP}, decode via terms"),
             ("notes_format", "termId pipe-joined (names only, weights dropped), decode via terms"),
             ("perfumers_format", "termId pipe-joined names, decode via terms"),
+            ("day_night", "community day/night votes kept for occasion fit"),
             ("rating_scale", "rating_x100=rating_avg*100; longevity/sillage/price x10"),
             ("people_note", "people == vote_count on all source rows (kept for parity)"),
         ],

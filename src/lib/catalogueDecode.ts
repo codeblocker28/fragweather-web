@@ -29,6 +29,8 @@ export interface WebPerfume {
   summer: number;
   autumn: number;
   people: number;
+  day: number;
+  night: number;
   accords: WeightedTerm[];
   notesTop: string[];
   notesMiddle: string[];
@@ -50,6 +52,10 @@ export interface SearchHit {
   summer: number;
   autumn: number;
   people: number;
+  longevity: number;
+  sillage: number;
+  day: number;
+  night: number;
 }
 
 export function decodeAccords(encoded: string, terms: Map<number, string>): WeightedTerm[] {
@@ -89,6 +95,8 @@ export function rowToPerfume(row: Row, terms: Map<number, string>): WebPerfume {
     summer,
     autumn,
     people: row.people as number,
+    day: (row.day as number) ?? 0,
+    night: (row.night as number) ?? 0,
     accords: decodeAccords(row.accords as string, terms),
     notesTop: decodeNotes(row.notes_top as string, terms),
     notesMiddle: decodeNotes(row.notes_middle as string, terms),
