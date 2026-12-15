@@ -179,7 +179,7 @@ function layeringPerfumeOf(p: WebPerfume): LayeringPerfume {
     name: p.name, brand: p.brand, accords: p.accords,
     notesTop: p.notesTop, notesMiddle: p.notesMiddle, notesBase: p.notesBase,
     longevity: p.longevity, sillage: p.sillage,
-    winter: p.winter, spring: p.spring, summer: p.summer, autumn: p.autumn,
+    winter: p.winter, spring: p.spring, summer: p.summer, autumn: p.autumn, people: p.people,
   };
 }
 
@@ -2454,6 +2454,9 @@ function LabTab(props: {
                 Today’s Air Fit · {result.weatherFitScore}
                 {result.weatherDescription ? ` · ${result.weatherDescription}` : ''}
               </p>
+              {result.weatherNote && (
+                <p className="mt-1 text-[12px] leading-snug text-accent">{result.weatherNote}</p>
+              )}
               <div className="mt-2.5 flex flex-wrap gap-1.5">
                 {result.communityBadge && (
                   <span className="rounded-full bg-accent px-2.5 py-1 text-[11px] font-semibold text-canvas">

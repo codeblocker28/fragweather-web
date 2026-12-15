@@ -1,4 +1,4 @@
-import type { WeightedTerm } from './scoring';
+import { score as suitabilityScore, type WeightedTerm } from './scoring';
 import type { CommunityCalibration } from './communityCalibration';
 
 /**
@@ -24,11 +24,13 @@ export interface LayeringPerfume {
   notesBase: Array<WeightedTerm | string>;
   longevity: number; // 0..5 avg (0 = unknown -> effective defaults apply)
   sillage: number;
-  // Season votes when sourced from the catalogue (community badge pill).
+  // Season votes + voter count when sourced from the catalogue
+  // (individual weather-suitability scores for Today's Air Fit).
   winter?: number;
   spring?: number;
   summer?: number;
   autumn?: number;
+  people?: number;
 }
 
 export type WardrobeFormatName = 'SPRAY' | 'ATTAR';
@@ -101,6 +103,7 @@ export interface LayeringResult {
   warnings: string[];
   communityBadge: string | null; // "Community-Proven Pair"
   communityInsight: string | null;
+  weatherNote: string | null;
   personalBias: number;
 }
 
@@ -173,6 +176,7 @@ const clamp100 = (v: number) => Math.max(0, Math.min(100, Math.round(v)));
 export interface LayeringWeather {
   apparentTemperatureC: number;
   humidityPercent: number;
+  windSpeedKmh?: number;
 }
 
 export function analyzeLayering(
@@ -181,6 +185,7 @@ export function analyzeLayering(
   weather: LayeringWeather | null,
   community: CommunityCalibration | null = null,
   personalBias = 0,
+  date: Date = new Date(),
 ): LayeringResult {
   const baseTerms = termMap(base.perfume);
   const topTerms = termMap(top.perfume);
@@ -270,16 +275,47 @@ export function analyzeLayering(
     : compatibility >= 45 ? 'Experimental'
     : 'Heavy Clash';
 
+  // Today's Air Fit is weather physics, NOT pair chemistry: sillage-weighted
+  // blend of each bottle's own suitability score in today's air. A proven
+  // summer pair therefore tanks in winter air even at 90%+ compatibility.
   const realFeel = weather?.apparentTemperatureC ?? 24.0;
   const humidity = weather?.humidityPercent ?? 65;
   const hot = realFeel >= 30 || humidity >= 80;
-  let fit = 96.0;
-  if (realFeel > 27) fit -= Math.min((realFeel - 27) * 2.0, 36.0);
-  if (humidity > 70) fit -= Math.min((humidity - 70) * 0.3, 9.0);
-  if (combinedSill > 6) fit -= Math.min((combinedSill - 6) * 5.0, 20.0);
-  if (realFeel >= 30 && combinedSill >= 7) fit -= 8.0;
-  if (realFeel >= 32 && dualNuclear) fit -= 6.0;
-  const weatherFit = Math.max(20, Math.min(96, Math.round(fit)));
+  let weatherFit: number;
+  let weatherNote: string | null = null;
+  if (weather) {
+    const wl = {
+      apparentTemperatureC: realFeel,
+      humidityPercent: humidity,
+      windSpeedKmh: weather.windSpeedKmh ?? 10,
+    };
+    const likeOf = (p: LayeringPerfume) => ({
+      name: p.name,
+      brand: p.brand,
+      winter: p.winter ?? 0,
+      spring: p.spring ?? 0,
+      summer: p.summer ?? 0,
+      autumn: p.autumn ?? 0,
+      people: p.people ?? 0,
+      accords: p.accords,
+    });
+    const wb = effSill(base.perfume);
+    const wt = effSill(top.perfume);
+    const baseTotal = suitabilityScore(likeOf(base.perfume), wl, date).total;
+    const topTotal = suitabilityScore(likeOf(top.perfume), wl, date).total;
+    weatherFit = clamp100((baseTotal * wb + topTotal * wt) / (wb + wt));
+    if (weatherFit < 65 && realFeel <= 16 && baseFresh + topFresh >= 35) {
+      weatherNote = `Cool ${Math.round(realFeel)}°C air mutes fresh citrus/fruity projection — best in warm weather`;
+    }
+  } else {
+    let fit = 96.0;
+    if (realFeel > 27) fit -= Math.min((realFeel - 27) * 2.0, 36.0);
+    if (humidity > 70) fit -= Math.min((humidity - 70) * 0.3, 9.0);
+    if (combinedSill > 6) fit -= Math.min((combinedSill - 6) * 5.0, 20.0);
+    if (realFeel >= 30 && combinedSill >= 7) fit -= 8.0;
+    if (realFeel >= 32 && dualNuclear) fit -= 6.0;
+    weatherFit = Math.max(20, Math.min(96, Math.round(fit)));
+  }
   if (hot && combinedSill >= 7) {
     warnings.push('High heat and humidity push projection hard — cut trigger counts.');
   }
@@ -308,6 +344,7 @@ export function analyzeLayering(
     warnings: [...new Set(warnings)],
     communityBadge: communityCombo ? 'Community-Proven Pair' : null,
     communityInsight: communityCombo?.insight?.trim() ? communityCombo.insight : null,
+    weatherNote,
     personalBias,
   };
 }
@@ -351,8 +388,21 @@ function expectedProfile(
 ): string[] {
   void baseFresh;
   void baseDeep;
-  const topLead = leadTerm(topTerms, FRESH_KEYS) ?? top.perfume.accords[0]?.name ?? 'the top notes';
-  const baseLead = leadTerm(baseTerms, DEEP_KEYS) ?? base.perfume.accords[0]?.name ?? 'the base notes';
+  // Leads come from real accord weights first; note names (nominal weight
+  // in the slim DB) only fill gaps, so e.g. Hawas Ice's drydown leads with
+  // its first base note (Musk), never a stray deep-keyed note like Amber.
+  const accordTermsOf = (p: LayeringPerfume): TermMap => termMap({ ...p, notesTop: [], notesMiddle: [], notesBase: [] });
+  const noteName = (t: WeightedTerm | string): string => (typeof t === 'string' ? t : t.name);
+  const topLead =
+    leadTerm(accordTermsOf(top.perfume), FRESH_KEYS) ??
+    (top.perfume.notesTop[0] !== undefined ? noteName(top.perfume.notesTop[0]) : undefined) ??
+    top.perfume.accords[0]?.name ??
+    'the top notes';
+  const baseLead =
+    leadTerm(accordTermsOf(base.perfume), DEEP_KEYS) ??
+    (base.perfume.notesBase[0] !== undefined ? noteName(base.perfume.notesBase[0]) : undefined) ??
+    base.perfume.accords[0]?.name ??
+    'the base notes';
 
   const opening =
     topFresh >= 35

@@ -31,7 +31,7 @@ describe('analyzeLayering compatibility math', () => {
     const r = analyzeLayering(base, top, { apparentTemperatureC: 28, humidityPercent: 65 });
     expect(r.compatibilityScore).toBe(90);
     expect(r.verdict).toBe('Strong Synergy');
-    expect(r.weatherFitScore).toBe(94); // 96 - (28-27)*2
+    expect(r.weatherFitScore).toBe(56); // physics blend: sillage-weighted indiv totals @28C
     expect(r.warnings).toEqual([]);
     expect(r.expectedProfile).toHaveLength(3);
     expect(r.expectedProfile[0]).toContain('citrus lifts the first minutes over oud');
@@ -72,7 +72,7 @@ describe('analyzeLayering compatibility math', () => {
     expect(r.warnings.some((w) => w.includes('Projection overload'))).toBe(true);
   });
 
-  it('hot humid air fit penalty: 96 -14 (heat) -4.5 (humidity) = 78', () => {
+  it('hot humid air: Today’s Air Fit follows per-bottle physics, not the old static penalty', () => {
     const base = layeringScentFromPerfume(
       P({ name: 'Deep Oud', accords: [A('oud', 100), A('amber', 80)], longevity: 3.5, sillage: 3.0 }),
       'ATTAR',
@@ -84,7 +84,7 @@ describe('analyzeLayering compatibility math', () => {
       'EDP',
     );
     const r = analyzeLayering(base, top, { apparentTemperatureC: 34, humidityPercent: 85 });
-    expect(r.weatherFitScore).toBe(78);
+    expect(r.weatherFitScore).toBe(48); // weighted indiv totals @34C/85%: oud ~36, citrus ~66
     expect(r.weatherDescription).toBe('34° RealFeel · 85% humidity');
   });
 });
@@ -169,6 +169,79 @@ describe('Liquid Brun + Manta regression (archetype leakage bug)', () => {
     expect(r.compatibilityScore).toBeGreaterThanOrEqual(62);
     expect(r.compatibilityScore).toBeLessThan(80);
     expect(r.communityBadge).toBeNull();
+  });
+});
+
+describe('Today\u2019s Air Fit weather physics (regression)', () => {
+  const hawasIce = P({
+    name: 'Hawas Ice', brand: 'Rasasi',
+    winter: 1277, spring: 5375, summer: 6355, autumn: 2686, people: 8416,
+    accords: [A('fruity', 100), A('citrus', 89), A('sweet', 39), A('fresh', 34), A('aromatic', 32), A('musky', 29), A('powdery', 27), A('fresh spicy', 27)],
+    notesTop: ['Apple', 'Italian Lemon', 'Sicilian Bergamot', 'Star Anise'],
+    notesMiddle: ['Plum', 'Orange Blossom', 'Cardamon'],
+    notesBase: ['Musk', 'Amber', 'Driftwood', 'Moss'],
+    longevity: 3.81, sillage: 2.72,
+  });
+  const supremacyCE = P({
+    name: "Supremacy Collector's Edition Pour Homme", brand: 'Afnan',
+    winter: 5398, spring: 6503, summer: 6253, autumn: 6095, people: 10137,
+    accords: [A('fruity', 100), A('sweet', 88), A('white floral', 79), A('citrus', 76), A('amber', 58), A('mossy', 50), A('tropical', 45), A('animalic', 45)],
+    notesTop: ['Pineapple', 'Bergamot', 'White Flowers', 'Apple'],
+    notesMiddle: ['Orange Blossom', 'Birch', 'Amber'],
+    notesBase: ['oak moss', 'Musk', 'Ambergris'],
+    longevity: 4.0, sillage: 2.85,
+  });
+  const liquidBrun = P({
+    name: 'Liquid Brun', brand: 'French Avenue',
+    winter: 10854, spring: 2442, summer: 873, autumn: 8762, people: 14529,
+    accords: [A('sweet', 100), A('warm spicy', 97), A('vanilla', 95), A('cinnamon', 70), A('white floral', 44), A('powdery', 44)],
+    notesTop: ['Cinnamon', 'Orange Blossom', 'Cardamom', 'Bergamot'],
+    notesBase: ['Praline', 'Ambroxan', 'Musk', 'Guaiac Wood'],
+    longevity: 3.86, sillage: 2.69,
+  });
+  const manta = P({
+    name: 'Manta', brand: 'Ibraheem AlQurashi',
+    winter: 13, spring: 10, summer: 2, autumn: 10, people: 26,
+    accords: [A('fruity', 100), A('warm spicy', 64), A('leather', 63), A('oud', 59), A('amber', 59), A('tropical', 51)],
+    notesTop: ['Tropical Fruits', 'Saffron', 'Blackcurrant'],
+    notesBase: ['Leather', 'Amber', 'Patchouli', 'Vanilla'],
+    longevity: 4.68, sillage: 3.56,
+  });
+  const WINTER12 = { apparentTemperatureC: 12, humidityPercent: 84, windSpeedKmh: 8 };
+  const SUMMER30 = { apparentTemperatureC: 30, humidityPercent: 70, windSpeedKmh: 8 };
+  const JAN = new Date(2026, 0, 15);
+  const JUL = new Date(2026, 6, 15);
+
+  it('Hawas Ice + Supremacy in 12C winter air: Today\u2019s Air Fit collapses (<65, never 92)', () => {
+    const r = analyzeLayering(
+      layeringScentFromPerfume(hawasIce),
+      layeringScentFromPerfume(supremacyCE),
+      WINTER12, null, 0, JAN,
+    );
+    expect(r.weatherFitScore).toBeLessThan(65);
+    expect(r.weatherNote).toBe('Cool 12°C air mutes fresh citrus/fruity projection — best in warm weather');
+    // Drydown lead comes from accords/notes in order, never a stray deep note.
+    expect(r.expectedProfile.join(' ')).not.toContain("Hawas Ice's amber");
+  });
+
+  it('Hawas Ice + Supremacy in 30C summer air: Today\u2019s Air Fit recovers (>=70)', () => {
+    const r = analyzeLayering(
+      layeringScentFromPerfume(hawasIce),
+      layeringScentFromPerfume(supremacyCE),
+      SUMMER30, null, 0, JUL,
+    );
+    expect(r.weatherFitScore).toBeGreaterThanOrEqual(70);
+    expect(r.weatherNote).toBeNull();
+  });
+
+  it('Liquid Brun + Manta in 12C winter air: Today\u2019s Air Fit stays high (>=70)', () => {
+    const r = analyzeLayering(
+      layeringScentFromPerfume(liquidBrun),
+      layeringScentFromPerfume(manta),
+      WINTER12, null, 0, JAN,
+    );
+    expect(r.weatherFitScore).toBeGreaterThanOrEqual(70);
+    expect(r.weatherNote).toBeNull();
   });
 });
 

@@ -46,6 +46,11 @@ export const EXPECTED_SHA256 =
   '202f8cac4345832feaf994f62b27bec42e74271a671ea6e3b3e5a720eda70211';
 export const CALIBRATION_URL = '/data/community_calibration.json';
 
+const CATEGORY_TOKENS = new Set([
+  'fresh', 'smoky', 'woody', 'sweet', 'amber', 'oud', 'citrus',
+  'floral', 'musk', 'spicy', 'leather', 'aquatic', 'vanilla',
+]);
+
 
 const ALIAS_NAMES: Record<string, string> = {
   cdnim: 'club de nuit intense man',
@@ -239,6 +244,9 @@ export class CommunityCalibration {
   readonly bottles: CommunityBottle[];
   readonly combos: CommunityCombo[];
   private readonly bottleIndex = new Map<string, CommunityBottle>();
+  private readonly comboBaseTokens: Set<string>[];
+  private readonly comboTopTokens: Set<string>[];
+  private readonly archetypeVocab = new Set<string>();
 
   constructor(bottles: CommunityBottle[], combos: CommunityCombo[]) {
     this.bottles = bottles;
@@ -247,6 +255,12 @@ export class CommunityCalibration {
       for (const key of bottleKeys(bottle.brand, bottle.name)) {
         if (!this.bottleIndex.has(key)) this.bottleIndex.set(key, bottle);
       }
+    }
+    this.comboBaseTokens = combos.map((c) => archetypeTokens(c.baseArchetype));
+    this.comboTopTokens = combos.map((c) => archetypeTokens(c.topperArchetype));
+    for (const c of combos) {
+      archetypeTokens(c.baseArchetype).forEach((t) => this.archetypeVocab.add(t));
+      archetypeTokens(c.topperArchetype).forEach((t) => this.archetypeVocab.add(t));
     }
   }
 
@@ -317,12 +331,62 @@ export class CommunityCalibration {
       if (ordered || swapped) return combo;
     }
 
-    // Exact pair only: archetype fallback previously attached another
-    // pair's synergy boost, order text and insight (the Yara/blackcurrant
-    // leakage) to unrelated bottles. No exact pair -> no combo.
-    return null;
+    // Strict archetype fallback: BOTH sides must overlap >= 3 tokens.
+    // The old >=2 gate let unrelated pairs (Liquid Brun + Manta -> a Yara
+    // combo) inherit foreign boost/badge/insight text; >=3 keeps genuine
+    // archetype matches (e.g. Hawas Ice + Supremacy, 3v3) while blocking
+    // those collisions (Yara match was 3v2).
+    const baseTokens = this.scentTokens(base);
+    const topTokens = this.scentTokens(top);
+    let best: CommunityCombo | null = null;
+    let bestScore = -1;
+    this.combos.forEach((combo, index) => {
+      const baseToks = this.comboBaseTokens[index];
+      const topToks = this.comboTopTokens[index];
+      const orderedBase = countIntersect(baseTokens, baseToks);
+      const orderedTop = countIntersect(topTokens, topToks);
+      const swappedBase = countIntersect(baseTokens, topToks);
+      const swappedTop = countIntersect(topTokens, baseToks);
+      const orderedOk = orderedBase >= 3 && orderedTop >= 3;
+      const swappedOk = swappedBase >= 3 && swappedTop >= 3;
+      const score = Math.max(
+        orderedOk ? orderedBase + orderedTop : -1,
+        swappedOk ? swappedBase + swappedTop : -1,
+      );
+      if (score > bestScore) {
+        bestScore = score;
+        best = combo;
+      }
+    });
+    return bestScore >= 6 ? best : null;
   }
 
+  private scentTokens(perfume: CalibrationPerfume): Set<string> {
+    const out = new Set<string>();
+    const terms: Array<{ name: string }> = [
+      ...(perfume.accords ?? []),
+      ...(perfume.notesTop ?? []),
+      ...(perfume.notesMiddle ?? []),
+      ...(perfume.notesBase ?? []),
+    ].map((t) => (typeof t === 'string' ? { name: t } : t));
+    for (const term of terms) {
+      for (const word of term.name.toLowerCase().split(/[^a-z0-9]+/)) {
+        if (!word) continue;
+        if (word === 'ambergris') out.add('amber');
+        else if (this.archetypeVocab.has(word) || CATEGORY_TOKENS.has(word)) out.add(word);
+      }
+    }
+    return out;
+  }
+
+}
+
+function countIntersect(a: Set<string>, b: Set<string>): number {
+  let n = 0;
+  a.forEach((t) => {
+    if (b.has(t)) n++;
+  });
+  return n;
 }
 
 // ---------------------------------------------------------------------------
