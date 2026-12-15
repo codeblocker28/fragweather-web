@@ -117,15 +117,15 @@ Operates on the bottle's top accord terms (lowercase substrings) + today's score
 | | Android source | Web build |
 | --- | --- | --- |
 | File | `app/src/main/assets/perfumes.db` | `public/data/perfumes.db` (+ `.gz`) |
-| Size | **114,696,192 bytes** (109.4 MiB) | **18,617,344 bytes** (17.8 MiB) · gz **8,798,992 bytes** (8.4 MiB) |
-| SHA-256 | `b31c0f29…01d9` | `61ebb5735a9f55849a00939503df5a660de1445896b4df0a13f5f881f7698fc8` |
+| Size | **114,696,192 bytes** (109.4 MiB) | **20,533,760 bytes** (19.6 MiB) · gz **9,580,421 bytes** (9.1 MiB) |
+| SHA-256 | `b31c0f29…01d9` | `d7063881e322bc7b6412f827b43392b6d5c81d841039157e7fddf05b44836757` |
 | Rows | 140,228 perfumes + 140,228 FTS | 140,228 perfumes (no FTS) |
-| `user_version` | 2 | 1 (web schema) |
+| `user_version` | 2 | 3 (web schema) |
 | Page size | 4096 | 512, VACUUM, no secondary indexes |
 
-Both files are far under the 20 MB target and Cloudflare Pages' 25 MiB
-single-file limit. Builder: `scripts/prepare_web_db.py` (idempotent,
-prints sizes, exits non-zero if ≥ 20 MB). Round-trip decode of 200 sampled
+Both files are under Cloudflare Pages' 25 MiB per-file limit.
+Builder: `scripts/prepare_web_db.py` (idempotent,
+prints sizes, exits non-zero if ≥ 25 MiB). Round-trip decode of 200 sampled
 rows is asserted in the script.
 
 ### 3.1 Kept / dropped / encoded

@@ -14,6 +14,7 @@ export interface WebPerfume {
   id: number;
   name: string;
   brand: string;
+  attarCtx: boolean;
   gender: string;
   year: number | null;
   rating: number;
@@ -82,12 +83,13 @@ export function rowToPerfume(row: Row, terms: Map<number, string>): WebPerfume {
     id: row.id as number,
     name: row.name as string,
     brand: row.brand as string,
+    attarCtx: (row.attar_ctx as number) === 1,
     gender: row.gender as string,
     year: (row.year as number | null) ?? null,
     rating: (row.rating_x100 as number) / 100,
     voteCount: row.vote_count as number,
-    longevity: (row.longevity_x10 as number) / 10,
-    sillage: (row.sillage_x10 as number) / 10,
+    longevity: (row.longevity_avg as number) ?? ((row.longevity_x10 as number) ?? 0) / 10,
+    sillage: (row.sillage_avg as number) ?? ((row.sillage_x10 as number) ?? 0) / 10,
     priceValue: (row.price_value_x10 as number) / 10,
     communitySeasons: { winter, spring, summer, autumn },
     winter,

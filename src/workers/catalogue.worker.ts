@@ -25,14 +25,15 @@ import {
   type WebPerfume,
 } from '../lib/catalogueDecode';
 
-const WEB_DB_SCHEMA_VERSION = 2; // bumped when day/night columns were added; purges stale cached blobs
-const CACHE_KEY = 'perfumes.db.v2';
+const WEB_DB_SCHEMA_VERSION = 3; // v3: collection column + raw REAL longevity/sillage averages
+const CACHE_KEY = 'perfumes.db.v3';
 
 export type WorkerRequest =
   | { id: number; type: 'init' }
   | { id: number; type: 'search'; query: string; limit?: number }
   | { id: number; type: 'page'; offset: number; limit?: number }
-  | { id: number; type: 'getById'; perfumeId: number };
+  | { id: number; type: 'getById'; perfumeId: number }
+  | { id: number; type: 'family'; perfumeId: number };
 
 export type WorkerResponse =
   | { id: number; ok: true; payload: unknown }
@@ -185,8 +186,8 @@ function toHit(row: Record<string, unknown>, termsMap: Map<number, string>): Sea
     summer: row.summer as number,
     autumn: row.autumn as number,
     people: row.people as number,
-    longevity: (row.longevity_x10 as number) / 10,
-    sillage: (row.sillage_x10 as number) / 10,
+    longevity: (row.longevity_avg as number) ?? ((row.longevity_x10 as number) ?? 0) / 10,
+    sillage: (row.sillage_avg as number) ?? ((row.sillage_x10 as number) ?? 0) / 10,
     day: (row.day as number) ?? 0,
     night: (row.night as number) ?? 0,
   };
@@ -200,12 +201,20 @@ function toHit(row: Record<string, unknown>, termsMap: Map<number, string>): Sea
  */
 let daySelect = '0.5 AS day';
 let nightSelect = '0.5 AS night';
+let longevitySelect = '0 AS longevity_avg';
+let sillageSelect = '0 AS sillage_avg';
+let attarCtxRaw = '0';
 
 function detectDayNightColumns(sql: SqlValue): void {
   try {
     const cols = (sql.exec('PRAGMA table_info(perfumes)')[0]?.values ?? []).map((r) => String(r[1]));
     if (cols.includes('day')) daySelect = 'p.day AS day';
     if (cols.includes('night')) nightSelect = 'p.night AS night';
+    if (cols.includes('longevity_avg')) longevitySelect = 'p.longevity_avg AS longevity_avg';
+    else if (cols.includes('longevity_x10')) longevitySelect = 'p.longevity_x10 / 10.0 AS longevity_avg';
+    if (cols.includes('sillage_avg')) sillageSelect = 'p.sillage_avg AS sillage_avg';
+    else if (cols.includes('sillage_x10')) sillageSelect = 'p.sillage_x10 / 10.0 AS sillage_avg';
+    if (cols.includes('is_attar_ctx')) attarCtxRaw = 'p.is_attar_ctx';
   } catch {
     /* keep neutral defaults */
   }
@@ -213,8 +222,8 @@ function detectDayNightColumns(sql: SqlValue): void {
 
 function hitCols(): string {
   return (
-    'p.id, p.name, b.name AS brand, p.year, p.rating_x100, p.vote_count, p.accords, p.winter, p.spring, p.summer, p.autumn, p.people, p.longevity_x10, p.sillage_x10, ' +
-    `${daySelect}, ${nightSelect}`
+    'p.id, p.name, b.name AS brand, p.year, p.rating_x100, p.vote_count, p.accords, p.winter, p.spring, p.summer, p.autumn, p.people, ' +
+    `${longevitySelect}, ${sillageSelect}, ${daySelect}, ${nightSelect}`
   );
 }
 
@@ -290,8 +299,8 @@ function handlePage(offset: number, limit = 50): SearchHit[] {
 
 function detailSql(): string {
   return `
-  SELECT p.id, p.name, b.name AS brand, g.name AS gender, p.year,
-         p.rating_x100, p.vote_count, p.longevity_x10, p.sillage_x10,
+  SELECT p.id, p.name, b.name AS brand, ${attarCtxRaw} AS attar_ctx, g.name AS gender, p.year,
+         p.rating_x100, p.vote_count, ${longevitySelect}, ${sillageSelect},
          p.price_value_x10, p.winter, p.spring, p.summer, p.autumn, ${daySelect}, ${nightSelect},
          p.people, p.accords, p.notes_top, p.notes_middle, p.notes_base, p.perfumers
   FROM perfumes p
@@ -307,6 +316,36 @@ function handleGetById(perfumeId: number): WebPerfume | null {
   const row = has ? stmt.getAsObject() : null;
   stmt.free();
   return row ? rowToPerfume(row, terms) : null;
+}
+
+/** Raw sibling rows (same brand) for concentration family resolution on the main thread. */
+function handleFamily(perfumeId: number): { id: number; name: string; brand: string; collection: string; attarCtx: boolean }[] {
+  if (!sqlDb) throw new Error('catalogue not initialized');
+  const t = sqlDb.prepare('SELECT brand_id FROM perfumes WHERE id = ?');
+  t.bind([perfumeId]);
+  const has = t.step();
+  const brandId = has ? (t.getAsObject().brand_id as number) : null;
+  t.free();
+  if (brandId == null) return [];
+  const stmt = sqlDb.prepare(
+    `SELECT p.id, p.name, b.name AS brand, '' AS collection, ${attarCtxRaw} AS attar_ctx
+     FROM perfumes p JOIN brands b ON b.id = p.brand_id
+     WHERE p.brand_id = ? ORDER BY p.id`,
+  );
+  stmt.bind([brandId]);
+  const out: { id: number; name: string; brand: string; collection: string; attarCtx: boolean }[] = [];
+  while (stmt.step()) {
+    const r = stmt.getAsObject();
+    out.push({
+      id: r.id as number,
+      name: r.name as string,
+      brand: r.brand as string,
+      collection: (r.collection as string) ?? '',
+      attarCtx: (r.attar_ctx as number) === 1,
+    });
+  }
+  stmt.free();
+  return out;
 }
 
 self.onmessage = async (e: MessageEvent<WorkerRequest>) => {
@@ -325,6 +364,9 @@ self.onmessage = async (e: MessageEvent<WorkerRequest>) => {
         break;
       case 'getById':
         payload = handleGetById(req.perfumeId);
+        break;
+      case 'family':
+        payload = handleFamily(req.perfumeId);
         break;
     }
     (self as unknown as Worker).postMessage({ id: req.id, ok: true, payload } satisfies WorkerResponse);

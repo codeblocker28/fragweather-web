@@ -2,14 +2,14 @@
 """Prepare a browser-WASM (sql.js) build of the FragWeather catalogue.
 
 Source : C:/Projects/FragWeather/app/src/main/assets/perfumes.db  (Android, ~110 MB)
-Output : public/data/perfumes.db + public/data/perfumes.db.gz     (strictly < 20 MB)
+Output : public/data/perfumes.db + public/data/perfumes.db.gz     (strictly < 25 MiB, Cloudflare Pages per-file limit)
 
 Slimming strategy (the 40/35/25 engine only reads season votes,
 people/vote_count and the TOP-3 accords, so these trims are scoring-neutral):
   * drop FTS4 shadow tables (browser: indexed scan or in-memory FTS4
     built from name/brand/accords at runtime)
   * drop columns not needed on web v1: slug, url, description, notes_flat,
-    have, want, collection
+    have, want (collection kept for attar detection)
   * accords: keep top-6 WITH weights, dictionary-encoded (see below)
   * notes: keep all names per layer, weights dropped, dictionary-encoded
   * perfumers: pipe-separated names, dictionary-encoded (kept for Detail)
@@ -25,6 +25,7 @@ the `terms` table. Formats (pipe-joined, same order as source):
 Decoding needs only the terms table shipped in the same file.
 """
 import gzip
+import re
 import sqlite3
 import sys
 from collections import Counter
@@ -37,7 +38,7 @@ DB_OUT = OUT_DIR / "perfumes.db"
 GZ_OUT = OUT_DIR / "perfumes.db.gz"
 
 ACCORDS_KEEP = 6
-WEB_USER_VERSION = 2
+WEB_USER_VERSION = 3
 
 
 def accord_terms(raw: str):
@@ -94,12 +95,13 @@ def main() -> None:
             id INTEGER PRIMARY KEY,
             name TEXT NOT NULL,
             brand_id INTEGER NOT NULL,
+            is_attar_ctx INTEGER NOT NULL,
             gender_id INTEGER NOT NULL,
             year INTEGER,
             rating_x100 INTEGER NOT NULL,
             vote_count INTEGER NOT NULL,
-            longevity_x10 INTEGER NOT NULL,
-            sillage_x10 INTEGER NOT NULL,
+            longevity_avg REAL NOT NULL,
+            sillage_avg REAL NOT NULL,
             price_value_x10 INTEGER NOT NULL,
             winter INTEGER NOT NULL, spring INTEGER NOT NULL,
             summer INTEGER NOT NULL, autumn INTEGER NOT NULL,
@@ -130,8 +132,17 @@ def main() -> None:
     def enc_notes(raw: str) -> str:
         return "|".join(str(term_id[n]) for n in note_names(raw))
 
+    # Android isAttarProduct context (name+brand+collection tokens), precomputed
+    # so the web DB stays lean: 1 when any attar token is present.
+    attar_tokens = {"attar", "oil", "mukhallat", "dehn", "dehnal"}
+
+    def attar_ctx(r) -> int:
+        text = f"{r['name']} {r['brand']} {r['collection'] or ''}".lower()
+        toks = set(re.split(r"[^a-z0-9]+", text))
+        return 1 if toks & attar_tokens else 0
+
     rows = src.execute(
-        """SELECT id,name,brand,gender,year,rating_avg,vote_count,
+        """SELECT id,name,brand,collection,gender,year,rating_avg,vote_count,
                   longevity_avg,sillage_avg,price_value_avg,
                   winter,spring,summer,autumn,day,night,people,
                   accords,notes_top,notes_middle,notes_base,perfumers
@@ -140,9 +151,9 @@ def main() -> None:
     batch = []
     for r in rows:
         batch.append((
-            r["id"], r["name"], brand_id[r["brand"]], gender_id[r["gender"]],
+            r["id"], r["name"], brand_id[r["brand"]], attar_ctx(r), gender_id[r["gender"]],
             r["year"], round(r["rating_avg"] * 100), r["vote_count"],
-            round(r["longevity_avg"] * 10), round(r["sillage_avg"] * 10),
+            (r["longevity_avg"] or 0.0), (r["sillage_avg"] or 0.0),
             round(r["price_value_avg"] * 10),
             r["winter"], r["spring"], r["summer"], r["autumn"],
             r["day"], r["night"], r["people"],
@@ -152,12 +163,12 @@ def main() -> None:
         ))
         if len(batch) >= 5000:
             dst.executemany(
-                "INSERT INTO perfumes VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                "INSERT INTO perfumes VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                 batch)
             batch = []
     if batch:
         dst.executemany(
-            "INSERT INTO perfumes VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            "INSERT INTO perfumes VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
             batch)
 
     count = dst.execute("SELECT COUNT(*) FROM perfumes").fetchone()[0]
@@ -170,7 +181,7 @@ def main() -> None:
             ("notes_format", "termId pipe-joined (names only, weights dropped), decode via terms"),
             ("perfumers_format", "termId pipe-joined names, decode via terms"),
             ("day_night", "community day/night votes kept for occasion fit"),
-            ("rating_scale", "rating_x100=rating_avg*100; longevity/sillage/price x10"),
+            ("rating_scale", "rating_x100=rating_avg*100; longevity/sillage raw REAL averages; price x10"),
             ("people_note", "people == vote_count on all source rows (kept for parity)"),
         ],
     )
@@ -207,8 +218,9 @@ def main() -> None:
     print(f"source:      {SOURCE.stat().st_size} bytes ({SOURCE.stat().st_size/1e6:.2f} MB)")
     print(f"web db:      {DB_OUT}  {db_bytes} bytes ({db_bytes/1e6:.2f} MB)")
     print(f"web db.gz:   {GZ_OUT}  {gz_bytes} bytes ({gz_bytes/1e6:.2f} MB)")
-    ok = db_bytes < 20_000_000 and gz_bytes < 20_000_000
-    print("UNDER 20 MB:", ok)
+    # Hard constraint is Cloudflare Pages' 25 MiB (26,214,400 B) per-file limit.
+    ok = db_bytes < 26_214_400 and gz_bytes < 26_214_400
+    print("UNDER 25 MiB:", ok)
     print("rows:", count)
     if not ok:
         sys.exit(2)

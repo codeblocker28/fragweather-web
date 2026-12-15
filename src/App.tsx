@@ -12,6 +12,7 @@ import {
   type ScoreBreakdown,
 } from './lib/scoring';
 import {
+  getConcentrationFamily,
   getPerfumeById,
   getPopularPage,
   initCatalogue,
@@ -91,6 +92,12 @@ import {
   type OccasionFitResult,
   type OccasionId,
 } from './lib/occasion';
+import {
+  ATTAR_CONCENTRATIONS,
+  SPRAY_CONCENTRATIONS,
+  buildFamilyVariants,
+  type FamilyVariant,
+} from './lib/concentrations';
 
 type View = 'studio' | 'catalogue' | 'wardrobe' | 'lab' | 'about';
 type DetailState =
@@ -108,7 +115,6 @@ interface Scored {
 }
 
 const DHAKA = { latitude: 23.81, longitude: 90.41 };
-const CONCENTRATIONS = ['EDP', 'EDT', 'Parfum', 'Body Mist', 'Attar'];
 const CUSTOM_ACCORDS = [
   'citrus', 'fresh', 'aquatic', 'green', 'fruity', 'floral', 'white floral',
   'woody', 'oud', 'amber', 'vanilla', 'musk', 'powdery', 'spicy', 'sweet',
@@ -1022,6 +1028,7 @@ export default function App() {
           wardrobe={wardrobe}
           calibration={calibration}
           occasion={occasion}
+          onOccasionChange={setOccasion}
           wearFeedback={wearFeedback}
           onClose={() => setDetail(null)}
           onWardrobeChanged={async () => {
@@ -2051,7 +2058,18 @@ function LabSlot(props: {
           {(['SPRAY', 'ATTAR'] as const).map((f) => (
             <button
               key={f}
-              onClick={() => props.onChange({ ...s, format: f, concentration: f === 'ATTAR' ? 'Attar' : s.concentration === 'Attar' ? 'EDP' : s.concentration })}
+              onClick={() => {
+                const list = f === 'ATTAR' ? ATTAR_CONCENTRATIONS : SPRAY_CONCENTRATIONS;
+                props.onChange({
+                  ...s,
+                  format: f,
+                  concentration: list.includes(s.concentration)
+                    ? s.concentration
+                    : f === 'ATTAR'
+                      ? 'Pure Oil'
+                      : 'EDP',
+                });
+              }}
               className={`rounded-chip border px-3 py-2 text-[12px] font-semibold transition duration-300 ease-studio active:scale-[0.98] ${
                 s.format === f ? 'border-accent bg-raised text-accent' : 'border-line bg-panel text-sub'
               }`}
@@ -2061,7 +2079,7 @@ function LabSlot(props: {
           ))}
         </div>
         <div className="mt-2 flex flex-wrap gap-1.5">
-          {CONCENTRATIONS.map((c) => (
+          {(s.format === 'ATTAR' ? ATTAR_CONCENTRATIONS : SPRAY_CONCENTRATIONS).map((c) => (
             <button
               key={c}
               onClick={() => props.onChange({ ...s, concentration: c })}
@@ -2531,10 +2549,16 @@ function BreakdownBlock({
   breakdown,
   weather,
   displayTotal,
+  occasion,
+  occasionFitResult,
+  onOccasionChange,
 }: {
   breakdown: ScoreBreakdown;
   weather: Weather | null;
   displayTotal?: number | null;
+  occasion?: OccasionId;
+  occasionFitResult?: OccasionFitResult | null;
+  onOccasionChange?: (o: OccasionId) => void;
 }) {
   return (
     <section className="mt-4 rounded-card border border-line bg-panel p-5">
@@ -2547,6 +2571,11 @@ function BreakdownBlock({
               ? `${Math.round(weather.apparentTemperatureC)}°C RealFeel · ${weather.humidityPercent}% humidity · ${Math.round(weather.windSpeedKmh)} km/h wind`
               : 'Weather unavailable'}
           </p>
+          {occasion && (
+            <p className="mt-1 text-[12px] font-medium text-accent">
+              {occasion === 'ALL' ? 'Balanced across occasions' : (occasionFitResult?.reason ?? '')}
+            </p>
+          )}
           <div className="mt-3 space-y-2.5">
             <Bar label="Seasonal votes (40%)" value={breakdown.seasonal} />
             <Bar label="Accord physics (35%)" value={breakdown.accordPhysics} />
@@ -2562,6 +2591,27 @@ function BreakdownBlock({
           </li>
         ))}
       </ul>
+      {occasion && onOccasionChange && (
+        <div className="mt-4 border-t border-line pt-4">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-sub">Occasion</p>
+          <div className="mt-2 flex flex-wrap gap-1.5" role="group" aria-label="Occasion for this fragrance">
+            {OCCASIONS.map((o) => (
+              <button
+                key={o.id}
+                onClick={() => onOccasionChange(o.id)}
+                aria-pressed={occasion === o.id}
+                className={`rounded-full border px-3 py-1.5 text-[12px] font-semibold transition duration-300 ease-studio active:scale-[0.98] ${
+                  occasion === o.id
+                    ? 'border-accent bg-accent text-canvas'
+                    : 'border-line bg-panel text-sub hover:text-ink'
+                }`}
+              >
+                {o.label}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
     </section>
   );
 }
@@ -2573,13 +2623,16 @@ function DetailSheet(props: {
   calibration: CommunityCalibration | null;
   wearFeedback: WearFeedbackRecord[];
   occasion: OccasionId;
+  onOccasionChange: (o: OccasionId) => void;
   onClose: () => void;
   onWardrobeChanged: () => Promise<void>;
   notify: (msg: string) => void;
 }) {
-  const { detail, weather, wardrobe, calibration, wearFeedback, occasion } = props;
+  const { detail, weather, wardrobe, calibration, wearFeedback, occasion, onOccasionChange } = props;
   const [perfume, setPerfume] = useState<WebPerfume | null>(null);
   const [loading, setLoading] = useState(detail.kind === 'catalogue');
+  const [currentId, setCurrentId] = useState(detail.kind === 'catalogue' ? detail.id : 0);
+  const [variants, setVariants] = useState<FamilyVariant[]>([]);
   const [format, setFormat] = useState<'SPRAY' | 'ATTAR'>('SPRAY');
   const [concentration, setConcentration] = useState('EDP');
 
@@ -2588,7 +2641,7 @@ function DetailSheet(props: {
     let cancelled = false;
     setLoading(true);
     setPerfume(null);
-    void getPerfumeById(detail.id)
+    void getPerfumeById(currentId)
       .then((p) => {
         if (!cancelled) setPerfume(p);
       })
@@ -2601,23 +2654,48 @@ function DetailSheet(props: {
     return () => {
       cancelled = true;
     };
-  }, [detail]);
+  }, [detail, currentId]);
 
+  // Real concentration family (sibling rows) for the current variant.
   useEffect(() => {
-    setFormat('SPRAY');
-    setConcentration('EDP');
-  }, [detail]);
+    if (detail.kind !== 'catalogue') return;
+    let cancelled = false;
+    void getConcentrationFamily(currentId)
+      .then((rows) => {
+        if (!cancelled) setVariants(buildFamilyVariants(rows, currentId));
+      })
+      .catch(() => {
+        if (!cancelled) setVariants([]);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [detail, currentId]);
 
-  const existing =
-    detail.kind === 'catalogue' ? wardrobe.find((r) => r.perfumeId === detail.id) : undefined;
+  // Format + concentration follow the loaded variant (Android parity).
+  useEffect(() => {
+    if (!perfume) return;
+    const variant = variants.find((v) => v.id === perfume.id);
+    if (variant) {
+      setFormat(variant.isAttar ? 'ATTAR' : 'SPRAY');
+      setConcentration(variant.label);
+    } else {
+      setFormat(perfume.attarCtx ? 'ATTAR' : 'SPRAY');
+    }
+  }, [perfume, variants]);
 
-  const toggleWardrobe = async () => {
+  const savedHere =
+    detail.kind === 'catalogue'
+      ? wardrobe.find((r) => r.perfumeId === currentId && r.format === format && r.concentration === concentration)
+      : undefined;
+
+  const saveWardrobeVariant = async () => {
     if (detail.kind !== 'catalogue' || !perfume) return;
-    if (existing?.id) {
-      await removeFromWardrobe(existing.id);
-      await props.onWardrobeChanged();
-      props.notify('Removed from wardrobe');
-      return;
+    // Android repoint semantics: saving a sibling concentration replaces the
+    // existing family entry instead of duplicating the bottle.
+    const familyIds = new Set(variants.map((v) => v.id));
+    for (const r of wardrobe) {
+      if (familyIds.has(r.perfumeId) && r.id) await removeFromWardrobe(r.id);
     }
     const input: WardrobeInput = {
       perfumeId: perfume.id,
@@ -2633,8 +2711,20 @@ function DetailSheet(props: {
     await addToWardrobe(input);
     await props.onWardrobeChanged();
     props.notify('Added to your wardrobe');
-    setFormat('SPRAY');
-    setConcentration('EDP');
+  };
+
+  const removeSavedVariant = async () => {
+    if (!savedHere?.id) return;
+    await removeFromWardrobe(savedHere.id);
+    await props.onWardrobeChanged();
+    props.notify('Removed from wardrobe');
+  };
+
+  const switchFormat = (target: 'SPRAY' | 'ATTAR') => {
+    setFormat(target);
+    const pool = variants.filter((v) => v.isAttar === (target === 'ATTAR'));
+    const switchTo = pool.find((v) => v.label === concentration) ?? pool[0];
+    if (switchTo && switchTo.id !== currentId) setCurrentId(switchTo.id);
   };
 
   const customBreakdown =
@@ -2664,13 +2754,18 @@ function DetailSheet(props: {
       ? detail.kind === 'custom'
         ? occasionFit(occasion, null, parseWeighted(detail.record.customAccords), detail.record.format === 'ATTAR', weather)
         : perfume
-          ? occasionFit(occasion, perfume, perfume.accords, (existing?.format ?? format) === 'ATTAR', weather)
+          ? occasionFit(occasion, perfume, perfume.accords, format === 'ATTAR', weather)
           : null
       : null;
   const detailDisplayTotal =
     breakdown && detailFit ? blendedTotal(breakdown.total, detailFit.fit) : (breakdown?.total ?? null);
   const title = detail.kind === 'custom' ? detail.record.name : (perfume?.name ?? 'Fragrance');
   const badge = perfume ? (calibration?.badgeFor(perfume) ?? null) : null;
+  const dayNightTotal = perfume ? perfume.day + perfume.night : 0;
+  const dayNightLabel =
+    perfume && dayNightTotal > 0
+      ? `${Math.round((perfume.day / dayNightTotal) * 100)}% Day · ${100 - Math.round((perfume.day / dayNightTotal) * 100)}% Night`
+      : 'Day/Night unrated';
 
   return (
     <Sheet title={title} onClose={props.onClose}>
@@ -2690,7 +2785,16 @@ function DetailSheet(props: {
           <div className="mt-3">
             <TestSprayButton accordNames={parseWeighted(detail.record.customAccords).map((a) => a.name)} />
           </div>
-          {breakdown && <BreakdownBlock breakdown={breakdown} weather={weather} displayTotal={detailDisplayTotal} />}
+          {breakdown && (
+            <BreakdownBlock
+              breakdown={breakdown}
+              weather={weather}
+              displayTotal={detailDisplayTotal}
+              occasion={occasion}
+              occasionFitResult={detailFit}
+              onOccasionChange={onOccasionChange}
+            />
+          )}
           {detailFit && (
             <p className="mt-3 rounded-card border border-line bg-raised px-4 py-3 text-[13px] leading-relaxed text-ink/85">
               <span className="font-semibold text-accent">{detailFit.reason}</span> {detailFit.tip}
@@ -2740,14 +2844,23 @@ function DetailSheet(props: {
             <div className="tnum mt-3 flex flex-wrap gap-1.5">
               <Chip>Longevity {perfume.longevity.toFixed(1)}/5</Chip>
               <Chip>Sillage {perfume.sillage.toFixed(1)}/5</Chip>
-              <Chip>Value {perfume.priceValue.toFixed(1)}/5</Chip>
+              <Chip>{dayNightLabel}</Chip>
             </div>
             <div className="mt-4">
               <TestSprayButton accordNames={perfume.accords.map((a) => a.name)} />
             </div>
           </div>
 
-          {breakdown && <BreakdownBlock breakdown={breakdown} weather={weather} displayTotal={detailDisplayTotal} />}
+          {breakdown && (
+            <BreakdownBlock
+              breakdown={breakdown}
+              weather={weather}
+              displayTotal={detailDisplayTotal}
+              occasion={occasion}
+              occasionFitResult={detailFit}
+              onOccasionChange={onOccasionChange}
+            />
+          )}
           {detailFit && (
             <p className="mt-3 rounded-card border border-line bg-raised px-4 py-3 text-[13px] leading-relaxed text-ink/85">
               <span className="font-semibold text-accent">{detailFit.reason}</span> {detailFit.tip}
@@ -2756,52 +2869,80 @@ function DetailSheet(props: {
 
           <SectionTitle>Add to my wardrobe</SectionTitle>
           <div className="mt-2 rounded-card border border-line bg-panel p-4">
-            <div className="grid grid-cols-2 gap-2">
-              {(['SPRAY', 'ATTAR'] as const).map((f) => (
-                <button
-                  key={f}
-                  disabled={!!existing}
-                  onClick={() => {
-                    setFormat(f);
-                    setConcentration(f === 'ATTAR' ? 'Attar' : 'EDP');
-                  }}
-                  className={`rounded-chip border px-3 py-2.5 text-[13px] font-semibold transition duration-300 ease-studio active:scale-[0.98] disabled:opacity-60 ${
-                    (existing ? existing.format : format) === f
-                      ? 'border-accent bg-raised text-accent'
-                      : 'border-line bg-panel text-sub'
-                  }`}
-                >
-                  {f === 'SPRAY' ? 'Spray / Alcohol spray' : 'Attar / Oil'}
-                </button>
-              ))}
+            <p className="text-[13px] text-sub">Format & concentration affect occasion fit.</p>
+            <div className="mt-3 grid grid-cols-2 gap-2">
+              {(['SPRAY', 'ATTAR'] as const).map((f) => {
+                const attarAllowed = variants.some((v) => v.isAttar);
+                const disabled = f === 'ATTAR' && !attarAllowed;
+                return (
+                  <button
+                    key={f}
+                    disabled={disabled}
+                    onClick={() => switchFormat(f)}
+                    className={`rounded-chip border px-3 py-2.5 text-[13px] font-semibold transition duration-300 ease-studio active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 ${
+                      format === f
+                        ? 'border-accent bg-raised text-accent'
+                        : 'border-line bg-panel text-sub hover:text-ink'
+                    }`}
+                  >
+                    {f === 'SPRAY' ? 'Spray' : 'Attar / Oil'}
+                  </button>
+                );
+              })}
             </div>
             <p className="mt-4 text-[12px] font-semibold text-sub">Concentration</p>
             <div className="mt-1.5 flex flex-wrap gap-1.5">
-              {CONCENTRATIONS.map((c) => (
+              {variants
+                .filter((v) => v.isAttar === (format === 'ATTAR'))
+                .filter((v, i, arr) => arr.findIndex((x) => x.label === v.label) === i)
+                .map((v) => (
+                  <button
+                    key={v.label}
+                    onClick={() => {
+                      if (v.id !== currentId) setCurrentId(v.id);
+                    }}
+                    aria-pressed={concentration === v.label}
+                    className={`rounded-full border px-3.5 py-1.5 text-[13px] font-semibold transition duration-300 ease-studio active:scale-[0.98] ${
+                      concentration === v.label
+                        ? 'border-accent bg-accent text-canvas'
+                        : 'border-line bg-panel text-sub hover:text-ink'
+                    }`}
+                  >
+                    {v.label}
+                  </button>
+                ))}
+              {variants.length === 0 && (
                 <button
-                  key={c}
-                  disabled={!!existing}
-                  onClick={() => setConcentration(c)}
-                  className={`rounded-full border px-3.5 py-1.5 text-[13px] font-semibold transition duration-300 ease-studio active:scale-[0.98] disabled:opacity-60 ${
-                    (existing ? existing.concentration : concentration) === c
-                      ? 'border-accent bg-accent text-canvas'
-                      : 'border-line bg-panel text-sub'
-                  }`}
+                  disabled
+                  className="rounded-full border border-accent bg-accent px-3.5 py-1.5 text-[13px] font-semibold text-canvas"
                 >
-                  {c}
+                  {concentration}
                 </button>
-              ))}
+              )}
             </div>
-            <button
-              onClick={() => void toggleWardrobe()}
-              className={`mt-4 flex w-full items-center justify-center gap-2 rounded-full py-3 text-[14px] font-semibold transition duration-300 ease-studio active:scale-[0.98] ${
-                existing
-                  ? 'border border-red-400/40 bg-panel text-red-400 hover:bg-red-400/10'
-                  : 'bg-accent text-canvas hover:opacity-90'
-              }`}
-            >
-              {existing ? '✓ In your wardrobe · Remove' : '+ Add to wardrobe'}
-            </button>
+            {savedHere ? (
+              <>
+                <button
+                  onClick={() => props.notify('Already in your wardrobe')}
+                  className="mt-4 flex w-full items-center justify-center gap-2 rounded-full border border-accent/40 bg-accent/10 py-3 text-[14px] font-semibold text-accent transition duration-300 ease-studio active:scale-[0.98]"
+                >
+                  ✓ Saved in Wardrobe
+                </button>
+                <button
+                  onClick={() => void removeSavedVariant()}
+                  className="mt-2 w-full py-1 text-[13px] font-medium text-red-400 transition hover:underline"
+                >
+                  Remove from wardrobe
+                </button>
+              </>
+            ) : (
+              <button
+                onClick={() => void saveWardrobeVariant()}
+                className="mt-4 flex w-full items-center justify-center gap-2 rounded-full bg-accent py-3 text-[14px] font-semibold text-canvas transition duration-300 ease-studio hover:opacity-90 active:scale-[0.98]"
+              >
+                + Add to wardrobe
+              </button>
+            )}
           </div>
 
           <SectionTitle>Main accords</SectionTitle>
@@ -2867,7 +3008,6 @@ function CustomScentSheet({ onClose, onSaved }: { onClose: () => void; onSaved: 
   const [name, setName] = useState('');
   const [brand, setBrand] = useState('');
   const [format, setFormat] = useState<'SPRAY' | 'ATTAR'>('SPRAY');
-  const [concentration, setConcentration] = useState('EDP');
   const [season, setSeason] = useState('ALL_SEASON');
   const [selected, setSelected] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
@@ -2888,7 +3028,8 @@ function CustomScentSheet({ onClose, onSaved }: { onClose: () => void; onSaved: 
         name: name.trim(),
         brand: brand.trim(),
         format,
-        concentration,
+        // Android custom scents: concentration is forced by format.
+        concentration: format === 'ATTAR' ? 'Pure Oil' : 'EDP',
         sizeMl: null,
         customAccords: encodeCustomAccords(selected),
         primarySeason: season,
@@ -2920,10 +3061,7 @@ function CustomScentSheet({ onClose, onSaved }: { onClose: () => void; onSaved: 
         {(['SPRAY', 'ATTAR'] as const).map((f) => (
           <button
             key={f}
-            onClick={() => {
-              setFormat(f);
-              setConcentration(f === 'ATTAR' ? 'Attar' : 'EDP');
-            }}
+            onClick={() => setFormat(f)}
             className={`rounded-chip border px-3 py-2.5 text-[13px] font-semibold transition duration-300 ease-studio active:scale-[0.98] ${
               format === f ? 'border-accent bg-raised text-accent' : 'border-line bg-panel text-sub'
             }`}
@@ -2933,20 +3071,9 @@ function CustomScentSheet({ onClose, onSaved }: { onClose: () => void; onSaved: 
         ))}
       </div>
 
-      <SectionTitle>Concentration</SectionTitle>
-      <div className="mt-2 flex flex-wrap gap-1.5">
-        {CONCENTRATIONS.map((c) => (
-          <button
-            key={c}
-            onClick={() => setConcentration(c)}
-            className={`rounded-full border px-3.5 py-1.5 text-[13px] font-semibold transition duration-300 ease-studio active:scale-[0.98] ${
-              concentration === c ? 'border-accent bg-accent text-canvas' : 'border-line bg-panel text-sub'
-            }`}
-          >
-            {c}
-          </button>
-        ))}
-      </div>
+      <p className="mt-3 text-[12px] text-sub">
+        Concentration follows type: {format === 'ATTAR' ? 'Pure Oil' : 'EDP'}.
+      </p>
 
       <SectionTitle>
         Main accords{' '}

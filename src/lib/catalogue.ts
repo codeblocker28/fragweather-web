@@ -110,6 +110,19 @@ export function getPerfumeById(perfumeId: number): Promise<WebPerfume | null> {
   return rpc({ type: 'getById', perfumeId });
 }
 
+export interface FamilyRowData {
+  id: number;
+  name: string;
+  brand: string;
+  collection: string;
+  attarCtx: boolean;
+}
+
+/** Raw same-brand sibling rows for concentration family resolution (see concentrations.ts). */
+export function getConcentrationFamily(perfumeId: number): Promise<FamilyRowData[]> {
+  return rpc({ type: 'family', perfumeId });
+}
+
 /** Most-voted catalogue slice for the All screen (offset paging). */
 export function getPopularPage(offset: number, limit = 50): Promise<SearchHit[]> {
   return rpc({ type: 'page', offset, limit });
