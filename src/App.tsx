@@ -93,7 +93,6 @@ import {
   occasionFit,
   occasionSubtitle,
   subLabelForCard,
-  suitabilityBarLabel,
   type OccasionFitResult,
   type OccasionId,
 } from './lib/occasion';
@@ -1621,6 +1620,7 @@ function RankedCard({
           <div className="truncate text-[16px] font-semibold">{record.name}</div>
           <div className="truncate text-[12px] text-sub">
             {record.brand || 'Custom'} · {record.format === 'ATTAR' ? 'Attar/Oil' : 'Spray'} · {record.concentration}
+            {top ? ` · ${cap(top.name)}` : ''}
           </div>
         </div>
         {displayTotal !== null && (
@@ -1648,10 +1648,7 @@ function RankedCard({
       </div>
       {top && (
         <div className="mt-3 pl-10 pr-1">
-          <div className="flex items-baseline justify-between text-[11px] text-sub">
-            <span>{subLabelForCard(item.occasionLabel, item.occasionDelta, top.name)}</span>
-            <span className="tnum">{suitabilityBarLabel(displayTotal)}</span>
-          </div>
+          <p className="text-[11px] font-medium text-sub">{subLabelForCard(item.occasionLabel, item.occasionDelta)}</p>
           <div
             role="progressbar"
             aria-label="Suitability"

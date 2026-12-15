@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { RING_CIRCUMFERENCE, ringDashoffset } from './ui';
-import { blendedTotal, occasionFit } from '../lib/occasion';
+import { blendedTotal, occasionFit, subLabelForCard } from '../lib/occasion';
 
 /**
  * Regression: the suitability ring's number AND arc must both track the
@@ -49,5 +49,12 @@ describe('suitability ring binds to occasion-adjusted score', () => {
     // ACL: nothing at 78 baseline unless fit equals weather score
     expect(dateFinal).not.toBe(78);
     expect(partyFinal).not.toBe(78);
+  });
+});
+
+describe('runner-up bar label semantics', () => {
+  it('label above the suitability bar names suitability or the occasion delta, never the accord', () => {
+    expect(subLabelForCard(null, 0)).toBe("Today's suitability");
+    expect(subLabelForCard('Office', -7)).toBe('Office fit −7 pts');
   });
 });

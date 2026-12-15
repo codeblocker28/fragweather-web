@@ -62,22 +62,14 @@ export function occasionSubtitle(label: string, delta: number, reason: string): 
 }
 
 /**
- * Runner-up shelf sub-label: live occasion delta when an occasion is
- * active, otherwise the bottle's real top accord (never a hardcoded term).
+ * Label directly above the runner-up suitability bar: describes what the
+ * bar renders. "Today's suitability" on All, or the live occasion delta
+ * ("Office fit −7 pts") when an occasion is active. The top accord lives
+ * in the metadata row instead — never above a suitability bar.
  */
-export function subLabelForCard(occasionLabel: string | null, occasionDelta: number, topAccord: string): string {
-  if (occasionLabel) return `${occasionLabel} ${formatDelta(occasionDelta)}`;
-  const cap = topAccord ? topAccord.charAt(0).toUpperCase() + topAccord.slice(1) : '';
-  return cap ? `Top accord · ${cap}` : '';
-}
-
-/**
- * Right-end label above the runner-up suitability bar: the same
- * occasion-adjusted percentage the bar itself renders (never the top
- * accord's raw weight, which read as a misleading "100").
- */
-export function suitabilityBarLabel(displayTotal: number | null): string {
-  return displayTotal !== null ? `${displayTotal}%` : '—';
+export function subLabelForCard(occasionLabel: string | null, occasionDelta: number): string {
+  if (occasionLabel) return `${occasionLabel} fit ${formatDelta(occasionDelta)} pts`;
+  return "Today's suitability";
 }
 
 export function occasionFit(

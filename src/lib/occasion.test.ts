@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { blendedTotal, formatDelta, occasionFit, occasionSubtitle, subLabelForCard, suitabilityBarLabel } from './occasion';
+import { blendedTotal, formatDelta, occasionFit, occasionSubtitle, subLabelForCard } from './occasion';
 import type { WeightedTerm } from './scoring';
 
 const acc = (...pairs: [string, number][]): WeightedTerm[] => pairs.map(([name, score]) => ({ name, score }));
@@ -128,16 +128,10 @@ describe('occasion delta subtitle (Android format)', () => {
     expect(occasionSubtitle('Party', 3, '')).toBe('Party fit +3 pts');
   });
 
-  it('runner-up sub-label: occasion delta wins, else real top accord', () => {
-    expect(subLabelForCard('Office', -8, 'fruity')).toBe('Office −8');
-    expect(subLabelForCard(null, 0, 'fruity')).toBe('Top accord · Fruity');
-    expect(subLabelForCard(null, 0, 'musky')).toBe('Top accord · Musky');
-    expect(subLabelForCard(null, 0, '')).toBe('');
-  });
-
-  it('runner-up bar right label mirrors suitability, never accord weight 100', () => {
-    expect(suitabilityBarLabel(67)).toBe('67%');
-    expect(suitabilityBarLabel(42)).toBe('42%');
-    expect(suitabilityBarLabel(null)).toBe('—');
+  it('runner-up bar label describes the bar: suitability on All, occasion delta when active', () => {
+    expect(subLabelForCard(null, 0)).toBe("Today's suitability");
+    expect(subLabelForCard('Office', -7)).toBe('Office fit −7 pts');
+    expect(subLabelForCard('Date', 5)).toBe('Date fit +5 pts');
+    expect(subLabelForCard('Party', 0)).toBe('Party fit ±0 pts');
   });
 });
