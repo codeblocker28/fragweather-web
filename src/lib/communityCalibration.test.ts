@@ -237,22 +237,58 @@ describe('community badge season consistency', () => {
     expect(badge).toBeNull();
   });
 
-  it('Hawas Ice keeps its curated Beast Mode badge (summer/spring dominant)', () => {
+  it('Hawas Ice renders High Heat King (summer-dominant synth beats curated beast_mode)', () => {
     const cal = calWith([BOTTLE]);
     const badge = cal.badgeFor(HAWAS_STATS);
-    expect(badge).toBe('Community: Beast Mode');
+    // Summer 6355 is top season (share .405), longevity 3.81 strong -> High Heat King.
+    expect(badge).toBe('Community: High Heat King');
     expect(badge).not.toContain('Winter');
   });
 
-  it('positive control: summer-dominant fresh bottle keeps High Heat King', () => {
-    const cal = calWith([entry('Summer Splash', 'Test House', ['high_heat_king'])]);
+  it('Liquid Brun renders Winter King (winter-dominant synth, sillage below beast band)', () => {
+    const cal = calWith([entry('Liquid Brun', 'French Avenue', ['beast_mode'])]);
     const badge = cal.badgeFor({
+      brand: 'French Avenue', name: 'Liquid Brun',
+      winter: 10854, spring: 2442, summer: 873, autumn: 8762,
+      longevity: 3.8602, sillage: 2.6896,
+      accords: [
+        { name: 'sweet', score: 100 }, { name: 'warm spicy', score: 97 }, { name: 'vanilla', score: 95 },
+      ],
+    });
+    expect(badge).toBe('Community: Winter King');
+  });
+
+  it('versatile synth: clean moderate bottle is Office Safe, strong non-clean is All-Season Staple', () => {
+    const cal = calWith([]);
+    expect(
+      cal.badgeFor({
+        brand: 'X', name: 'Clean Versatile',
+        winter: 100, spring: 300, summer: 350, autumn: 250,
+        longevity: 3.0, sillage: 2.4,
+        accords: [{ name: 'citrus', score: 100 }, { name: 'musky', score: 60 }],
+      }),
+    ).toBe('Community: Office Safe');
+    expect(
+      cal.badgeFor({
+        brand: 'X', name: 'Amber Versatile',
+        winter: 300, spring: 300, summer: 200, autumn: 200,
+        longevity: 3.4, sillage: 3.4,
+        accords: [{ name: 'amber', score: 100 }],
+      }),
+    ).toBe('Community: All-Season Staple');
+    // Insufficient stats (no votes, no entry) stays blank.
+    expect(cal.badgeFor({ brand: 'X', name: 'Unknown' })).toBeNull();
+  });
+
+  it('positive control: summer-dominant fresh bottle renders High Heat King when strong, else Summer Fresh', () => {
+    const cal = calWith([entry('Summer Splash', 'Test House', ['high_heat_king'])]);
+    const base = {
       brand: 'Test House', name: 'Summer Splash',
       winter: 100, spring: 200, summer: 900, autumn: 100,
-      longevity: 3.0, sillage: 2.6,
       accords: [{ name: 'citrus', score: 100 }, { name: 'fruity', score: 80 }],
-    });
-    expect(badge).toBe('Community: High Heat King');
+    };
+    expect(cal.badgeFor({ ...base, longevity: 4.1, sillage: 3.0 })).toBe('Community: High Heat King');
+    expect(cal.badgeFor({ ...base, longevity: 3.0, sillage: 2.6 })).toBe('Community: Summer Fresh');
   });
 });
 

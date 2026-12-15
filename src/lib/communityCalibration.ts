@@ -177,7 +177,7 @@ export function correctSeasonTag(tag: string, p: BadgePerfume): string | null {
   if (tag === 'high_heat_king') {
     if (summerDominant && !heavyDominant) return tag;
     if (winterDominant) {
-      return (p.sillage ?? 0) >= 3.0 || (p.longevity ?? 0) >= 3.8 ? 'cold_weather_beast' : 'winter_king';
+      return (p.sillage ?? 0) >= 2.8 ? 'cold_weather_beast' : 'winter_king';
     }
     return null;
   }
@@ -189,22 +189,54 @@ export function correctSeasonTag(tag: string, p: BadgePerfume): string | null {
 }
 
 /**
- * Winter fallback for bottles with strong winter votes but no curated
- * entry: intense winter bottles earn a winter community badge instead of
- * silence (the original A*Men/Spicebomb complaint). Summer fallback is
- * deliberately not synthesized, so "Community:" never implies curated
- * endorsement for every summer bottle in the catalogue.
+ * Season-dominant archetype badge synthesized from catalogue votes.
+ * Winter-dominant (top season, share >= 0.40) -> Winter King, or Cold
+ * Weather Beast when sillage is strong (>= 2.8). Summer-dominant
+ * (top season, > winter, share >= 0.40, no heavy dominance) -> High
+ * Heat King when longevity/sillage are strong, else Summer Fresh.
+ * Returns null when no season dominates.
  */
-export function winterFallbackTag(p: BadgePerfume): string | null {
+export function seasonBadgeTag(p: BadgePerfume): string | null {
   const winter = p.winter ?? 0;
+  const spring = p.spring ?? 0;
   const summer = p.summer ?? 0;
   const autumn = p.autumn ?? 0;
-  const total = winter + (p.spring ?? 0) + summer + autumn;
+  const total = winter + spring + summer + autumn;
   if (total <= 0) return null;
-  if (winter > summer && winter > autumn && winter / total >= 0.40) {
-    return (p.sillage ?? 0) >= 3.0 || (p.longevity ?? 0) >= 3.8 ? 'cold_weather_beast' : 'winter_king';
+  const heavyDominant = (p.accords ?? [])
+    .slice(0, 3)
+    .some((a) => a.score >= 70 && HEAVY_BADGE_TERMS.has(a.name.toLowerCase()));
+  const sil = p.sillage ?? 0;
+  const lon = p.longevity ?? 0;
+  if (winter >= summer && winter >= autumn && winter >= spring && winter / total >= 0.40) {
+    return sil >= 2.8 ? 'cold_weather_beast' : 'winter_king';
+  }
+  if (summer > winter && summer >= autumn && summer >= spring && summer / total >= 0.40 && !heavyDominant) {
+    return sil >= 2.8 || lon >= 3.8 ? 'high_heat_king' : 'summer_fresh';
   }
   return null;
+}
+
+const CLEAN_BADGE_TERMS = new Set([
+  'citrus', 'aquatic', 'green', 'aromatic', 'clean', 'musky', 'fresh', 'woody',
+]);
+
+/**
+ * Non-dominant fallback when no season reaches 0.40 share: clean, moderate
+ * bottles read Office Safe; everything else is an All-Season Staple.
+ * Null when there are no season votes at all (insufficient stats).
+ */
+export function versatileBadgeTag(p: BadgePerfume): string | null {
+  const votes = [p.winter ?? 0, p.spring ?? 0, p.summer ?? 0, p.autumn ?? 0];
+  const total = votes.reduce((a, b) => a + b, 0);
+  if (total <= 0) return null;
+  const maxShare = Math.max(...votes) / total;
+  if (maxShare >= 0.40) return null;
+  const sil = p.sillage ?? 0;
+  const cleanTop = (p.accords ?? [])
+    .slice(0, 3)
+    .some((a) => CLEAN_BADGE_TERMS.has(a.name.toLowerCase()));
+  return cleanTop && sil <= 2.8 ? 'office_safe' : 'all_season_staple';
 }
 
 export class CommunityCalibration {
@@ -239,17 +271,26 @@ export class CommunityCalibration {
     return null;
   }
 
-  /** Short Detail/Lab badge, e.g. "Community: Beast Mode". */
+  /** Short Detail/Lab badge, e.g. "Community: Beast Mode".
+   *  Priority: season-dominant archetype > curated tag (season-guarded)
+   *  > Office Safe / All-Season synth. Never blank when votes suffice. */
   badgeFor(perfume: BadgePerfume): string | null {
-    const tag = this.bottleFor(perfume)?.tags[0] ?? winterFallbackTag(perfume);
+    const tag =
+      seasonBadgeTag(perfume) ??
+      (() => {
+        const curated = this.bottleFor(perfume)?.tags[0];
+        if (curated) return correctSeasonTag(curated, perfume);
+        return versatileBadgeTag(perfume);
+      })();
     if (!tag) return null;
-    const corrected = correctSeasonTag(tag, perfume);
-    if (corrected === null) return null;
-    const pretty = corrected
-      .split('_')
-      .filter((w) => w.trim() !== '')
-      .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
-      .join(' ');
+    const pretty =
+      tag === 'all_season_staple'
+        ? 'All-Season Staple'
+        : tag
+            .split('_')
+            .filter((w) => w.trim() !== '')
+            .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+            .join(' ');
     return pretty.trim() ? `Community: ${pretty}` : null;
   }
 
