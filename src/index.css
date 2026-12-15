@@ -38,6 +38,7 @@ html {
   scroll-behavior: smooth;
   /* Reserve the scrollbar lane permanently: tab switches never shift layout. */
   overflow-y: scroll;
+  overflow-x: clip;
   scrollbar-gutter: stable;
 }
 

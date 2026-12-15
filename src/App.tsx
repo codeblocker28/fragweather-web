@@ -1,14 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
-  MOOD_FILTERS,
   encodeCustomAccords,
-  moodMatches,
   parseWeighted,
   recommendedNotes,
   score,
   scoreWardrobe,
   seasonFor,
-  type MoodFilterId,
   type ScoreBreakdown,
 } from './lib/scoring';
 import {
@@ -547,7 +544,6 @@ export default function App() {
   }, []);
 
   const [view, setView] = useState<View>('studio');
-  const [mood, setMood] = useState<MoodFilterId>('ALL');
   const [detail, setDetail] = useState<DetailState>(null);
   const [showCustom, setShowCustom] = useState(false);
   const [showLocation, setShowLocation] = useState(false);
@@ -716,17 +712,7 @@ export default function App() {
     return items;
   }, [wardrobe, perfumeCache, effectiveWeather, calibration, wearFeedback, occasion]);
 
-  const filtered = useMemo(
-    () =>
-      scored.filter((s) =>
-        moodMatches(
-          mood,
-          { accordTerms: s.terms, accordPhysics: s.breakdown?.accordPhysics ?? 0, format: s.record.format },
-          effectiveWeather,
-        ),
-      ),
-    [scored, mood, effectiveWeather],
-  );
+  const filtered = scored;
 
   const refreshWeather = useCallback(async () => {
     if (weatherBusy) return;
@@ -969,8 +955,6 @@ export default function App() {
             cityLabel={cityLabel}
             occasion={occasion}
             setOccasion={setOccasion}
-            mood={mood}
-            setMood={setMood}
             featured={filtered[0] ?? null}
             preview={filtered.slice(1, 4)}
             wardrobeEmpty={wardrobe.length === 0}
@@ -1014,8 +998,6 @@ export default function App() {
         {view === 'wardrobe' && (
           <WardrobeView
             weather={effectiveWeather}
-            mood={mood}
-            setMood={setMood}
             featured={filtered[0] ?? null}
             rest={filtered.slice(1)}
             rankedCount={filtered.length}
@@ -1080,8 +1062,6 @@ export default function App() {
           calibration={calibration}
           occasion={occasion}
           onOccasionChange={setOccasion}
-          mood={mood}
-          onMoodChange={setMood}
           wearFeedback={wearFeedback}
           onClose={() => setDetail(null)}
           onWardrobeChanged={async () => {
@@ -1141,8 +1121,6 @@ function RevealTagline() {
 function SandboxCard(props: {
   occasion: OccasionId;
   setOccasion: (o: OccasionId) => void;
-  mood: MoodFilterId;
-  setMood: (m: MoodFilterId) => void;
   weather: Weather | null;
   condition: string;
   cityLabel: string;
@@ -1157,7 +1135,7 @@ function SandboxCard(props: {
 }) {
   const w = props.weather;
   return (
-    <section className="rounded-outer border border-line bg-panel p-5 shadow-[var(--shadow)]" aria-label="Weather, occasion and mood">
+    <section className="rounded-outer border border-line bg-panel p-5 shadow-[var(--shadow)]" aria-label="Weather and occasion">
       <div className="flex items-center justify-between gap-2">
         <p className="tnum text-[11px] font-semibold uppercase tracking-[0.18em] text-sub">
           {props.locSource === 'fallback' ? 'Default city · Dhaka' : `Live · ${props.cityLabel}`}
@@ -1282,22 +1260,6 @@ function SandboxCard(props: {
             </button>
           ))}
         </div>
-        <p className="mt-4 text-[11px] font-semibold uppercase tracking-[0.14em] text-sub">Mood</p>
-        <div className="mt-2 flex flex-wrap gap-1.5" role="group" aria-label="Mood">
-          {MOOD_FILTERS.map((m) => (
-            <button
-              key={m.id}
-              onClick={() => props.setMood(m.id)}
-              aria-pressed={props.mood === m.id}
-              className={`rounded-full border px-3.5 py-2 text-[12px] font-semibold transition duration-300 ease-studio active:scale-[0.98] ${
-                props.mood === m.id
-                  ? 'border-accent bg-accent text-canvas'
-                  : 'border-line bg-overlay text-sub hover:text-ink'
-              }`}
-            >
-              {m.label}
-            </button>
-          ))}
           <button
             onClick={props.onRefresh}
             disabled={props.weatherBusy}
@@ -1306,7 +1268,6 @@ function SandboxCard(props: {
           >
             <IconRefresh spinning={props.weatherBusy} /> Refresh
           </button>
-        </div>
         {props.occasion !== 'ALL' && (
           <p className="mt-3 text-[11px] leading-relaxed text-sub">
             Occasion fit blends with weather suitability (70 / 30) and re-ranks your shelf instantly.
@@ -1366,8 +1327,6 @@ function StudioView(props: {
   onUseGps: () => void;
   occasion: OccasionId;
   setOccasion: (o: OccasionId) => void;
-  mood: MoodFilterId;
-  setMood: (m: MoodFilterId) => void;
   featured: Scored | null;
   preview: Scored[];
   wardrobeEmpty: boolean;
@@ -1425,8 +1384,6 @@ function StudioView(props: {
         <SandboxCard
           occasion={props.occasion}
           setOccasion={props.setOccasion}
-          mood={props.mood}
-          setMood={props.setMood}
           weather={props.weather}
           condition={props.condition}
           cityLabel={props.cityLabel}
@@ -1484,7 +1441,7 @@ function StudioView(props: {
                 onFeedback={(r) => props.onFeedback(props.featured!, r)}
               />
             </div>
-            <div className="grid gap-3">
+            <div className="grid grid-cols-[minmax(0,1fr)] gap-3">
               {props.preview.map((s, i) => (
                 <RankedCard key={s.record.id ?? i} rank={i + 2} item={s} weather={props.weather} onOpen={() => props.onOpenDetail(s)} />
               ))}
@@ -1565,7 +1522,7 @@ function FeaturedCard({
   const badge = calibration?.badgeFor(identityOf(record, perfume)) ?? null;
   const accordNames = (perfume ? perfume.accords : parseWeighted(record.customAccords)).map((a) => a.name);
   return (
-    <article className="lift-card glow-card h-full rounded-outer border border-line bg-panel p-6 shadow-[var(--shadow)]" onPointerMove={trackGlow}>
+    <article className="lift-card glow-card h-full w-full min-w-0 max-w-full rounded-outer border border-line bg-panel p-6 shadow-[var(--shadow)]" onPointerMove={trackGlow}>
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0">
           <p className="tnum text-[11px] font-semibold uppercase tracking-[0.16em] text-accent">
@@ -1654,7 +1611,7 @@ function RankedCard({
     <article
       onClick={onOpen}
       onPointerMove={trackGlow}
-      className={`lift-card glow-card cursor-pointer rounded-card border border-line bg-panel p-4 hover:border-accent/40 ${wide ? 'sm:col-span-2' : ''}`}
+      className={`lift-card glow-card w-full min-w-0 max-w-full cursor-pointer rounded-card border border-line bg-panel p-4 hover:border-accent/40 ${wide ? 'sm:col-span-2' : ''}`}
     >
       <div className="flex items-center gap-3">
         <div className="tnum w-7 shrink-0 text-center text-[13px] font-semibold text-sub">#{rank}</div>
@@ -1761,8 +1718,6 @@ function RankedCard({
 
 function WardrobeView(props: {
   weather: Weather | null;
-  mood: MoodFilterId;
-  setMood: (m: MoodFilterId) => void;
   featured: Scored | null;
   rest: Scored[];
   rankedCount: number;
@@ -1794,23 +1749,6 @@ function WardrobeView(props: {
         </button>
       </div>
 
-      <div className="scrollbar-none -mx-4 mt-5 flex gap-2 overflow-x-auto px-4 pb-1 sm:-mx-6 sm:px-6">
-        {MOOD_FILTERS.map((m) => (
-          <button
-            key={m.id}
-            onClick={() => props.setMood(m.id)}
-            aria-pressed={props.mood === m.id}
-            className={`shrink-0 rounded-full border px-4 py-2 text-[13px] font-semibold transition duration-300 ease-studio active:scale-[0.98] ${
-              props.mood === m.id
-                ? 'border-accent bg-accent text-canvas'
-                : 'border-line bg-panel text-sub hover:text-ink'
-            }`}
-          >
-            {m.label}
-          </button>
-        ))}
-      </div>
-
       {props.wardrobeEmpty ? (
         <div className="mt-6 rounded-outer border border-line bg-panel p-8 text-center">
           <p className="text-[18px] font-semibold">No bottles yet</p>
@@ -1828,10 +1766,10 @@ function WardrobeView(props: {
         </div>
       ) : props.featured === null ? (
         <div className="mt-6 rounded-card border border-line bg-panel p-6 text-center text-[14px] text-sub">
-          No scents match {MOOD_FILTERS.find((m) => m.id === props.mood)?.label} today.
+          Scents appear once live weather loads.
         </div>
       ) : (
-        <div className="mt-5 grid gap-3 md:grid-cols-3">
+        <div className="mt-5 grid grid-cols-[minmax(0,1fr)] gap-3 md:grid-cols-3">
           <div className="md:col-span-2">
             <FeaturedCard
               item={props.featured}
@@ -1894,7 +1832,7 @@ function HitCard(props: {
     <article
       onClick={props.onOpen}
       onPointerMove={trackGlow}
-      className="lift-card glow-card cursor-pointer rounded-card border border-line bg-panel p-4 hover:border-accent/40"
+      className="lift-card glow-card w-full min-w-0 max-w-full cursor-pointer rounded-card border border-line bg-panel p-4 hover:border-accent/40"
     >
       <div className="flex items-start gap-3">
         <Monogram text={hit.brand} />
@@ -2152,7 +2090,7 @@ function CatalogueView(props: {
             {loading && items.length === 0 ? (
               <SkeletonCards />
             ) : (
-              <div className="grid gap-3 md:grid-cols-2">
+              <div className="grid grid-cols-[minmax(0,1fr)] gap-3 md:grid-cols-2">
                 {(searching ? items : shelf).map((hit) => (
                   <HitCard
                     key={hit.id}
@@ -2781,8 +2719,6 @@ function BreakdownBlock({
   occasion,
   occasionFitResult,
   onOccasionChange,
-  mood,
-  onMoodChange,
 }: {
   breakdown: ScoreBreakdown;
   weather: Weather | null;
@@ -2790,8 +2726,6 @@ function BreakdownBlock({
   occasion?: OccasionId;
   occasionFitResult?: OccasionFitResult | null;
   onOccasionChange?: (o: OccasionId) => void;
-  mood?: MoodFilterId;
-  onMoodChange?: (m: MoodFilterId) => void;
 }) {
   return (
     <section className="mt-4 rounded-card border border-line bg-panel p-5">
@@ -2841,27 +2775,7 @@ function BreakdownBlock({
               </button>
             ))}
           </div>
-          {mood && onMoodChange && (
-            <>
-              <p className="mt-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-sub">Mood</p>
-              <div className="mt-2 flex flex-wrap gap-1.5" role="group" aria-label="Mood for this fragrance">
-                {MOOD_FILTERS.map((m) => (
-                  <button
-                    key={m.id}
-                    onClick={() => onMoodChange(m.id)}
-                    aria-pressed={mood === m.id}
-                    className={`touch-manipulation rounded-full border px-2.5 py-1 text-[11px] font-semibold transition duration-300 ease-studio active:scale-[0.98] ${
-                      mood === m.id
-                        ? 'border-accent bg-accent text-canvas'
-                        : 'border-line bg-panel text-sub hover:text-ink'
-                    }`}
-                  >
-                    {m.label}
-                  </button>
-                ))}
-              </div>
-            </>
-          )}
+
         </div>
       )}
       <ul className="mt-4 space-y-1.5">
@@ -2884,13 +2798,11 @@ function DetailSheet(props: {
   wearFeedback: WearFeedbackRecord[];
   occasion: OccasionId;
   onOccasionChange: (o: OccasionId) => void;
-  mood: MoodFilterId;
-  onMoodChange: (m: MoodFilterId) => void;
   onClose: () => void;
   onWardrobeChanged: () => Promise<void>;
   notify: (msg: string) => void;
 }) {
-  const { detail, weather, wardrobe, calibration, wearFeedback, occasion, onOccasionChange, mood, onMoodChange } = props;
+  const { detail, weather, wardrobe, calibration, wearFeedback, occasion, onOccasionChange } = props;
   const [perfume, setPerfume] = useState<WebPerfume | null>(null);
   const [loading, setLoading] = useState(detail.kind === 'catalogue');
   const [currentId, setCurrentId] = useState(detail.kind === 'catalogue' ? detail.id : 0);
@@ -3069,8 +2981,6 @@ function DetailSheet(props: {
               occasion={occasion}
               occasionFitResult={detailFit}
               onOccasionChange={onOccasionChange}
-              mood={mood}
-              onMoodChange={onMoodChange}
             />
           )}
           {detailFit && (
@@ -3159,8 +3069,6 @@ function DetailSheet(props: {
               occasion={occasion}
               occasionFitResult={detailFit}
               onOccasionChange={onOccasionChange}
-              mood={mood}
-              onMoodChange={onMoodChange}
             />
           )}
           {detailFit && (

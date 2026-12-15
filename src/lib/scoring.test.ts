@@ -3,7 +3,6 @@ import {
   accordPhysicsScore,
   encodeCustomAccords,
   idealTemperature,
-  moodMatches,
   parseWeighted,
   projectionScore,
   recommendedNotes,
@@ -226,47 +225,5 @@ describe('recommendedNotes', () => {
 
   it('mild day yields the woody set', () => {
     expect(recommendedNotes(W(20, 50, 10))).toEqual(['Woody', 'Aromatic', 'Floral', 'Lavender']);
-  });
-});
-
-describe('moodMatches', () => {
-  const subject = (terms: string[], physics = 80, format = 'SPRAY') => ({
-    accordTerms: terms,
-    accordPhysics: physics,
-    format,
-  });
-
-  it('ALL always matches, even without weather', () => {
-    expect(moodMatches('ALL', subject([]), null)).toBe(true);
-  });
-
-  it('HOT_HUMID needs RealFeel>=25 AND physics>=60 AND weather present', () => {
-    expect(moodMatches('HOT_HUMID', subject(['citrus'], 70), W(30, 80, 10))).toBe(true);
-    expect(moodMatches('HOT_HUMID', subject(['citrus'], 70), W(24, 80, 10))).toBe(false);
-    expect(moodMatches('HOT_HUMID', subject(['citrus'], 59), W(30, 80, 10))).toBe(false);
-    expect(moodMatches('HOT_HUMID', subject(['citrus'], 70), null)).toBe(false);
-  });
-
-  it('FRESH matches fresh-family substrings only', () => {
-    expect(moodMatches('FRESH', subject(['citrus']), null)).toBe(true);
-    expect(moodMatches('FRESH', subject(['fresh spicy']), null)).toBe(true);
-    expect(moodMatches('FRESH', subject(['woody']), null)).toBe(false);
-  });
-
-  it('WOODY matches woody/oud/cedar/sandal/vetiver', () => {
-    expect(moodMatches('WOODY', subject(['oud']), null)).toBe(true);
-    expect(moodMatches('WOODY', subject(['cedarwood']), null)).toBe(true);
-    expect(moodMatches('WOODY', subject(['citrus']), null)).toBe(false);
-  });
-
-  it('ATTARS matches only ATTAR format', () => {
-    expect(moodMatches('ATTARS', subject(['citrus'], 80, 'ATTAR'), null)).toBe(true);
-    expect(moodMatches('ATTARS', subject(['citrus'], 80, 'SPRAY'), null)).toBe(false);
-  });
-
-  it('EVENING matches amber/vanilla/oud/leather/spicy/tobacco/coffee/smoky', () => {
-    expect(moodMatches('EVENING', subject(['smoky']), null)).toBe(true);
-    expect(moodMatches('EVENING', subject(['vanilla']), null)).toBe(true);
-    expect(moodMatches('EVENING', subject(['aquatic']), null)).toBe(false);
   });
 });
