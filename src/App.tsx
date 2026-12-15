@@ -1042,7 +1042,7 @@ export default function App() {
       {toast && (
         <div
           key={toast.key}
-          className="fixed inset-x-0 bottom-24 z-50 mx-auto w-fit max-w-[86%] rounded-full border border-line bg-ink px-4 py-2.5 text-center text-[13px] font-medium text-canvas shadow-xl"
+          className="pointer-events-none fixed inset-x-0 bottom-24 z-50 mx-auto w-fit max-w-[86%] rounded-full border border-line bg-ink px-4 py-2.5 text-center text-[13px] font-medium text-canvas shadow-xl"
         >
           {toast.msg}
         </div>
@@ -2684,7 +2684,7 @@ function BreakdownBlock({
                 key={o.id}
                 onClick={() => onOccasionChange(o.id)}
                 aria-pressed={occasion === o.id}
-                className={`rounded-full border px-3 py-1.5 text-[12px] font-semibold transition duration-300 ease-studio active:scale-[0.98] ${
+                className={`touch-manipulation rounded-full border px-3 py-1.5 text-[12px] font-semibold transition duration-300 ease-studio active:scale-[0.98] ${
                   occasion === o.id
                     ? 'border-accent bg-accent text-canvas'
                     : 'border-line bg-panel text-sub hover:text-ink'
@@ -2703,7 +2703,7 @@ function BreakdownBlock({
                     key={m.id}
                     onClick={() => onMoodChange(m.id)}
                     aria-pressed={mood === m.id}
-                    className={`rounded-full border px-2.5 py-1 text-[11px] font-semibold transition duration-300 ease-studio active:scale-[0.98] ${
+                    className={`touch-manipulation rounded-full border px-2.5 py-1 text-[11px] font-semibold transition duration-300 ease-studio active:scale-[0.98] ${
                       mood === m.id
                         ? 'border-accent bg-accent text-canvas'
                         : 'border-line bg-panel text-sub hover:text-ink'
