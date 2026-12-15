@@ -74,6 +74,7 @@ import {
   type LayeringResult,
   type LayeringScent,
 } from './lib/layering';
+import { simulateWearEvolution, type WearEvolutionInput } from './lib/wearEvolution';
 import {
   bottleBias,
   getAllWearFeedback,
@@ -1476,6 +1477,53 @@ function StudioView(props: {
   );
 }
 
+/** Toggleable Real Life Wear Profile card revealed by Test Spray. */
+function WearEvolutionCard({
+  input,
+  weather,
+  format,
+  concentration,
+}: {
+  input: WearEvolutionInput;
+  weather: Weather;
+  format: 'SPRAY' | 'ATTAR';
+  concentration: string;
+}) {
+  const evo = useMemo(
+    () => simulateWearEvolution(input, weather, format, concentration),
+    [input, weather, format, concentration],
+  );
+  return (
+    <div className="mt-3 rounded-card border border-line bg-raised p-4" aria-live="polite">
+      <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-sub">Real Life Wear Profile</p>
+      <p className="tnum mt-1 text-[12px] font-medium text-accent">{evo.summary}</p>
+      <div className="mt-3 space-y-4">
+        {[evo.opening, evo.heart, evo.drydown].map((phase) => (
+          <div key={phase.title}>
+            <div className="flex items-baseline justify-between gap-2">
+              <p className="tnum text-[11px] font-semibold text-ink">
+                {phase.title} <span className="font-medium text-sub">· {phase.label}</span>
+              </p>
+              <span className="tnum text-[11px] font-semibold text-sub">{phase.intensity}%</span>
+            </div>
+            <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-overlay">
+              <div
+                className="h-full rounded-full bg-accent"
+                style={{ width: `${phase.intensity}%`, transition: 'width 280ms cubic-bezier(0.22, 1, 0.36, 1)' }}
+              />
+            </div>
+            {phase.lines.map((line) => (
+              <p key={line} className="mt-1 text-[12px] leading-snug text-sub">
+                {line}
+              </p>
+            ))}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 function FeaturedCard({
   item,
   weather,
@@ -1489,6 +1537,7 @@ function FeaturedCard({
   onOpen: () => void;
   onFeedback: (rating: 1 | -1) => void;
 }) {
+  const [showEvolution, setShowEvolution] = useState(false);
   const { record, breakdown, perfume, displayTotal } = item;
   const badge = calibration?.badgeFor(identityOf(record, perfume)) ?? null;
   const accordNames = (perfume ? perfume.accords : parseWeighted(record.customAccords)).map((a) => a.name);
@@ -1530,8 +1579,27 @@ function FeaturedCard({
             >
               View Notes
             </button>
-            <TestSprayButton accordNames={accordNames} />
+            <div onClick={() => setShowEvolution((v) => !v)}>
+              <TestSprayButton accordNames={accordNames} />
+            </div>
           </div>
+          {showEvolution && perfume && weather && (
+            <WearEvolutionCard
+              input={{
+                accords: perfume.accords,
+                notesTop: perfume.notesTop,
+                notesBase: perfume.notesBase,
+                longevity: perfume.longevity,
+                sillage: perfume.sillage,
+                day: perfume.day,
+                night: perfume.night,
+                attarCtx: perfume.attarCtx,
+              }}
+              weather={weather}
+              format={record.format as 'SPRAY' | 'ATTAR'}
+              concentration={record.concentration}
+            />
+          )}
         </div>
         <ScoreRing value={displayTotal} size={112} />
       </div>
@@ -2625,7 +2693,6 @@ function BreakdownBlock({
   onOccasionChange,
   mood,
   onMoodChange,
-  moodLine,
 }: {
   breakdown: ScoreBreakdown;
   weather: Weather | null;
@@ -2635,7 +2702,6 @@ function BreakdownBlock({
   onOccasionChange?: (o: OccasionId) => void;
   mood?: MoodFilterId;
   onMoodChange?: (m: MoodFilterId) => void;
-  moodLine?: string | null;
 }) {
   return (
     <section className="mt-4 rounded-card border border-line bg-panel p-5">
@@ -2659,7 +2725,6 @@ function BreakdownBlock({
                   )}
             </p>
           )}
-          {moodLine && <p className="mt-0.5 text-[12px] text-sub">{moodLine}</p>}
           <div className="mt-3 space-y-2.5">
             <Bar label="Seasonal votes (40%)" value={breakdown.seasonal} />
             <Bar label="Accord physics (35%)" value={breakdown.accordPhysics} />
@@ -2667,16 +2732,8 @@ function BreakdownBlock({
           </div>
         </div>
       </div>
-      <ul className="mt-4 space-y-1.5">
-        {breakdown.notes.map((n) => (
-          <li key={n} className="flex gap-2 text-[13px] leading-snug text-ink/75">
-            <span className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-accent" />
-            {n}
-          </li>
-        ))}
-      </ul>
       {occasion && onOccasionChange && (
-        <div className="mt-4 border-t border-line pt-4">
+        <div className="mt-4">
           <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-sub">Occasion</p>
           <div className="mt-2 flex flex-wrap gap-1.5" role="group" aria-label="Occasion for this fragrance">
             {OCCASIONS.map((o) => (
@@ -2696,7 +2753,7 @@ function BreakdownBlock({
           </div>
           {mood && onMoodChange && (
             <>
-              <p className="mt-4 text-[11px] font-semibold uppercase tracking-[0.14em] text-sub">Mood</p>
+              <p className="mt-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-sub">Mood</p>
               <div className="mt-2 flex flex-wrap gap-1.5" role="group" aria-label="Mood for this fragrance">
                 {MOOD_FILTERS.map((m) => (
                   <button
@@ -2717,6 +2774,14 @@ function BreakdownBlock({
           )}
         </div>
       )}
+      <ul className="mt-4 space-y-1.5">
+        {breakdown.notes.map((n) => (
+          <li key={n} className="flex gap-2 text-[13px] leading-snug text-ink/75">
+            <span className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-accent" />
+            {n}
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }
@@ -2741,6 +2806,7 @@ function DetailSheet(props: {
   const [currentId, setCurrentId] = useState(detail.kind === 'catalogue' ? detail.id : 0);
   const [variants, setVariants] = useState<FamilyVariant[]>([]);
   const [format, setFormat] = useState<'SPRAY' | 'ATTAR'>('SPRAY');
+  const [showEvolution, setShowEvolution] = useState(false);
   const [concentration, setConcentration] = useState('EDP');
 
   useEffect(() => {
@@ -2866,25 +2932,6 @@ function DetailSheet(props: {
       : null;
   const detailDisplayTotal =
     breakdown && detailFit ? blendedTotal(breakdown.total, detailFit.fit) : (breakdown?.total ?? null);
-  const moodLine = (() => {
-    if (mood === 'ALL' || !weather) return null;
-    const termsNow = (
-      detail.kind === 'custom' ? parseWeighted(detail.record.customAccords) : (perfume?.accords ?? [])
-    )
-      .slice(0, 4)
-      .map((a) => a.name.toLowerCase());
-    const matches = moodMatches(
-      mood,
-      {
-        accordTerms: termsNow,
-        accordPhysics: breakdown?.accordPhysics ?? 0,
-        format: detail.kind === 'custom' ? detail.record.format : format,
-      },
-      weather,
-    );
-    const label = MOOD_FILTERS.find((m) => m.id === mood)?.label ?? mood;
-    return matches ? `Matches ${label} mood today` : `Outside ${label} mood today`;
-  })();
   const title = detail.kind === 'custom' ? detail.record.name : (perfume?.name ?? 'Fragrance');
   const badge = perfume ? (calibration?.badgeFor(perfume) ?? null) : null;
   const dayNightTotal = perfume ? perfume.day + perfume.night : 0;
@@ -2908,9 +2955,24 @@ function DetailSheet(props: {
             {detail.record.brand || 'Custom scent'} · {detail.record.format === 'ATTAR' ? 'Attar / Oil' : 'Spray'} ·{' '}
             {detail.record.concentration}
           </p>
-          <div className="mt-3">
+          <div className="mt-3" onClick={() => setShowEvolution((v) => !v)}>
             <TestSprayButton accordNames={parseWeighted(detail.record.customAccords).map((a) => a.name)} />
           </div>
+          {showEvolution && weather && (
+            <WearEvolutionCard
+              input={{
+                accords: parseWeighted(detail.record.customAccords),
+                longevity: 0,
+                sillage: 0,
+                day: 0,
+                night: 0,
+                attarCtx: detail.record.format === 'ATTAR',
+              }}
+              weather={weather}
+              format={detail.record.format as 'SPRAY' | 'ATTAR'}
+              concentration={detail.record.concentration}
+            />
+          )}
           {breakdown && (
             <BreakdownBlock
               breakdown={breakdown}
@@ -2921,7 +2983,6 @@ function DetailSheet(props: {
               onOccasionChange={onOccasionChange}
               mood={mood}
               onMoodChange={onMoodChange}
-              moodLine={moodLine}
             />
           )}
           {detailFit && (
@@ -2980,9 +3041,26 @@ function DetailSheet(props: {
               <Chip>Sillage {perfume.sillage.toFixed(1)}/5</Chip>
               <Chip>{dayNightLabel}</Chip>
             </div>
-            <div className="mt-4">
+            <div className="mt-4" onClick={() => setShowEvolution((v) => !v)}>
               <TestSprayButton accordNames={perfume.accords.map((a) => a.name)} />
             </div>
+            {showEvolution && weather && (
+              <WearEvolutionCard
+                input={{
+                  accords: perfume.accords,
+                  notesTop: perfume.notesTop,
+                  notesBase: perfume.notesBase,
+                  longevity: perfume.longevity,
+                  sillage: perfume.sillage,
+                  day: perfume.day,
+                  night: perfume.night,
+                  attarCtx: perfume.attarCtx,
+                }}
+                weather={weather}
+                format={format}
+                concentration={concentration}
+              />
+            )}
           </div>
 
           {breakdown && (
@@ -2995,7 +3073,6 @@ function DetailSheet(props: {
               onOccasionChange={onOccasionChange}
               mood={mood}
               onMoodChange={onMoodChange}
-              moodLine={moodLine}
             />
           )}
           {detailFit && (
