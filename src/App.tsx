@@ -176,6 +176,7 @@ function feedbackLikeOf(record: WardrobeRecord, perfume: WebPerfume | null): Fee
 
 function layeringPerfumeOf(p: WebPerfume): LayeringPerfume {
   return {
+    id: p.id,
     name: p.name, brand: p.brand, accords: p.accords,
     notesTop: p.notesTop, notesMiddle: p.notesMiddle, notesBase: p.notesBase,
     longevity: p.longevity, sillage: p.sillage,
@@ -2172,6 +2173,22 @@ function LabSlot(props: {
   const debounced = useDebounced(query, 300);
   const [hits, setHits] = useState<SearchHit[]>([]);
   const [busy, setBusy] = useState(false);
+  const [variants, setVariants] = useState<FamilyVariant[]>([]);
+  const scentPerfumeId = props.scent?.perfume.id;
+
+  useEffect(() => {
+    setVariants([]);
+    if (!scentPerfumeId) return;
+    let cancelled = false;
+    void getConcentrationFamily(scentPerfumeId)
+      .then((rows) => {
+        if (!cancelled) setVariants(buildFamilyVariants(rows, scentPerfumeId));
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [scentPerfumeId]);
 
   useEffect(() => {
     if (!props.ready || mode !== 'catalogue' || debounced.trim() === '') {
@@ -2205,6 +2222,22 @@ function LabSlot(props: {
     if (p) props.onPick(layeringScentFromPerfume(layeringPerfumeOf(p)));
   };
 
+  const applyVariant = async (v: FamilyVariant) => {
+    if (!props.scent) return;
+    if (v.id === props.scent.perfume.id) {
+      props.onChange({
+        ...props.scent,
+        format: v.isAttar ? 'ATTAR' : 'SPRAY',
+        concentration: v.label,
+      });
+      return;
+    }
+    const p = await getPerfumeById(v.id).catch(() => null);
+    if (p) {
+      props.onChange(layeringScentFromPerfume(layeringPerfumeOf(p), v.isAttar ? 'ATTAR' : 'SPRAY', v.label));
+    }
+  };
+
   if (props.scent) {
     const s = props.scent;
     const badge = props.calibration?.badgeFor(s.perfume) ?? null;
@@ -2229,7 +2262,14 @@ function LabSlot(props: {
           {(['SPRAY', 'ATTAR'] as const).map((f) => (
             <button
               key={f}
+              disabled={f === 'ATTAR' && variants.length > 0 && !variants.some((v) => v.isAttar)}
               onClick={() => {
+                if (variants.length > 0) {
+                  const pool = variants.filter((v) => v.isAttar === (f === 'ATTAR'));
+                  const target = pool.find((v) => v.label === s.concentration) ?? pool[0];
+                  if (target) void applyVariant(target);
+                  return;
+                }
                 const list = f === 'ATTAR' ? ATTAR_CONCENTRATIONS : SPRAY_CONCENTRATIONS;
                 props.onChange({
                   ...s,
@@ -2241,7 +2281,7 @@ function LabSlot(props: {
                       : 'EDP',
                 });
               }}
-              className={`rounded-chip border px-3 py-2 text-[12px] font-semibold transition duration-300 ease-studio active:scale-[0.98] ${
+              className={`rounded-chip border px-3 py-2 text-[12px] font-semibold transition duration-300 ease-studio active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 ${
                 s.format === f ? 'border-accent bg-raised text-accent' : 'border-line bg-panel text-sub'
               }`}
             >
@@ -2250,17 +2290,35 @@ function LabSlot(props: {
           ))}
         </div>
         <div className="mt-2 flex flex-wrap gap-1.5">
-          {(s.format === 'ATTAR' ? ATTAR_CONCENTRATIONS : SPRAY_CONCENTRATIONS).map((c) => (
-            <button
-              key={c}
-              onClick={() => props.onChange({ ...s, concentration: c })}
-              className={`rounded-full border px-3 py-1 text-[12px] font-semibold transition duration-300 ease-studio active:scale-[0.98] ${
-                s.concentration === c ? 'border-accent bg-accent text-canvas' : 'border-line bg-panel text-sub'
-              }`}
-            >
-              {c}
-            </button>
-          ))}
+          {variants.length > 0
+            ? variants
+                .filter((v) => v.isAttar === (s.format === 'ATTAR'))
+                .filter((v, i, arr) => arr.findIndex((x) => x.label === v.label) === i)
+                .map((v) => (
+                  <button
+                    key={v.label}
+                    onClick={() => void applyVariant(v)}
+                    aria-pressed={s.concentration === v.label}
+                    className={`rounded-full border px-3 py-1 text-[12px] font-semibold transition duration-300 ease-studio active:scale-[0.98] ${
+                      s.concentration === v.label
+                        ? 'border-accent bg-accent text-canvas'
+                        : 'border-line bg-panel text-sub hover:text-ink'
+                    }`}
+                  >
+                    {v.label}
+                  </button>
+                ))
+            : (s.format === 'ATTAR' ? ATTAR_CONCENTRATIONS : SPRAY_CONCENTRATIONS).map((c) => (
+                <button
+                  key={c}
+                  onClick={() => props.onChange({ ...s, concentration: c })}
+                  className={`rounded-full border px-3 py-1 text-[12px] font-semibold transition duration-300 ease-studio active:scale-[0.98] ${
+                    s.concentration === c ? 'border-accent bg-accent text-canvas' : 'border-line bg-panel text-sub'
+                  }`}
+                >
+                  {c}
+                </button>
+              ))}
         </div>
       </section>
     );

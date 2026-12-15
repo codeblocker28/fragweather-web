@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { analyzeLayering, layeringScentFromPerfume, type LayeringPerfume } from './layering';
 import { parseCommunityCalibration } from './communityCalibration';
@@ -35,7 +36,7 @@ describe('analyzeLayering compatibility math', () => {
     expect(r.warnings).toEqual([]);
     expect(r.expectedProfile).toHaveLength(3);
     expect(r.expectedProfile[0]).toContain('citrus lifts the first minutes over oud');
-    expect(r.suggestedApplication).toContain('1 dab on pulse points');
+    expect(r.suggestedApplication).toContain('on pulse points first');
     // blended: citrus100, oud100, amber80, bergamot80 (ties alphabetical)
     expect(r.combinedAccords.map((a) => a.name)).toEqual(['citrus', 'oud', 'amber', 'bergamot']);
     expect(r.combinedAccords.map((a) => a.score)).toEqual([100, 100, 80, 80]);
@@ -119,7 +120,9 @@ describe('community combo synergy in layering', () => {
     expect(r.verdict).toBe('Strong Synergy');
     expect(r.communityBadge).toBe('Community-Proven Pair');
     expect(r.communityInsight).toContain('Sweet saffron');
-    expect(r.suggestedApplication).toBe('2 sprays base on chest, wait 60s');
+    expect(r.suggestedApplication).toContain('CDNIM EDT');
+    expect(r.suggestedApplication).toContain('Baccarat Rouge 540 EDP');
+    expect(r.suggestedApplication).not.toContain('wait 60s');
   });
 
   it('personalBias is added after synergy and clamped', () => {
@@ -242,6 +245,59 @@ describe('Today\u2019s Air Fit weather physics (regression)', () => {
     );
     expect(r.weatherFitScore).toBeGreaterThanOrEqual(70);
     expect(r.weatherNote).toBeNull();
+  });
+});
+
+describe('applicationOrder uses selected bottle names (leakage regression)', () => {
+  const realCal = () =>
+    parseCommunityCalibration(JSON.parse(new TextDecoder().decode(readFileSync('public/data/community_calibration.json'))) as unknown);
+  const hawas = P({
+    name: 'Hawas Ice', brand: 'Rasasi',
+    accords: [A('fruity', 100), A('citrus', 89), A('sweet', 39), A('fresh', 34), A('aromatic', 32), A('musky', 29), A('powdery', 27), A('fresh spicy', 27)],
+    notesTop: ['Apple', 'Italian Lemon', 'Sicilian Bergamot', 'Star Anise'],
+    notesMiddle: ['Plum', 'Orange Blossom', 'Cardamon'],
+    notesBase: ['Musk', 'Amber', 'Driftwood', 'Moss'],
+    longevity: 3.81, sillage: 2.72,
+  });
+  const supremacy = P({
+    name: "Supremacy Collector's Edition Pour Homme", brand: 'Afnan',
+    accords: [A('fruity', 100), A('sweet', 88), A('white floral', 79), A('citrus', 76), A('amber', 58), A('mossy', 50), A('tropical', 45), A('animalic', 45)],
+    notesTop: ['Pineapple', 'Bergamot', 'White Flowers', 'Apple'],
+    notesMiddle: ['Orange Blossom', 'Birch', 'Amber'],
+    notesBase: ['oak moss', 'Musk', 'Ambergris'],
+    longevity: 4.0, sillage: 2.85,
+  });
+
+  it('Hawas Ice + Supremacy: order names the selected bottles, never the matched combo\u2019s', () => {
+    const r = analyzeLayering(layeringScentFromPerfume(hawas), layeringScentFromPerfume(supremacy), null, realCal(), 0);
+    expect(r.suggestedApplication).toContain('Hawas Ice');
+    expect(r.suggestedApplication).toContain("Supremacy Collector's Edition");
+    expect(r.suggestedApplication).not.toContain("L'Aventure");
+    expect(r.suggestedApplication).not.toContain('Erba Pura');
+    expect(r.suggestedApplication).not.toContain('Yara');
+    expect(r.communityBadge).toBe('Community-Proven Pair');
+  });
+
+  it('Liquid Brun + Manta with real calibration: no badge, no foreign names anywhere', () => {
+    const lb = P({
+      name: 'Liquid Brun', brand: 'French Avenue',
+      accords: [A('sweet', 100), A('warm spicy', 97), A('vanilla', 95), A('cinnamon', 70), A('white floral', 44), A('powdery', 44)],
+      notesTop: ['Cinnamon', 'Orange Blossom', 'Cardamom', 'Bergamot'],
+      notesBase: ['Praline', 'Ambroxan', 'Musk', 'Guaiac Wood'],
+      longevity: 3.86, sillage: 2.69,
+    });
+    const manta = P({
+      name: 'Manta', brand: 'Ibraheem AlQurashi',
+      accords: [A('fruity', 100), A('warm spicy', 64), A('leather', 63), A('oud', 59), A('amber', 59), A('tropical', 51)],
+      notesTop: ['Tropical Fruits', 'Saffron', 'Blackcurrant'],
+      notesBase: ['Leather', 'Amber', 'Patchouli', 'Vanilla'],
+      longevity: 4.68, sillage: 3.56,
+    });
+    const r = analyzeLayering(layeringScentFromPerfume(lb), layeringScentFromPerfume(manta), null, realCal(), 0);
+    expect(r.communityBadge).toBeNull();
+    expect(r.suggestedApplication).toContain('Liquid Brun');
+    expect(r.suggestedApplication).toContain('Manta');
+    expect(JSON.stringify(r)).not.toContain('Yara');
   });
 });
 

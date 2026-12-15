@@ -16,6 +16,8 @@ import type { CommunityCalibration } from './communityCalibration';
  * keep real weights.
  */
 export interface LayeringPerfume {
+  /** Catalogue row id when sourced from the DB (family-variant lookups). */
+  id?: number;
   name: string;
   brand: string;
   accords: WeightedTerm[];
@@ -320,10 +322,7 @@ export function analyzeLayering(
     warnings.push('High heat and humidity push projection hard — cut trigger counts.');
   }
 
-  const suggested =
-    communityCombo?.order?.trim()
-      ? communityCombo.order
-      : suggestedApplication(base, top, baseSillEff, combinedSill, hot);
+  const suggested = suggestedApplication(base, top, baseSillEff, combinedSill, hot);
   const profile = expectedProfile(
     base, top, baseTerms, topTerms, baseFresh, topFresh, baseDeep,
     Math.max(baseLongEff, topLongEff), combinedSill, hot, warnings,
@@ -358,19 +357,22 @@ function suggestedApplication(
 ): string {
   const baseSprays = hot || baseSillEff >= 4.0 ? 1 : 2;
   const topSprayLabel = hot || combinedSill >= 7.5 ? '1 spray' : '1–2 sprays';
-  const sprays = (n: number) => (n === 1 ? '1 spray' : `${n} sprays`);
+  const sprayWord = (n: number) => (n === 1 ? '1 spray' : `${n} sprays`);
   const b = scentDisplayName(base);
   const t = scentDisplayName(top);
+  // Generated from the SELECTED bottles only. A matched combo's curated
+  // `order` text names its own bottles (e.g. "2 sprays L'Aventure…") and
+  // must never be rendered verbatim for an unrelated selection.
   if (base.format === 'ATTAR' && top.format === 'SPRAY') {
-    return `Base: ${b} (1 dab on pulse points) → Top: ${t} on clothing/hair (1 spray)`;
+    return `1 dab ${b} on pulse points first, let settle 2 min, then ${topSprayLabel} ${t} on shirt`;
   }
   if (base.format === 'SPRAY' && top.format === 'ATTAR') {
-    return `Base: ${b} (${sprays(baseSprays)}) → Top: ${t} (1 dab on pulse points)`;
+    return `${sprayWord(baseSprays)} ${b} on chest first, let settle 2 min, then 1 dab ${t} on pulse points`;
   }
   if (base.format === 'ATTAR' && top.format === 'ATTAR') {
-    return `Base: ${b} (1 dab) → Top: ${t} (1 dab on a different pulse point)`;
+    return `1 dab ${b} on pulse points first, let settle 2 min, then 1 dab ${t} on a different pulse point`;
   }
-  return `Base: ${b} (${sprays(baseSprays)}) → Top: ${t} (${topSprayLabel})`;
+  return `${sprayWord(baseSprays)} ${b} on chest/neck first, let settle 2 min, then ${topSprayLabel} ${t} on collar/wrists`;
 }
 
 function expectedProfile(

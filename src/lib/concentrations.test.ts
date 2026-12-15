@@ -71,6 +71,12 @@ describe('buildFamilyVariants', () => {
     expect(fam[0].isAttar).toBe(false);
   });
 
+  it('fixed-EDP bottle (Hawas Ice) exposes only EDP — no bogus EDT/Parfum/Extrait/Elixir/Cologne', () => {
+    const fam = buildFamilyVariants([row(89050, 'Hawas Ice', 'Rasasi')], 89050);
+    expect(fam.map((v) => v.label)).toEqual(['EDP']);
+    expect(fam.every((v) => !v.isAttar)).toBe(true);
+  });
+
   it('marks attar variants and sorts sprays before attars', () => {
     const rows = [
       row(2, 'Dehn Al Oud', 'Alrehab', '', true),
