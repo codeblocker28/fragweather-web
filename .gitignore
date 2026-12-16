@@ -13,3 +13,6 @@ public/data/perfumes.db
 # Local audit artifacts (never commit)
 WEB_SECURITY_AUDIT_REPORT.md
 *.audit.json
+
+# Promo video assets (large binaries, never commit)
+promo-assets/

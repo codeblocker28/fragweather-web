@@ -11,6 +11,7 @@ export default defineConfig({
   base: '/',
   // Never ship source maps to production (no sourceMappingURL leaks).
   build: { sourcemap: false },
+  esbuild: { drop: ['debugger'], pure: ['console.debug', 'console.info'] },
   // Dev/preview servers bind loopback only and never serve secrets or
   // local audit artifacts (dev-only Vite advisories stay off the network).
   server: {

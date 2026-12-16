@@ -159,14 +159,19 @@ function buildFts(sql: SqlValue, termsMap: Map<number, string>, brandMap: Map<nu
 
 async function handleInit(): Promise<InitPayload> {
   const started = Date.now();
+  // Boot in parallel: WASM engine init overlaps the IndexedDB/network
+  // fetch + gunzip, so cold-start readiness is max(wasm, db) not sum.
+  const sqlPromise = initSqlJs({
+    locateFile: () => new URL('/wasm/sql-wasm.wasm', self.location.origin).href,
+  }).catch(() => {
+    throw new Error('catalogue WASM engine failed to initialize');
+  });
   let opened = await loadDbBytes(false);
   let SQL: Awaited<ReturnType<typeof initSqlJs>>;
   try {
-    SQL = await initSqlJs({
-      locateFile: () => new URL('/wasm/sql-wasm.wasm', self.location.origin).href,
-    });
-  } catch {
-    throw new Error('catalogue WASM engine failed to initialize');
+    SQL = await sqlPromise;
+  } catch (e) {
+    throw e instanceof Error ? e : new Error('catalogue WASM engine failed to initialize');
   }
   try {
     sqlDb = new SQL.Database(opened.bytes);
@@ -181,6 +186,13 @@ async function handleInit(): Promise<InitPayload> {
     sqlDb = new SQL.Database(opened.bytes);
   }
   const { fromCache } = opened;
+  // Read-only tuning for sql.js: in-memory temp store, no mmap (unsupported
+  // in WASM anyway), ~4MB page cache — fast queries without bloat.
+  try {
+    sqlDb.exec('PRAGMA temp_store=MEMORY; PRAGMA mmap_size=0; PRAGMA cache_size=-4000;');
+  } catch {
+    /* older sql.js builds may reject a pragma; tuning is best-effort */
+  }
   detectDayNightColumns(sqlDb);
   terms = loadDict(sqlDb, 'terms');
   brands = loadDict(sqlDb, 'brands');
